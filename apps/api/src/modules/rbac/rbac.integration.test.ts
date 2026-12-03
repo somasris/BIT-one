@@ -1,21 +1,9 @@
-import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../app.js';
-import { resetEnvCache } from '../../config/env.js';
 import { connectDatabase, disconnectDatabase, prisma } from '../../lib/prisma.js';
+import { loadTestEnv } from '../../test/test-db.js';
 import { seedRbac } from './rbac.seed.js';
-
-function loadApiEnvIfMissing(): void {
-  if (!process.env.DATABASE_URL) {
-    const envPath = resolve(process.cwd(), '.env');
-    if (existsSync(envPath) && typeof process.loadEnvFile === 'function') {
-      process.loadEnvFile(envPath);
-    }
-  }
-  resetEnvCache();
-}
 
 async function registerUser(
   app: ReturnType<typeof createApp>,
@@ -41,7 +29,7 @@ describe('@bitone/api rbac module integration (PostgreSQL)', () => {
   const app = createApp();
 
   beforeAll(async () => {
-    loadApiEnvIfMissing();
+    loadTestEnv();
     await connectDatabase();
   });
 
