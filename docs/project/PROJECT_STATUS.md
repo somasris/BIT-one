@@ -3,9 +3,9 @@
 - **Project:** BITone — The People & Work Coordination Platform
 - **Repository:** `BIT-one`
 - **Initial Workspace:** `PS Core`
-- **Overall Project Status:** **Active — Module 1 Complete; Module 2 Plan Ready for Approval**
+- **Overall Project Status:** **Active — Module 2 Complete; Ready for Module 3 Planning**
 - **Development Mode:** Iterative, one module at a time (Web + Mobile + Backend together)
-- **Last Verified Code Commit (Module 1):** `ccf612d` (`feat(mobile): add api client, query defaults, error boundary, and navigation foundation`)
+- **Last Verified Code Commit (Module 2):** `3dfc534` (`feat(mobile): implement auth screens, SecureStore, and token refresh`)
 
 ---
 
@@ -22,7 +22,7 @@
 ## Module Tracking
 
 ### Current Module
-- **Module 2 — Authentication & Identity** (`PLANNING — PENDING APPROVAL`) — Plan: [MODULE_IMPLEMENTATION_PLAN.md](../modules/02-authentication-identity/MODULE_IMPLEMENTATION_PLAN.md)
+- **Module 2 — Authentication & Identity** (`COMPLETE`) — Ready to plan **Module 3 — Roles & Permissions** upon approval
 
 ### Completed Modules
 - **Module 0: Project Foundation** (`00-project-foundation`) — **COMPLETE**
@@ -33,14 +33,18 @@
   - Report: [MODULE_COMPLETION_REPORT.md](../modules/01-platform-foundation/MODULE_COMPLETION_REPORT.md)
   - Verified: Shared API contracts/schemas, Prisma + PostgreSQL lifecycle, API env/logger/errors/middleware/`/health/ready`/`/api/v1`/graceful shutdown, and Web & Mobile API clients, QueryClient defaults, ErrorBoundary, feedback states, and routing/navigation shells.
 
+- **Module 2: Authentication & Identity** (`02-authentication-identity`) — **COMPLETE**
+  - Plan: [MODULE_IMPLEMENTATION_PLAN.md](../modules/02-authentication-identity/MODULE_IMPLEMENTATION_PLAN.md)
+  - Report: [MODULE_COMPLETION_REPORT.md](../modules/02-authentication-identity/MODULE_COMPLETION_REPORT.md)
+  - Verified: Global `User`/`AuthSession`/`PasswordResetToken` schema & migration, `crypto.scrypt` hashing, JWT + rotating refresh tokens with reuse detection, `requireAuth`, CSRF/rate-limiting, forgot/reset password, and Web + Mobile auth UI & tests.
+
 ### In-Progress Modules
-- **Module 2: Authentication & Identity** (`02-authentication-identity`) — **Planning Complete (Pending Approval; No Code Started)**
+- None (Module 3 has not started yet).
 
 ### Pending Modules
 | Module | Name | Status |
 |---|---|---|
-| 2 | Authentication & Identity | Planned (Pending Approval) |
-| 3 | Roles & Permissions | Pending |
+| 3 | Roles & Permissions | Pending (Next to Plan) |
 | 4 | Workspace Management | Pending |
 | 5 | People & Groups | Pending |
 | 6 | Responsibility Management | Pending |
@@ -91,5 +95,4 @@ Tracked in [DATABASE_DECISIONS.md](../database/DATABASE_DECISIONS.md):
 
 ## Next Planned Activity
 
-1. Review and approve the Module 2 implementation plan ([MODULE_IMPLEMENTATION_PLAN.md](../modules/02-authentication-identity/MODULE_IMPLEMENTATION_PLAN.md)) and `DB-006` open decisions.
-2. Begin **Module 2: Authentication & Identity** implementation upon explicit user approval.
+1. Obtain explicit user approval before planning/implementing **Module 3: Roles & Permissions**.

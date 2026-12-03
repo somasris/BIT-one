@@ -48,9 +48,8 @@
 
 ### DB-006: Global Identity and Authentication Lifecycle
 - **Question:** What authentication methods (email/password, magic link, OAuth/SSO), email verification rules, password reset flows, and account deletion/anonymization rules apply to global `User` records?
-- **Status:** **OPEN (Requires Product & Security Approval)**
-- **Impact:** Determines `User` and `PlatformIdentity` / session tables, token storage, and how deleted users are represented in historical workspace records (e.g., tasks, comments, audit logs).
-- **Resolve By:** Before implementing the Authentication & Identity module.
+- **Status:** **PARTIALLY RESOLVED (Module 2 Approved 2026-12-03; Account Deletion/Anonymization Deferred)**
+- **Accepted for Module 2:** Email + Password authentication (`crypto.scrypt`), immediate activation (`email_verified_at` nullable), JWT access tokens (`15m`) + SHA-256-hashed rotating refresh tokens (`30d`) in `auth_sessions` with reuse family revocation, single-use SHA-256-hashed reset tokens (`15m`) in `password_reset_tokens` with post-reset session revocation, and `HttpOnly` cookies (Web) / `expo-secure-store` (Mobile). Google Sign-In and account deletion/anonymization remain deferred.
 
 ### DB-007: Dedicated Databases for Future Enterprise Workspaces
 - **Question:** Under what commercial, regulatory, or scale criteria might future enterprise workspaces be offered dedicated PostgreSQL databases or clusters?
