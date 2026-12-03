@@ -65,8 +65,8 @@ Establish the shared technical infrastructure required by subsequent BITone modu
 ## 6. Database Changes
 
 - Added `apps/api/prisma/schema.prisma` with PostgreSQL datasource and Prisma client generator.
-- **No domain tables or migrations created** (preserving `DB-001` through `DB-007` as OPEN).
-- `prisma validate` (with `DATABASE_URL` set) and `prisma generate` verified.
+- Created and applied initial empty-schema Prisma migration `20261203111430_init_platform_foundation` (`apps/api/prisma/migrations/migration_lock.toml` + `migration.sql`) so PostgreSQL `bitone` is initialized under Prisma Migrate (`_prisma_migrations` table) with **zero domain tables** (preserving `DB-001` through `DB-007` as OPEN).
+- Verified `prisma migrate deploy`, `prisma migrate status` (`1 migration found in prisma/migrations`, `Database schema is up to date!`), `prisma generate`, `prisma validate`, and live `connectDatabase()` / `checkDatabaseHealth()` / `disconnectDatabase()` against local PostgreSQL.
 
 ---
 
@@ -85,10 +85,12 @@ Establish the shared technical infrastructure required by subsequent BITone modu
 | `pnpm format:check` | Entire monorepo | **Passed** |
 | `pnpm typecheck` | 7/7 Turborepo tasks | **Passed** |
 | `pnpm lint` | 7/7 Turborepo tasks | **Passed** |
-| `pnpm test` | 6/6 Turborepo tasks (25 tests total: `@bitone/shared` 5, `@bitone/api` 12, `@bitone/web` 4, `@bitone/mobile` 4) | **Passed** |
+| `pnpm test` | 6/6 Turborepo tasks (26 tests total: `@bitone/shared` 5, `@bitone/api` 13, `@bitone/web` 4, `@bitone/mobile` 4) | **Passed** |
 | `pnpm build` | 5/5 Turborepo tasks (`types`, `shared`, `api`, `web`, `mobile`) | **Passed** |
 | `pnpm --filter @bitone/mobile exec expo config --type public` | Expo SDK 58 config | **Passed** |
-| `pnpm --filter @bitone/api db:validate` | Prisma schema (with `DATABASE_URL`) | **Passed** |
+| `pnpm --filter @bitone/api db:validate` | Prisma schema | **Passed** |
+| `pnpm --filter @bitone/api db:migrate:deploy` & `prisma migrate status` | Local PostgreSQL `bitone` (`20261203111430_init_platform_foundation`) | **Passed** (`Database schema is up to date!`) |
+| Live DB lifecycle & `GET /health/ready` | Local PostgreSQL `bitone` | **Passed** (`200`, `checks.database: 'up'`, clean disconnect) |
 
 ---
 
@@ -111,7 +113,7 @@ Establish the shared technical infrastructure required by subsequent BITone modu
 
 ## 11. Known Limitations
 
-- `GET /health/ready` was verified in Supertest with `checkDatabaseHealth` mocked (`up` -> `200`, `down` -> `503`); live PostgreSQL migration execution (`prisma migrate dev`) requires a running PostgreSQL instance matching `DATABASE_URL`.
+- In-memory Supertest unit tests mock `checkDatabaseHealth` so CI runs without a PostgreSQL service container; live PostgreSQL connectivity, migration application, and `GET /health/ready` were additionally verified directly against the local `bitone` PostgreSQL database.
 - Web and Mobile use lightweight routing/navigation shells without adding external router packages yet; router libraries can be introduced in Module 2 when authenticated routes are designed.
 
 ---
@@ -124,6 +126,10 @@ Establish the shared technical infrastructure required by subsequent BITone modu
 - `475fc5f` — `feat(api): add platform middleware, readiness probe, and graceful shutdown`
 - `a351c31` — `feat(web): add api client, query defaults, error boundary, and routing foundation`
 - `ccf612d` — `feat(mobile): add api client, query defaults, error boundary, and navigation foundation`
+- `61a327d` — `docs(modules): add module 1 completion report`
+- `a2af443` — `docs(project): update project status for module 1`
+- `238d63e` — `chore(api): add initial empty prisma migration`
+- `4aabb2b` — `test(api): add prisma connect and disconnect lifecycle tests`
 
 ---
 
