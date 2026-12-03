@@ -69,14 +69,14 @@ Per the approved [MODULE_IMPLEMENTATION_PLAN.md](MODULE_IMPLEMENTATION_PLAN.md):
 ## 6. Web & Mobile Implementation
 
 - **Web (`apps/web/src/features/rbac/`):**
-  - `api.ts`, `hooks.ts` (`useEffectivePermissionsQuery`, `useHasPermission`, `useHasAnyPermission`, role & assignment mutations).
+  - `api.ts` (`/api/v1` paths, `ApiSuccessResponse` envelope unwrapping, object body serialization), `hooks.ts` (`useEffectivePermissionsQuery`, `useHasPermission`, `useHasAnyPermission`, role & assignment mutations).
   - `components/Can.tsx` (`<Can>` and `<ForbiddenState>`).
-  - Pages: `RolesPage.tsx` (`/roles`), `RoleDetailPage.tsx` (`/roles/:id`), `AssignmentsPage.tsx` (`/access/assignments`).
+  - Pages: `RolesPage.tsx` (`/roles`), `RoleDetailPage.tsx` (`/roles/:id` with role editing & category-grouped permissions), `PermissionsPage.tsx` (`/permissions` with search & category filter), `AssignmentsPage.tsx` (`/access/assignments`).
   - Updated `HomePage.tsx` and `AppRouter.tsx` with permission-aware navigation.
 - **Mobile (`apps/mobile/src/features/rbac/`):**
-  - `api.ts`, `hooks.ts` (`evaluateClientPermission`, `useMobileEffectivePermissionsQuery`, `useMobileHasPermission`, role queries/mutations).
+  - `api.ts`, `hooks.ts` (`evaluateClientPermission`, `useMobileEffectivePermissionsQuery`, `useMobileHasPermission`, role/permission/assignment queries & mutations).
   - `components/Can.tsx` (`<MobileCan>` and `<MobileForbiddenState>`).
-  - Screens: `RolesScreen.tsx`, `RoleDetailScreen.tsx`.
+  - Screens: `RolesScreen.tsx`, `RoleDetailScreen.tsx` (with role editing, category-grouped permissions, and permission toggling), `PermissionsScreen.tsx` (with search & category filter), `AssignmentsScreen.tsx`.
   - Updated `HomeScreen.tsx` and `AppNavigator.tsx` with permission-aware navigation.
 
 ---
@@ -99,12 +99,12 @@ Per the approved [MODULE_IMPLEMENTATION_PLAN.md](MODULE_IMPLEMENTATION_PLAN.md):
 | `pnpm format:check` | Entire monorepo | **Passed** |
 | `pnpm typecheck` | 7/7 Turborepo tasks | **Passed** |
 | `pnpm lint` | 7/7 Turborepo tasks | **Passed** |
-| `pnpm test` | 6/6 Turborepo tasks (`74` tests total: `@bitone/shared` 14, `@bitone/api` 40 including unit + real PostgreSQL integration tests, `@bitone/web` 12, `@bitone/mobile` 8) | **Passed** |
+| `pnpm test` | 6/6 Turborepo tasks (`80` tests total: `@bitone/shared` 14, `@bitone/api` 40 including unit + real PostgreSQL integration tests, `@bitone/web` 17, `@bitone/mobile` 9) | **Passed** |
 | `prisma validate` & `prisma migrate status` | PostgreSQL `bitone` (`3` migrations) | **Passed** |
 | `pnpm --filter @bitone/api exec tsc -p tsconfig.json` | API TypeScript build | **Passed** |
 | `pnpm --filter @bitone/web build` | Web Vite production bundle | **Passed** |
 | `expo config --type public` & `npx expo-doctor` | Expo SDK 58 config (`20/20` checks) | **Passed** |
-| `expo export --platform android` | Android Hermes bundle (`686` modules, `2.1MB` `.hbc`) | **Passed** |
+| `expo export --platform android` | Android Hermes bundle (`688` modules, `2.1MB` `.hbc`) | **Passed** |
 
 ---
 
@@ -125,6 +125,11 @@ Per the approved [MODULE_IMPLEMENTATION_PLAN.md](MODULE_IMPLEMENTATION_PLAN.md):
 - `713e3fc` — `feat(web): implement permission-aware navigation, role management UI, and tests`
 - `bfae88a` — `feat(mobile): implement permission-aware navigation, role screens, and tests`
 - `800ffd6` — `style(rbac): format module 3 files with prettier`
+- `b4a83f3` — `docs(modules): add module 3 completion report and update project status`
+- `07cb890` — `fix(web): prefix rbac endpoints with /api/v1, unwrap envelopes, and fix body serialization`
+- `2515c88` — `feat(web): add permission registry page, role editing, and category grouping`
+- `140f9e1` — `feat(mobile): add permission registry, role edit/permissions, and assignments screens`
+- `efe4915` — `style(rbac): format updated web and mobile rbac files`
 
 ---
 
