@@ -55,7 +55,17 @@ export async function verifyPassword(password: string, storedHash: string): Prom
   const n = paramEntries.get('N');
   const r = paramEntries.get('r');
   const p = paramEntries.get('p');
-  if (!n || !r || !p) {
+  if (
+    !n ||
+    !r ||
+    !p ||
+    !Number.isInteger(n) ||
+    !Number.isInteger(r) ||
+    !Number.isInteger(p) ||
+    n <= 0 ||
+    r <= 0 ||
+    p <= 0
+  ) {
     return false;
   }
 
@@ -66,6 +76,9 @@ export async function verifyPassword(password: string, storedHash: string): Prom
   }
 
   const actual = await deriveKey(password, salt, n, r, p);
+  if (actual.length !== expected.length) {
+    return false;
+  }
   return timingSafeEqual(actual, expected);
 }
 

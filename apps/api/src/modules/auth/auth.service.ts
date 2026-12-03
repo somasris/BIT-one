@@ -1,13 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import type { AuthSession, User } from '@prisma/client';
 import type { AuthClientType, AuthSessionSummary, AuthUser } from '@bitone/types';
-import type {
-  ChangePasswordInput,
-  ForgotPasswordInput,
-  LoginInput,
-  RegisterInput,
-  ResetPasswordInput,
-  UpdateProfileInput,
+import {
+  normalizeEmail,
+  type ChangePasswordInput,
+  type ForgotPasswordInput,
+  type LoginInput,
+  type RegisterInput,
+  type ResetPasswordInput,
+  type UpdateProfileInput,
 } from '@bitone/shared';
 import { getEnv } from '../../config/env.js';
 import {
@@ -68,7 +69,8 @@ function computeRefreshExpiry(now: Date, days: number): Date {
 
 export const authService = {
   async register(input: RegisterInput, meta: SessionMetadata): Promise<IssuedAuthSession> {
-    const existing = await authRepository.findUserByEmail(input.email);
+    const email = normalizeEmail(input.email);
+    const existing = await authRepository.findUserByEmail(email);
     if (existing) {
       throw new ConflictError('An account with this email already exists');
     }
@@ -84,7 +86,7 @@ export const authService = {
     const { user, session } = await prisma.$transaction(async (tx) => {
       const createdUser = await authRepository.createUser(
         {
-          email: input.email,
+          email,
           displayName: input.displayName,
           passwordHash,
         },
@@ -123,7 +125,8 @@ export const authService = {
   },
 
   async login(input: LoginInput, meta: SessionMetadata): Promise<IssuedAuthSession> {
-    const user = await authRepository.findUserByEmail(input.email);
+    const email = normalizeEmail(input.email);
+    const user = await authRepository.findUserByEmail(email);
     if (!user) {
       await verifyDummyPassword(input.password);
       throw new UnauthorizedError('Invalid email or password');
@@ -304,7 +307,8 @@ export const authService = {
   },
 
   async forgotPassword(input: ForgotPasswordInput): Promise<void> {
-    const user = await authRepository.findUserByEmail(input.email);
+    const email = normalizeEmail(input.email);
+    const user = await authRepository.findUserByEmail(email);
     if (!user || !user.isActive) {
       return;
     }

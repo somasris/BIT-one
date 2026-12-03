@@ -1,4 +1,5 @@
 import type { AuthSession, PasswordResetToken, Prisma, User } from '@prisma/client';
+import { normalizeEmail } from '@bitone/shared';
 import { prisma } from '../../lib/prisma.js';
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
@@ -21,7 +22,7 @@ export interface CreateSessionParams {
 
 export const authRepository = {
   findUserByEmail(email: string, db: DbClient = prisma): Promise<User | null> {
-    return db.user.findUnique({ where: { email } });
+    return db.user.findUnique({ where: { email: normalizeEmail(email) } });
   },
 
   findUserById(id: string, db: DbClient = prisma): Promise<User | null> {
@@ -31,7 +32,7 @@ export const authRepository = {
   createUser(params: CreateUserParams, db: DbClient = prisma): Promise<User> {
     return db.user.create({
       data: {
-        email: params.email,
+        email: normalizeEmail(params.email),
         displayName: params.displayName,
         passwordHash: params.passwordHash,
       },

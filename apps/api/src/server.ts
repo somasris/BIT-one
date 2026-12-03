@@ -1,7 +1,16 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { createApp } from './app.js';
 import { getEnv } from './config/env.js';
 import { logger } from './lib/logger.js';
 import { disconnectDatabase } from './lib/prisma.js';
+
+if (process.env.NODE_ENV !== 'test' && !process.env.DATABASE_URL) {
+  const envPath = resolve(process.cwd(), '.env');
+  if (existsSync(envPath) && typeof process.loadEnvFile === 'function') {
+    process.loadEnvFile(envPath);
+  }
+}
 
 const env = getEnv();
 const app = createApp();

@@ -17,6 +17,8 @@ describe('@bitone/api password hashing (crypto.scrypt)', () => {
   it('returns false for malformed stored hashes', async () => {
     expect(await verifyPassword('password123', 'not-a-valid-hash')).toBe(false);
     expect(await verifyPassword('password123', 'scrypt$bad$salt$key')).toBe(false);
+    expect(await verifyPassword('password123', 'scrypt$N=0,r=8,p=1$c2FsdA$a2V5')).toBe(false);
+    expect(await verifyPassword('password123', 'scrypt$N=16384,r=8,p=1$c2FsdA$short')).toBe(false);
   });
 
   it('executes dummy verification without throwing', async () => {
