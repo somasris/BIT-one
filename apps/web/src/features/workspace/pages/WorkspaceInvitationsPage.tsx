@@ -38,8 +38,12 @@ export function WorkspaceInvitationsPage({
   });
 
   const onSubmit = async (values: CreateWorkspaceInvitationInput) => {
-    await createMutation.mutateAsync(values);
-    reset({ email: '', expiresInDays: 7 });
+    try {
+      await createMutation.mutateAsync(values);
+      reset({ email: '', expiresInDays: 7 });
+    } catch {
+      // Displayed via createMutation.isError
+    }
   };
 
   if (invitationsQuery.isLoading) {

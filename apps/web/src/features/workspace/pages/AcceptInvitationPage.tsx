@@ -21,13 +21,21 @@ export function AcceptInvitationPage({ onNavigate }: AcceptInvitationPageProps) 
 
   const handleAccept = async (e: React.FormEvent) => {
     e.preventDefault();
-    const { workspace } = await acceptMutation.mutateAsync(token.trim());
-    onNavigate(`/workspaces/${workspace.id}`);
+    try {
+      const { workspace } = await acceptMutation.mutateAsync(token.trim());
+      onNavigate(`/workspaces/${workspace.id}`);
+    } catch {
+      // Displayed via acceptMutation.isError
+    }
   };
 
   const handleReject = async () => {
-    await rejectMutation.mutateAsync(token.trim());
-    onNavigate('/workspaces');
+    try {
+      await rejectMutation.mutateAsync(token.trim());
+      onNavigate('/workspaces');
+    } catch {
+      // Displayed via rejectMutation.isError
+    }
   };
 
   return (

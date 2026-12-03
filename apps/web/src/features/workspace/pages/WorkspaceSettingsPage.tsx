@@ -62,8 +62,12 @@ export function WorkspaceSettingsPage({ workspaceId, onNavigate }: WorkspaceSett
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    await updateWsMutation.mutateAsync({ name, description: description || null });
-    await updateSettingsMutation.mutateAsync({ timezone, allowMemberInvites });
+    try {
+      await updateWsMutation.mutateAsync({ name, description: description || null });
+      await updateSettingsMutation.mutateAsync({ timezone, allowMemberInvites });
+    } catch {
+      // Displayed via mutation error state
+    }
   };
 
   return (

@@ -20,8 +20,12 @@ export function WorkspacesPage({ onNavigate }: WorkspacesPageProps) {
   const activeWorkspaceId = useWorkspaceStore((s) => s.activeWorkspaceId);
 
   const handleOpenWorkspace = async (workspaceId: string) => {
-    await switchMutation.mutateAsync(workspaceId);
-    onNavigate(`/workspaces/${workspaceId}`);
+    try {
+      await switchMutation.mutateAsync(workspaceId);
+      onNavigate(`/workspaces/${workspaceId}`);
+    } catch {
+      // Displayed via switchMutation.isError
+    }
   };
 
   if (workspacesQuery.isLoading) {

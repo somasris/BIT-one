@@ -31,8 +31,12 @@ export function CreateWorkspacePage({ onNavigate }: CreateWorkspacePageProps) {
       ...(values.description ? { description: values.description } : {}),
       ...(values.timezone ? { timezone: values.timezone } : {}),
     };
-    const { workspace } = await createMutation.mutateAsync(payload);
-    onNavigate(`/workspaces/${workspace.id}`);
+    try {
+      const { workspace } = await createMutation.mutateAsync(payload);
+      onNavigate(`/workspaces/${workspace.id}`);
+    } catch {
+      // Displayed via createMutation.isError
+    }
   };
 
   return (

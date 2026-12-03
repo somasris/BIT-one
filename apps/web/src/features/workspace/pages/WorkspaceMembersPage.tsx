@@ -42,8 +42,12 @@ export function WorkspaceMembersPage({ workspaceId, onNavigate }: WorkspaceMembe
   }
 
   const handleLeave = async () => {
-    await leaveMutation.mutateAsync();
-    onNavigate('/workspaces');
+    try {
+      await leaveMutation.mutateAsync();
+      onNavigate('/workspaces');
+    } catch {
+      // Displayed via leaveMutation.isError
+    }
   };
 
   return (
