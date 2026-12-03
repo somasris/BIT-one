@@ -1,6 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import type { PrismaClient } from '@prisma/client';
 import { PERMISSION_REGISTRY, SYSTEM_ROLE_DEFINITIONS } from '@bitone/shared';
+import { hashPassword } from '../../lib/password.js';
 import { prisma } from '../../lib/prisma.js';
 
 export interface SeedRbacResult {
@@ -11,11 +12,12 @@ export interface SeedRbacResult {
 
 /**
  * Idempotently seeds the canonical Permission Registry and baseline System Roles.
- * Optionally assigns `platform_admin` to a designated bootstrap email.
+ * Optionally assigns `platform_admin` to a designated bootstrap email (creating the user if
+ * `bootstrapAdminPassword` is also provided).
  */
 export async function seedRbac(
   client: PrismaClient = prisma,
-  options?: { bootstrapAdminEmail?: string },
+  options?: { bootstrapAdminEmail?: string; bootstrapAdminPassword?: string },
 ): Promise<SeedRbacResult> {
   const permissionIdByKey = new Map<string, string>();
 
@@ -103,7 +105,18 @@ export async function seedRbac(
   let bootstrapAdminAssigned = false;
   const email = options?.bootstrapAdminEmail?.trim().toLowerCase();
   if (email && platformAdminRoleId) {
-    const user = await client.user.findUnique({ where: { email } });
+    let user = await client.user.findUnique({ where: { email } });
+    if (!user && options?.bootstrapAdminPassword) {
+      const passwordHash = await hashPassword(options.bootstrapAdminPassword);
+      user = await client.user.create({
+        data: {
+          email,
+          displayName: 'Platform Admin',
+          passwordHash,
+          isActive: true,
+        },
+      });
+    }
     if (user) {
       const existingAssignment = await client.userRoleAssignment.findFirst({
         where: {
@@ -139,7 +152,8 @@ export async function seedRbac(
 
 async function runCli(): Promise<void> {
   const bootstrapAdminEmail = process.env.BOOTSTRAP_ADMIN_EMAIL;
-  const result = await seedRbac(prisma, { bootstrapAdminEmail });
+  const bootstrapAdminPassword = process.env.BOOTSTRAP_ADMIN_PASSWORD;
+  const result = await seedRbac(prisma, { bootstrapAdminEmail, bootstrapAdminPassword });
   console.log(
     `RBAC seed complete: ${result.permissionsSynced} permissions, ${result.rolesSynced} system roles, bootstrapAdminAssigned=${result.bootstrapAdminAssigned}`,
   );
