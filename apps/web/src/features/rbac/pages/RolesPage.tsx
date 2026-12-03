@@ -131,7 +131,9 @@ export function RolesPage({ onNavigate }: RolesPageProps) {
                     className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
                   />
                   {form.formState.errors.key && (
-                    <p className="mt-1 text-xs text-rose-600">{form.formState.errors.key.message}</p>
+                    <p className="mt-1 text-xs text-rose-600">
+                      {form.formState.errors.key.message}
+                    </p>
                   )}
                 </div>
                 <div>
@@ -145,7 +147,9 @@ export function RolesPage({ onNavigate }: RolesPageProps) {
                     className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
                   />
                   {form.formState.errors.name && (
-                    <p className="mt-1 text-xs text-rose-600">{form.formState.errors.name.message}</p>
+                    <p className="mt-1 text-xs text-rose-600">
+                      {form.formState.errors.name.message}
+                    </p>
                   )}
                 </div>
               </div>

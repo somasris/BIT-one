@@ -118,7 +118,9 @@ describe('@bitone/api rbac module integration (PostgreSQL)', () => {
       .get('/api/v1/roles')
       .set('Authorization', `Bearer ${admin.accessToken}`);
     expect(rolesRes.status).toBe(200);
-    expect(rolesRes.body.data.roles.some((r: { key: string }) => r.key === 'platform_admin')).toBe(true);
+    expect(rolesRes.body.data.roles.some((r: { key: string }) => r.key === 'platform_admin')).toBe(
+      true,
+    );
 
     // Create custom role
     const createRes = await request(app)

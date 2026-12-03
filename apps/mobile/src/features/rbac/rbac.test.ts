@@ -10,9 +10,9 @@ vi.mock('expo-secure-store', () => ({
 describe('@bitone/mobile RBAC permission evaluation', () => {
   it('denies permissions by default when effective permissions are undefined or empty', () => {
     expect(evaluateClientPermission(undefined, 'role:read')).toBe(false);
-    expect(
-      evaluateClientPermission({ permissions: [], deniedPermissions: [] }, 'role:read'),
-    ).toBe(false);
+    expect(evaluateClientPermission({ permissions: [], deniedPermissions: [] }, 'role:read')).toBe(
+      false,
+    );
   });
 
   it('respects allowed permissions and explicit deny overrides', () => {

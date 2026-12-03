@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import type { PermissionDefinition, PermissionKey, PermissionScopeType, SystemRoleKey } from '@bitone/types';
+import type {
+  PermissionDefinition,
+  PermissionKey,
+  PermissionScopeType,
+  SystemRoleKey,
+} from '@bitone/types';
 
 export const PERMISSION_SCOPES = [
   'platform',
@@ -12,7 +17,10 @@ export const PERMISSION_SCOPES = [
 
 export const PERMISSION_EFFECTS = ['allow', 'deny'] as const;
 
-export const SCOPE_INHERITANCE_PARENTS: Record<PermissionScopeType, readonly PermissionScopeType[]> = {
+export const SCOPE_INHERITANCE_PARENTS: Record<
+  PermissionScopeType,
+  readonly PermissionScopeType[]
+> = {
   platform: [],
   workspace: ['platform'],
   group: ['workspace', 'platform'],
@@ -39,30 +47,52 @@ function definePermission(
 
 export const PERMISSION_REGISTRY: readonly PermissionDefinition[] = [
   // Users
-  definePermission('user:read', 'View user profiles and directory information', ['platform', 'workspace']),
+  definePermission('user:read', 'View user profiles and directory information', [
+    'platform',
+    'workspace',
+  ]),
   definePermission('user:update', 'Update user accounts and status', ['platform', 'workspace']),
   definePermission('user:deactivate', 'Deactivate user accounts', ['platform']),
 
   // Roles
-  definePermission('role:read', 'View roles and their assigned permissions', ['platform', 'workspace', 'group', 'project']),
+  definePermission('role:read', 'View roles and their assigned permissions', [
+    'platform',
+    'workspace',
+    'group',
+    'project',
+  ]),
   definePermission('role:create', 'Create custom roles', ['platform', 'workspace']),
   definePermission('role:update', 'Update custom role details', ['platform', 'workspace']),
   definePermission('role:delete', 'Delete or deactivate custom roles', ['platform', 'workspace']),
-  definePermission('role:assign', 'Assign or revoke roles for users', ['platform', 'workspace', 'group', 'project']),
+  definePermission('role:assign', 'Assign or revoke roles for users', [
+    'platform',
+    'workspace',
+    'group',
+    'project',
+  ]),
 
   // Permissions
   definePermission('permission:read', 'View the permission registry', ['platform', 'workspace']),
-  definePermission('permission:assign', 'Assign or revoke permissions on roles', ['platform', 'workspace']),
+  definePermission('permission:assign', 'Assign or revoke permissions on roles', [
+    'platform',
+    'workspace',
+  ]),
 
   // Audit
   definePermission('audit:read', 'View authorization audit logs', ['platform', 'workspace']),
 
   // Future Module 4+: Workspaces
-  definePermission('workspace:read', 'View workspace details and settings', ['platform', 'workspace']),
+  definePermission('workspace:read', 'View workspace details and settings', [
+    'platform',
+    'workspace',
+  ]),
   definePermission('workspace:create', 'Create new workspaces', ['platform']),
   definePermission('workspace:update', 'Update workspace settings', ['platform', 'workspace']),
   definePermission('workspace:delete', 'Delete or archive workspaces', ['platform', 'workspace']),
-  definePermission('workspace:manage_members', 'Manage workspace memberships and invitations', ['platform', 'workspace']),
+  definePermission('workspace:manage_members', 'Manage workspace memberships and invitations', [
+    'platform',
+    'workspace',
+  ]),
 
   // Future Module 5+: Groups
   definePermission('group:read', 'View groups and group memberships', ['workspace', 'group']),
@@ -72,8 +102,16 @@ export const PERMISSION_REGISTRY: readonly PermissionDefinition[] = [
   definePermission('group:manage_members', 'Add or remove group members', ['workspace', 'group']),
 
   // Future Module 6+: Responsibilities (distinct from Admin privileges)
-  definePermission('responsibility:read', 'View operational responsibilities and In-Charge assignments', ['workspace', 'group', 'project']),
-  definePermission('responsibility:assign', 'Assign operational responsibilities', ['workspace', 'group', 'project']),
+  definePermission(
+    'responsibility:read',
+    'View operational responsibilities and In-Charge assignments',
+    ['workspace', 'group', 'project'],
+  ),
+  definePermission('responsibility:assign', 'Assign operational responsibilities', [
+    'workspace',
+    'group',
+    'project',
+  ]),
 
   // Future Module 7+: Projects
   definePermission('project:read', 'View projects', ['workspace', 'group', 'project']),
@@ -91,10 +129,16 @@ export const PERMISSION_REGISTRY: readonly PermissionDefinition[] = [
   // Future Module 11+: Communication
   definePermission('channel:read', 'View communication channels', ['workspace', 'channel']),
   definePermission('channel:create', 'Create communication channels', ['workspace']),
-  definePermission('message:send', 'Send messages in accessible channels', ['workspace', 'channel']),
+  definePermission('message:send', 'Send messages in accessible channels', [
+    'workspace',
+    'channel',
+  ]),
 
   // Future Module 17+: Administration
-  definePermission('admin:access', 'Access administrative dashboards and tools', ['platform', 'workspace']),
+  definePermission('admin:access', 'Access administrative dashboards and tools', [
+    'platform',
+    'workspace',
+  ]),
 ] as const;
 
 export const PERMISSION_REGISTRY_MAP: ReadonlyMap<string, PermissionDefinition> = new Map(
@@ -241,9 +285,16 @@ export const roleKeySchema = z
   .string()
   .trim()
   .toLowerCase()
-  .regex(/^[a-z][a-z0-9_]{1,49}$/, 'Role key must be 2–50 lowercase alphanumeric or underscore characters starting with a letter');
+  .regex(
+    /^[a-z][a-z0-9_]{1,49}$/,
+    'Role key must be 2–50 lowercase alphanumeric or underscore characters starting with a letter',
+  );
 
-export const roleNameSchema = z.string().trim().min(2, 'Role name must be at least 2 characters').max(80);
+export const roleNameSchema = z
+  .string()
+  .trim()
+  .min(2, 'Role name must be at least 2 characters')
+  .max(80);
 export const roleDescriptionSchema = z.string().trim().max(300).nullable().optional();
 
 export const createRoleSchema = z.object({

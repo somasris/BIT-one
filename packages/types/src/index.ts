@@ -120,12 +120,7 @@ export interface MessageResponse {
 }
 
 export type PermissionScopeType =
-  | 'platform'
-  | 'workspace'
-  | 'group'
-  | 'project'
-  | 'task'
-  | 'channel';
+  'platform' | 'workspace' | 'group' | 'project' | 'task' | 'channel';
 
 export type PermissionEffect = 'allow' | 'deny';
 

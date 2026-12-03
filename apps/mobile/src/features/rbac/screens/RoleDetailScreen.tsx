@@ -40,7 +40,9 @@ export function RoleDetailScreen({ roleId, onBack }: RoleDetailScreenProps) {
     return (
       <ErrorState
         message={
-          roleQuery.error instanceof ApiClientError ? roleQuery.error.message : 'Failed to load role'
+          roleQuery.error instanceof ApiClientError
+            ? roleQuery.error.message
+            : 'Failed to load role'
         }
       />
     );

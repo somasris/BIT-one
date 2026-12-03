@@ -72,10 +72,7 @@ export const rbacApi = {
     });
   },
 
-  async setRolePermissions(
-    roleId: string,
-    input: SetRolePermissionsInput,
-  ): Promise<RoleDetailDto> {
+  async setRolePermissions(roleId: string, input: SetRolePermissionsInput): Promise<RoleDetailDto> {
     const res = await apiRequest<{ role: RoleDetailDto }>(`/roles/${roleId}/permissions`, {
       method: 'PUT',
       body: JSON.stringify(input),
@@ -90,17 +87,11 @@ export const rbacApi = {
     return res.assignments;
   },
 
-  async assignUserRole(
-    userId: string,
-    input: AssignUserRoleInput,
-  ): Promise<UserRoleAssignmentDto> {
-    const res = await apiRequest<{ assignment: UserRoleAssignmentDto }>(
-      `/users/${userId}/roles`,
-      {
-        method: 'POST',
-        body: JSON.stringify(input),
-      },
-    );
+  async assignUserRole(userId: string, input: AssignUserRoleInput): Promise<UserRoleAssignmentDto> {
+    const res = await apiRequest<{ assignment: UserRoleAssignmentDto }>(`/users/${userId}/roles`, {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
     return res.assignment;
   },
 
@@ -110,7 +101,10 @@ export const rbacApi = {
     });
   },
 
-  listAuditLogs(page = 1, limit = 20): Promise<{
+  listAuditLogs(
+    page = 1,
+    limit = 20,
+  ): Promise<{
     data: AuthorizationAuditLogDto[];
     meta: PaginationMeta;
   }> {

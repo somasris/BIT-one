@@ -46,7 +46,12 @@ export const rbacController = {
   async updateRole(req: Request, res: Response): Promise<void> {
     const actorUserId = getActorUserId(req);
     const input = updateRoleSchema.parse(req.body);
-    const role = await rbacService.updateRole(actorUserId, req.params.id as string, input, req.requestId);
+    const role = await rbacService.updateRole(
+      actorUserId,
+      req.params.id as string,
+      input,
+      req.requestId,
+    );
     res.status(200).json(createApiSuccessResponse({ role }, req.requestId));
   },
 
@@ -93,7 +98,9 @@ export const rbacController = {
       req.params.assignmentId as string,
       req.requestId,
     );
-    res.status(200).json(createApiSuccessResponse({ message: 'Role assignment revoked' }, req.requestId));
+    res
+      .status(200)
+      .json(createApiSuccessResponse({ message: 'Role assignment revoked' }, req.requestId));
   },
 
   async getMyEffectivePermissions(req: Request, res: Response): Promise<void> {

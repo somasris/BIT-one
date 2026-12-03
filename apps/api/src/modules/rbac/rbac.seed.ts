@@ -84,7 +84,9 @@ export async function seedRbac(
           const permissionId = permissionIdByKey.get(key);
           return permissionId ? { roleId: role.id, permissionId, effect: 'allow' } : null;
         })
-        .filter((item): item is { roleId: string; permissionId: string; effect: string } => item !== null);
+        .filter(
+          (item): item is { roleId: string; permissionId: string; effect: string } => item !== null,
+        );
 
       if (mappings.length > 0) {
         await tx.rolePermission.createMany({ data: mappings });

@@ -315,12 +315,7 @@ export const rbacRepository = {
     });
   },
 
-  async listAuditLogs(query: {
-    page: number;
-    limit: number;
-    action?: string;
-    outcome?: string;
-  }) {
+  async listAuditLogs(query: { page: number; limit: number; action?: string; outcome?: string }) {
     const where: Prisma.AuthorizationAuditLogWhereInput = {
       ...(query.action ? { action: query.action } : {}),
       ...(query.outcome ? { outcome: query.outcome } : {}),

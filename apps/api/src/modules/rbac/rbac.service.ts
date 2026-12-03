@@ -139,7 +139,8 @@ export const rbacService = {
     }
 
     if (uniqueKeys.length > 0) {
-      const actorAssignments = await rbacRepository.findActiveUserAssignmentsWithPermissions(actorUserId);
+      const actorAssignments =
+        await rbacRepository.findActiveUserAssignmentsWithPermissions(actorUserId);
       const actorEval = evaluatePermissions(actorUserId, actorAssignments, {
         scopeType: input.scopeType,
         scopeId: input.scopeId ?? null,
@@ -172,7 +173,12 @@ export const rbacService = {
       metadata: { key: created.key, permissionKeys: uniqueKeys },
       requestId,
     });
-    logger.info('RBAC role created', { actorUserId, roleId: created.id, key: created.key, requestId });
+    logger.info('RBAC role created', {
+      actorUserId,
+      roleId: created.id,
+      key: created.key,
+      requestId,
+    });
 
     return mapRoleDetail(created);
   },
@@ -262,7 +268,8 @@ export const rbacService = {
     }
 
     if (requestedKeys.length > 0) {
-      const actorAssignments = await rbacRepository.findActiveUserAssignmentsWithPermissions(actorUserId);
+      const actorAssignments =
+        await rbacRepository.findActiveUserAssignmentsWithPermissions(actorUserId);
       const actorEval = evaluatePermissions(actorUserId, actorAssignments, {
         scopeType: existing.scopeType as PermissionScopeType,
         scopeId: existing.scopeId,
@@ -338,7 +345,8 @@ export const rbacService = {
       .map((rp) => rp.permission.key);
 
     if (roleAllowKeys.length > 0) {
-      const actorAssignments = await rbacRepository.findActiveUserAssignmentsWithPermissions(actorUserId);
+      const actorAssignments =
+        await rbacRepository.findActiveUserAssignmentsWithPermissions(actorUserId);
       const actorEval = evaluatePermissions(actorUserId, actorAssignments, {
         scopeType: input.scopeType,
         scopeId: targetScopeId,

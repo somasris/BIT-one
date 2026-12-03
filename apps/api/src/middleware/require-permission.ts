@@ -49,7 +49,9 @@ async function resolveEvaluationForRequest(
     };
   }
 
-  const assignments = await rbacRepository.findActiveUserAssignmentsWithPermissions(req.auth.userId);
+  const assignments = await rbacRepository.findActiveUserAssignmentsWithPermissions(
+    req.auth.userId,
+  );
   const result = evaluatePermissions(req.auth.userId, assignments, target);
 
   req.authz = {

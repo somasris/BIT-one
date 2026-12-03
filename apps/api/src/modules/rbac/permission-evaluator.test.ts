@@ -168,9 +168,8 @@ describe('permission-evaluator', () => {
     );
 
     expect(getUndelegatablePermissions(actorEval, ['role:read'])).toEqual([]);
-    expect(getUndelegatablePermissions(actorEval, ['role:read', 'role:delete', 'admin:access'])).toEqual([
-      'role:delete',
-      'admin:access',
-    ]);
+    expect(
+      getUndelegatablePermissions(actorEval, ['role:read', 'role:delete', 'admin:access']),
+    ).toEqual(['role:delete', 'admin:access']);
   });
 });
