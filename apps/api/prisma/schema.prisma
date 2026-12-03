@@ -28,6 +28,8 @@ model User {
   workspaceMemberships   WorkspaceMembership[]
   sentInvitations        WorkspaceInvitation[]   @relation("WorkspaceInvitationInvitedBy")
   acceptedInvitations    WorkspaceInvitation[]   @relation("WorkspaceInvitationAcceptedBy")
+  createdGroups          Group[]                 @relation("GroupCreatedBy")
+  addedGroupMemberships  GroupMembership[]       @relation("GroupMembershipAddedBy")
 
   @@map("users")
 }
@@ -187,6 +189,7 @@ model Workspace {
   settings    WorkspaceSettings?
   memberships WorkspaceMembership[]
   invitations WorkspaceInvitation[]
+  groups      Group[]
 
   @@index([status])
   @@index([createdAt])
@@ -213,13 +216,18 @@ model WorkspaceMembership {
   workspaceId   String    @map("workspace_id") @db.Uuid
   userId        String    @map("user_id") @db.Uuid
   status        String    @default("active")
+  jobTitle      String?   @map("job_title")
+  department    String?
+  bio           String?
+  location      String?
   joinedAt      DateTime  @default(now()) @map("joined_at") @db.Timestamptz
   deactivatedAt DateTime? @map("deactivated_at") @db.Timestamptz
   createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz
   updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz
 
-  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace        Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  groupMemberships GroupMembership[]
 
   @@unique([workspaceId, userId])
   @@unique([workspaceId, id])
@@ -252,4 +260,51 @@ model WorkspaceInvitation {
   @@index([email, status])
   @@index([expiresAt])
   @@map("workspace_invitations")
+}
+
+// Module 5: People & Groups
+
+model Group {
+  id              String    @id @default(uuid()) @db.Uuid
+  workspaceId     String    @map("workspace_id") @db.Uuid
+  name            String
+  slug            String
+  description     String?
+  visibility      String    @default("public")
+  status          String    @default("active")
+  createdByUserId String?   @map("created_by_user_id") @db.Uuid
+  archivedAt      DateTime? @map("archived_at") @db.Timestamptz
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  workspace   Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdBy   User?             @relation("GroupCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  memberships GroupMembership[]
+
+  @@unique([workspaceId, slug])
+  @@unique([workspaceId, id])
+  @@index([workspaceId, status])
+  @@index([workspaceId, visibility, status])
+  @@map("groups")
+}
+
+model GroupMembership {
+  id            String   @id @default(uuid()) @db.Uuid
+  workspaceId   String   @map("workspace_id") @db.Uuid
+  groupId       String   @map("group_id") @db.Uuid
+  membershipId  String   @map("membership_id") @db.Uuid
+  role          String   @default("member")
+  addedByUserId String?  @map("added_by_user_id") @db.Uuid
+  joinedAt      DateTime @default(now()) @map("joined_at") @db.Timestamptz
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  group               Group               @relation(fields: [workspaceId, groupId], references: [workspaceId, id], onDelete: Cascade)
+  workspaceMembership WorkspaceMembership @relation(fields: [workspaceId, membershipId], references: [workspaceId, id], onDelete: Cascade)
+  addedBy             User?               @relation("GroupMembershipAddedBy", fields: [addedByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([workspaceId, groupId, membershipId])
+  @@index([workspaceId, membershipId])
+  @@index([workspaceId, groupId, role])
+  @@map("group_memberships")
 }
