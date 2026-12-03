@@ -1,31 +1,33 @@
 import cors from 'cors';
-import express, { type Express, type NextFunction, type Request, type Response } from 'express';
-import { createHealthResponse } from '@bitone/shared';
+import express, { type Express } from 'express';
+import helmet from 'helmet';
+import { getEnv } from './config/env.js';
+import { errorHandler, notFoundHandler } from './middleware/error-handler.js';
+import { requestIdMiddleware } from './middleware/request-id.js';
+import { requestLoggerMiddleware } from './middleware/request-logger.js';
+import { healthRouter } from './routes/health.routes.js';
+import { v1Router } from './routes/v1/index.js';
 
 export function createApp(): Express {
+  const env = getEnv();
   const app = express();
 
-  app.use(cors());
-  app.use(express.json());
+  app.use(requestIdMiddleware);
+  app.use(helmet());
+  app.use(
+    cors({
+      origin: env.CORS_ORIGIN.split(',').map((origin) => origin.trim()),
+      credentials: true,
+    }),
+  );
+  app.use(express.json({ limit: '1mb' }));
+  app.use(requestLoggerMiddleware);
 
-  app.get('/health', (_req: Request, res: Response) => {
-    res.status(200).json(createHealthResponse('bitone-api'));
-  });
+  app.use(healthRouter);
+  app.use('/api/v1', v1Router);
 
-  app.use((_req: Request, res: Response) => {
-    res.status(404).json({
-      code: 'NOT_FOUND',
-      message: 'Resource not found',
-    });
-  });
-
-  app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
-    console.error(err);
-    res.status(500).json({
-      code: 'INTERNAL_SERVER_ERROR',
-      message: 'An unexpected error occurred',
-    });
-  });
+  app.use(notFoundHandler);
+  app.use(errorHandler);
 
   return app;
 }
