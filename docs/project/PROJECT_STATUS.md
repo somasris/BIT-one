@@ -3,9 +3,9 @@
 - **Project:** BITone — The People & Work Coordination Platform
 - **Repository:** `BIT-one`
 - **Initial Workspace:** `PS Core`
-- **Overall Project Status:** **Active — Module 6 (Responsibility Management) In Progress**
+- **Overall Project Status:** **Active — Module 6 Complete; Ready for Module 7 Planning**
 - **Development Mode:** Iterative, one module at a time (Web + Mobile + Backend together)
-- **Last Verified Code Commit:** `d78ae51` (`style(people-groups): format module 5 files with prettier`)
+- **Last Verified Code Commit:** `664eab3` (`style(responsibilities): format module 6 files with prettier`)
 
 ---
 
@@ -22,7 +22,7 @@
 ## Module Tracking
 
 ### Current Module
-- **Module 6 — Responsibility Management** (`IN PROGRESS`) — Approved decisions `OD-6.1`–`OD-6.6` recorded in [MODULE_IMPLEMENTATION_PLAN.md](../modules/responsibility-management/MODULE_IMPLEMENTATION_PLAN.md).
+- **Module 6 — Responsibility Management** (`COMPLETE`) — Ready to plan **Module 7 — Project Management** upon approval
 
 ### Completed Modules
 - **Module 0: Project Foundation** (`00-project-foundation`) — **COMPLETE**
@@ -49,6 +49,10 @@
   - Plan: [MODULE_IMPLEMENTATION_PLAN.md](../modules/people-groups/MODULE_IMPLEMENTATION_PLAN.md)
   - Report: [MODULE_COMPLETION_REPORT.md](../modules/people-groups/MODULE_COMPLETION_REPORT.md)
   - Verified: `Group`/`GroupMembership`/`WorkspaceMembership` profile schema & migration, People Directory & Profile APIs, Groups & `GroupAccessPolicy` (`OD-5.1`–`OD-5.5`), Web & Mobile (`AppNavigator.tsx`, `OD-5.6`) UI, and PostgreSQL isolation tests.
+- **Module 6: Responsibility Management** (`responsibility-management`) — **COMPLETE**
+  - Plan: [MODULE_IMPLEMENTATION_PLAN.md](../modules/responsibility-management/MODULE_IMPLEMENTATION_PLAN.md)
+  - Report: [MODULE_COMPLETION_REPORT.md](../modules/responsibility-management/MODULE_COMPLETION_REPORT.md)
+  - Verified: `Responsibility`/`ResponsibilityAssignment` schema & migration (with partial unique indexes), shared contracts, scoped APIs (`workspace` & `group`), atomic transfer & member-removal/leave cleanup (`OD-6.1`–`OD-6.6`), Web & Mobile UI, and PostgreSQL isolation/concurrency tests.
 
 ### In-Progress Modules
 - None.
@@ -56,8 +60,7 @@
 ### Pending Modules
 | Module | Name | Status |
 |---|---|---|
-| 6 | Responsibility Management | In Progress |
-| 7 | Project Management | Pending |
+| 7 | Project Management | Pending (Next to Plan) |
 | 8 | Task Management | Pending |
 | 9 | Milestones & Calendar | Pending |
 | 10 | Availability | Pending |
@@ -104,4 +107,4 @@ Tracked in [DATABASE_DECISIONS.md](../database/DATABASE_DECISIONS.md):
 
 ## Next Planned Activity
 
-1. Implement **Module 6: Responsibility Management** across Submodules 6.1–6.5 per [MODULE_IMPLEMENTATION_PLAN.md](../modules/responsibility-management/MODULE_IMPLEMENTATION_PLAN.md).
+1. Obtain explicit user approval before planning/implementing **Module 7: Project Management**.
