@@ -1,10 +1,12 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { APP_NAME, INITIAL_WORKSPACE_NAME } from '@bitone/types';
 import { useMobileAuthStore } from '../../../stores/auth.store';
+import { MobileCan } from '../../rbac/components/Can';
+import { useMobileEffectivePermissionsQuery } from '../../rbac/hooks';
 import { authStyles } from '../components/AuthScreenShell';
 import { useMobileLogoutMutation } from '../hooks';
 
-export type AuthRoute = 'home' | 'account';
+export type AuthRoute = 'home' | 'account' | 'roles' | 'role-detail';
 
 export interface HomeScreenProps {
   onNavigate: (route: AuthRoute) => void;
@@ -13,6 +15,8 @@ export interface HomeScreenProps {
 export function HomeScreen({ onNavigate }: HomeScreenProps) {
   const user = useMobileAuthStore((s) => s.user);
   const logoutMutation = useMobileLogoutMutation();
+  const effectiveQuery = useMobileEffectivePermissionsQuery();
+  const permissionCount = effectiveQuery.data?.permissions.length ?? 0;
 
   return (
     <View style={styles.container}>
@@ -23,13 +27,20 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
           Signed in as {user?.displayName} ({user?.email}).
         </Text>
         <Text style={styles.note}>
-          Global User Identity active. Workspace roles and memberships will be added in Modules 3–4.
+          Active platform permissions: {permissionCount}. Workspace memberships will be added in
+          Module 4.
         </Text>
 
         <View style={styles.actions}>
           <Pressable style={authStyles.primaryButton} onPress={() => onNavigate('account')}>
             <Text style={authStyles.primaryButtonText}>Account &amp; Sessions</Text>
           </Pressable>
+
+          <MobileCan anyOf={['role:read', 'permission:read']}>
+            <Pressable style={authStyles.secondaryButton} onPress={() => onNavigate('roles')}>
+              <Text style={authStyles.secondaryButtonText}>Roles &amp; Permissions</Text>
+            </Pressable>
+          </MobileCan>
 
           <Pressable
             style={authStyles.secondaryButton}

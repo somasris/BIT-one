@@ -8,6 +8,8 @@ import { HomeScreen, type AuthRoute } from '../features/auth/screens/HomeScreen'
 import { LoginScreen, type UnauthRoute } from '../features/auth/screens/LoginScreen';
 import { RegisterScreen } from '../features/auth/screens/RegisterScreen';
 import { ResetPasswordScreen } from '../features/auth/screens/ResetPasswordScreen';
+import { RoleDetailScreen } from '../features/rbac/screens/RoleDetailScreen';
+import { RolesScreen } from '../features/rbac/screens/RolesScreen';
 import { useMobileAuthStore } from '../stores/auth.store';
 
 export function AppNavigator() {
@@ -17,6 +19,7 @@ export function AppNavigator() {
   const isHydrated = useMobileAuthStore((s) => s.isHydrated);
   const [unauthRoute, setUnauthRoute] = useState<UnauthRoute>('login');
   const [authRoute, setAuthRoute] = useState<AuthRoute>('home');
+  const [selectedRoleId, setSelectedRoleId] = useState<string>('');
 
   if (!isHydrated) {
     return (
@@ -43,6 +46,18 @@ export function AppNavigator() {
     <>
       {authRoute === 'home' && <HomeScreen onNavigate={setAuthRoute} />}
       {authRoute === 'account' && <AccountScreen onNavigate={setAuthRoute} />}
+      {authRoute === 'roles' && (
+        <RolesScreen
+          onBack={() => setAuthRoute('home')}
+          onSelectRole={(roleId) => {
+            setSelectedRoleId(roleId);
+            setAuthRoute('role-detail');
+          }}
+        />
+      )}
+      {authRoute === 'role-detail' && (
+        <RoleDetailScreen roleId={selectedRoleId} onBack={() => setAuthRoute('roles')} />
+      )}
       <StatusBar style="auto" />
     </>
   );
