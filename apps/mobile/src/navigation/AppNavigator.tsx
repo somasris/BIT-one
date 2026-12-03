@@ -8,6 +8,13 @@ import { HomeScreen, type AuthRoute } from '../features/auth/screens/HomeScreen'
 import { LoginScreen, type UnauthRoute } from '../features/auth/screens/LoginScreen';
 import { RegisterScreen } from '../features/auth/screens/RegisterScreen';
 import { ResetPasswordScreen } from '../features/auth/screens/ResetPasswordScreen';
+import { CreateGroupScreen } from '../features/people-groups/screens/CreateGroupScreen';
+import { EditGroupScreen } from '../features/people-groups/screens/EditGroupScreen';
+import { GroupDetailScreen } from '../features/people-groups/screens/GroupDetailScreen';
+import { GroupMembersScreen } from '../features/people-groups/screens/GroupMembersScreen';
+import { GroupsDirectoryScreen } from '../features/people-groups/screens/GroupsDirectoryScreen';
+import { MemberProfileScreen } from '../features/people-groups/screens/MemberProfileScreen';
+import { PeopleDirectoryScreen } from '../features/people-groups/screens/PeopleDirectoryScreen';
 import { AssignmentsScreen } from '../features/rbac/screens/AssignmentsScreen';
 import { PermissionsScreen } from '../features/rbac/screens/PermissionsScreen';
 import { RoleDetailScreen } from '../features/rbac/screens/RoleDetailScreen';
@@ -33,6 +40,8 @@ export function AppNavigator() {
   const [authRoute, setAuthRoute] = useState<AuthRoute>('home');
   const [selectedRoleId, setSelectedRoleId] = useState<string>('');
   const [selectedWorkspaceId, setSelectedWorkspaceId] = useState<string>('');
+  const [selectedMembershipId, setSelectedMembershipId] = useState<string>('');
+  const [selectedGroupId, setSelectedGroupId] = useState<string>('');
 
   useEffect(() => {
     void hydrateWorkspaceId();
@@ -103,6 +112,8 @@ export function AppNavigator() {
         <WorkspaceOverviewScreen
           workspaceId={currentWorkspaceId}
           onBack={() => setAuthRoute('workspaces')}
+          onPeople={() => setAuthRoute('people-directory')}
+          onGroups={() => setAuthRoute('groups-directory')}
           onMembers={() => setAuthRoute('workspace-members')}
           onInvitations={() => setAuthRoute('workspace-invitations')}
           onSettings={() => setAuthRoute('workspace-settings')}
@@ -122,6 +133,10 @@ export function AppNavigator() {
             setSelectedWorkspaceId('');
             setAuthRoute('workspaces');
           }}
+          onSelectMember={(membershipId) => {
+            setSelectedMembershipId(membershipId);
+            setAuthRoute('member-profile');
+          }}
         />
       )}
       {authRoute === 'workspace-invitations' && (
@@ -137,6 +152,75 @@ export function AppNavigator() {
             setSelectedWorkspaceId(wsId);
             setAuthRoute('workspace-overview');
           }}
+        />
+      )}
+      {authRoute === 'people-directory' && (
+        <PeopleDirectoryScreen
+          workspaceId={currentWorkspaceId}
+          onBack={() => setAuthRoute('workspace-overview')}
+          onSelectPerson={(membershipId) => {
+            setSelectedMembershipId(membershipId);
+            setAuthRoute('member-profile');
+          }}
+        />
+      )}
+      {authRoute === 'member-profile' && (
+        <MemberProfileScreen
+          workspaceId={currentWorkspaceId}
+          membershipId={selectedMembershipId}
+          onBack={() => setAuthRoute('people-directory')}
+          onSelectGroup={(groupId) => {
+            setSelectedGroupId(groupId);
+            setAuthRoute('group-detail');
+          }}
+        />
+      )}
+      {authRoute === 'groups-directory' && (
+        <GroupsDirectoryScreen
+          workspaceId={currentWorkspaceId}
+          onBack={() => setAuthRoute('workspace-overview')}
+          onCreateGroup={() => setAuthRoute('group-create')}
+          onSelectGroup={(groupId) => {
+            setSelectedGroupId(groupId);
+            setAuthRoute('group-detail');
+          }}
+        />
+      )}
+      {authRoute === 'group-create' && (
+        <CreateGroupScreen
+          workspaceId={currentWorkspaceId}
+          onBack={() => setAuthRoute('groups-directory')}
+          onCreated={(groupId) => {
+            setSelectedGroupId(groupId);
+            setAuthRoute('group-detail');
+          }}
+        />
+      )}
+      {authRoute === 'group-detail' && (
+        <GroupDetailScreen
+          workspaceId={currentWorkspaceId}
+          groupId={selectedGroupId}
+          onBack={() => setAuthRoute('groups-directory')}
+          onMembers={() => setAuthRoute('group-members')}
+          onEdit={() => setAuthRoute('group-edit')}
+        />
+      )}
+      {authRoute === 'group-members' && (
+        <GroupMembersScreen
+          workspaceId={currentWorkspaceId}
+          groupId={selectedGroupId}
+          onBack={() => setAuthRoute('group-detail')}
+          onSelectPerson={(membershipId) => {
+            setSelectedMembershipId(membershipId);
+            setAuthRoute('member-profile');
+          }}
+        />
+      )}
+      {authRoute === 'group-edit' && (
+        <EditGroupScreen
+          workspaceId={currentWorkspaceId}
+          groupId={selectedGroupId}
+          onBack={() => setAuthRoute('group-detail')}
         />
       )}
       <StatusBar style="auto" />

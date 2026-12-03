@@ -20,7 +20,14 @@ export type AuthRoute =
   | 'workspace-settings'
   | 'workspace-members'
   | 'workspace-invitations'
-  | 'invitation-accept';
+  | 'invitation-accept'
+  | 'people-directory'
+  | 'member-profile'
+  | 'groups-directory'
+  | 'group-create'
+  | 'group-detail'
+  | 'group-members'
+  | 'group-edit';
 
 export interface HomeScreenProps {
   onNavigate: (route: AuthRoute) => void;

@@ -15,12 +15,14 @@ export interface WorkspaceMembersScreenProps {
   workspaceId: string;
   onBack: () => void;
   onLeftWorkspace: () => void;
+  onSelectMember?: (membershipId: string) => void;
 }
 
 export function WorkspaceMembersScreen({
   workspaceId,
   onBack,
   onLeftWorkspace,
+  onSelectMember,
 }: WorkspaceMembersScreenProps) {
   const currentUser = useMobileAuthStore((s) => s.user);
   const membersQuery = useMobileWorkspaceMembersQuery(workspaceId);
@@ -76,7 +78,9 @@ export function WorkspaceMembersScreen({
 
       {membersQuery.data.map((m) => (
         <View key={m.id} style={authStyles.card}>
-          <Text style={styles.name}>{m.displayName}</Text>
+          <Pressable onPress={() => onSelectMember?.(m.id)}>
+            <Text style={styles.name}>{m.displayName}</Text>
+          </Pressable>
           <Text style={styles.meta}>
             {m.email} · {m.status}
           </Text>

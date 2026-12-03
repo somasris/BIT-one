@@ -8,6 +8,8 @@ import { useMobileWorkspaceDetailQuery } from '../hooks';
 export interface WorkspaceOverviewScreenProps {
   workspaceId: string;
   onBack: () => void;
+  onPeople: () => void;
+  onGroups: () => void;
   onMembers: () => void;
   onInvitations: () => void;
   onSettings: () => void;
@@ -16,6 +18,8 @@ export interface WorkspaceOverviewScreenProps {
 export function WorkspaceOverviewScreen({
   workspaceId,
   onBack,
+  onPeople,
+  onGroups,
   onMembers,
   onInvitations,
   onSettings,
@@ -53,8 +57,16 @@ export function WorkspaceOverviewScreen({
         </Text>
 
         <View style={styles.actions}>
-          <Pressable style={authStyles.primaryButton} onPress={onMembers}>
-            <Text style={authStyles.primaryButtonText}>Members</Text>
+          <Pressable style={authStyles.primaryButton} onPress={onPeople}>
+            <Text style={authStyles.primaryButtonText}>People</Text>
+          </Pressable>
+
+          <Pressable style={authStyles.primaryButton} onPress={onGroups}>
+            <Text style={authStyles.primaryButtonText}>Groups</Text>
+          </Pressable>
+
+          <Pressable style={authStyles.secondaryButton} onPress={onMembers}>
+            <Text style={authStyles.secondaryButtonText}>Members</Text>
           </Pressable>
 
           <MobileCan
