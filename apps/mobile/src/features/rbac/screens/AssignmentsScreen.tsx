@@ -28,7 +28,10 @@ export function AssignmentsScreen({ onBack }: AssignmentsScreenProps) {
   const canReadRoles = useMobileHasPermission('role:read');
 
   const rolesQuery = useMobileRolesQuery(undefined, canReadRoles);
-  const userRolesQuery = useMobileUserRolesQuery(targetUserId, canReadRoles && Boolean(targetUserId));
+  const userRolesQuery = useMobileUserRolesQuery(
+    targetUserId,
+    canReadRoles && Boolean(targetUserId),
+  );
   const assignMutation = useMobileAssignUserRoleMutation(targetUserId);
   const revokeMutation = useMobileRevokeUserRoleMutation(targetUserId);
 
@@ -102,7 +105,10 @@ export function AssignmentsScreen({ onBack }: AssignmentsScreenProps) {
           ))}
         </View>
         <Pressable
-          style={[styles.primaryBtn, (!selectedRoleId || assignMutation.isPending) && styles.disabled]}
+          style={[
+            styles.primaryBtn,
+            (!selectedRoleId || assignMutation.isPending) && styles.disabled,
+          ]}
           disabled={!selectedRoleId || assignMutation.isPending}
           onPress={handleAssign}
         >

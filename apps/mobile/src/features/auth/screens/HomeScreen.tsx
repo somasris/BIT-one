@@ -6,7 +6,8 @@ import { useMobileEffectivePermissionsQuery } from '../../rbac/hooks';
 import { authStyles } from '../components/AuthScreenShell';
 import { useMobileLogoutMutation } from '../hooks';
 
-export type AuthRoute = 'home' | 'account' | 'roles' | 'role-detail' | 'permissions' | 'assignments';
+export type AuthRoute =
+  'home' | 'account' | 'roles' | 'role-detail' | 'permissions' | 'assignments';
 
 export interface HomeScreenProps {
   onNavigate: (route: AuthRoute) => void;

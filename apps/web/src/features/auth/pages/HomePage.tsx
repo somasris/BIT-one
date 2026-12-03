@@ -43,9 +43,8 @@ export function HomePage({ onNavigate }: HomePageProps) {
             <span className="text-rose-600">Unable to load permissions.</span>
           ) : (
             <>
-              Active platform permissions:{' '}
-              <span className="font-semibold">{permissionCount}</span>. Workspace memberships will be
-              added in Module 4.
+              Active platform permissions: <span className="font-semibold">{permissionCount}</span>.
+              Workspace memberships will be added in Module 4.
             </>
           )}
         </p>

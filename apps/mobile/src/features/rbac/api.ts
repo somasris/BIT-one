@@ -30,9 +30,8 @@ export const mobileRbacApi = {
   },
 
   async listPermissions(): Promise<PermissionDto[]> {
-    const res = await apiRequest<ApiSuccessResponse<{ permissions: PermissionDto[] }>>(
-      '/api/v1/permissions',
-    );
+    const res =
+      await apiRequest<ApiSuccessResponse<{ permissions: PermissionDto[] }>>('/api/v1/permissions');
     return res.data.permissions;
   },
 
@@ -77,10 +76,7 @@ export const mobileRbacApi = {
     return res.data;
   },
 
-  async setRolePermissions(
-    roleId: string,
-    input: SetRolePermissionsInput,
-  ): Promise<RoleDetailDto> {
+  async setRolePermissions(roleId: string, input: SetRolePermissionsInput): Promise<RoleDetailDto> {
     const res = await apiRequest<ApiSuccessResponse<{ role: RoleDetailDto }>>(
       `/api/v1/roles/${roleId}/permissions`,
       {
@@ -98,10 +94,7 @@ export const mobileRbacApi = {
     return res.data.assignments;
   },
 
-  async assignUserRole(
-    userId: string,
-    input: AssignUserRoleInput,
-  ): Promise<UserRoleAssignmentDto> {
+  async assignUserRole(userId: string, input: AssignUserRoleInput): Promise<UserRoleAssignmentDto> {
     const res = await apiRequest<ApiSuccessResponse<{ assignment: UserRoleAssignmentDto }>>(
       `/api/v1/users/${userId}/roles`,
       {

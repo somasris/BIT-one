@@ -116,8 +116,7 @@ export function useMobileUpdateRoleMutation(roleId: string) {
 export function useMobileSetRolePermissionsMutation(roleId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: SetRolePermissionsInput) =>
-      mobileRbacApi.setRolePermissions(roleId, input),
+    mutationFn: (input: SetRolePermissionsInput) => mobileRbacApi.setRolePermissions(roleId, input),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: mobileRbacKeys.roleDetail(roleId) });
       await queryClient.invalidateQueries({ queryKey: ['mobile-rbac', 'roles'] });

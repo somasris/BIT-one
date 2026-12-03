@@ -2,11 +2,7 @@ import { useMemo, useState } from 'react';
 import { ErrorState, LoadingState } from '../../../components/ui/FeedbackStates';
 import { ApiClientError } from '../../../lib/api-client';
 import { ForbiddenState } from '../components/Can';
-import {
-  useEffectivePermissionsQuery,
-  useHasPermission,
-  usePermissionsQuery,
-} from '../hooks';
+import { useEffectivePermissionsQuery, useHasPermission, usePermissionsQuery } from '../hooks';
 
 export interface PermissionsPageProps {
   onNavigate: (path: string) => void;
@@ -131,9 +127,7 @@ export function PermissionsPage({ onNavigate }: PermissionsPageProps) {
                 className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-sm font-semibold text-slate-900">
-                    {perm.key}
-                  </span>
+                  <span className="font-mono text-sm font-semibold text-slate-900">{perm.key}</span>
                   <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
                     {perm.resource}
                   </span>

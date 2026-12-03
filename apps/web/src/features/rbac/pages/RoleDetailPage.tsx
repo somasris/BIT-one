@@ -214,7 +214,10 @@ export function RoleDetailPage({ roleId, onNavigate }: RoleDetailPageProps) {
               )}
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700" htmlFor="edit-role-name">
+                  <label
+                    className="block text-xs font-medium text-slate-700"
+                    htmlFor="edit-role-name"
+                  >
                     Role Name
                   </label>
                   <input
@@ -225,7 +228,10 @@ export function RoleDetailPage({ roleId, onNavigate }: RoleDetailPageProps) {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700" htmlFor="edit-role-desc">
+                  <label
+                    className="block text-xs font-medium text-slate-700"
+                    htmlFor="edit-role-desc"
+                  >
                     Description
                   </label>
                   <input
@@ -311,10 +317,7 @@ export function RoleDetailPage({ roleId, onNavigate }: RoleDetailPageProps) {
                                 aria-label={`Effect for ${perm.key}`}
                                 value={assignedEffect}
                                 onChange={(e) =>
-                                  setPermissionEffect(
-                                    perm.key,
-                                    e.target.value as PermissionEffect,
-                                  )
+                                  setPermissionEffect(perm.key, e.target.value as PermissionEffect)
                                 }
                                 className="rounded border border-slate-300 bg-white px-1.5 py-0.5 text-[10px]"
                               >
