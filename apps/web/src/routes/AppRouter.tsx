@@ -11,6 +11,13 @@ import { AssignmentsPage } from '../features/rbac/pages/AssignmentsPage';
 import { PermissionsPage } from '../features/rbac/pages/PermissionsPage';
 import { RoleDetailPage } from '../features/rbac/pages/RoleDetailPage';
 import { RolesPage } from '../features/rbac/pages/RolesPage';
+import { AcceptInvitationPage } from '../features/workspace/pages/AcceptInvitationPage';
+import { CreateWorkspacePage } from '../features/workspace/pages/CreateWorkspacePage';
+import { WorkspaceInvitationsPage } from '../features/workspace/pages/WorkspaceInvitationsPage';
+import { WorkspaceMembersPage } from '../features/workspace/pages/WorkspaceMembersPage';
+import { WorkspaceOverviewPage } from '../features/workspace/pages/WorkspaceOverviewPage';
+import { WorkspaceSettingsPage } from '../features/workspace/pages/WorkspaceSettingsPage';
+import { WorkspacesPage } from '../features/workspace/pages/WorkspacesPage';
 import { useAuthStore } from '../stores/auth.store';
 
 function ProtectedRoute({
@@ -189,6 +196,69 @@ export function AppRouter() {
         <AssignmentsPage onNavigate={navigate} />
       </ProtectedRoute>
     );
+  }
+
+  if (pathname === '/workspaces') {
+    return (
+      <ProtectedRoute onNavigate={navigate}>
+        <WorkspacesPage onNavigate={navigate} />
+      </ProtectedRoute>
+    );
+  }
+
+  if (pathname === '/workspaces/new') {
+    return (
+      <ProtectedRoute onNavigate={navigate}>
+        <CreateWorkspacePage onNavigate={navigate} />
+      </ProtectedRoute>
+    );
+  }
+
+  if (pathname === '/invitations/accept') {
+    return (
+      <ProtectedRoute onNavigate={navigate}>
+        <AcceptInvitationPage onNavigate={navigate} />
+      </ProtectedRoute>
+    );
+  }
+
+  if (pathname.startsWith('/workspaces/')) {
+    const rest = pathname.slice('/workspaces/'.length);
+    const parts = rest.split('/').filter(Boolean);
+    const workspaceId = parts[0];
+    const subRoute = parts[1];
+
+    if (workspaceId && !subRoute) {
+      return (
+        <ProtectedRoute onNavigate={navigate}>
+          <WorkspaceOverviewPage workspaceId={workspaceId} onNavigate={navigate} />
+        </ProtectedRoute>
+      );
+    }
+
+    if (workspaceId && subRoute === 'settings') {
+      return (
+        <ProtectedRoute onNavigate={navigate}>
+          <WorkspaceSettingsPage workspaceId={workspaceId} onNavigate={navigate} />
+        </ProtectedRoute>
+      );
+    }
+
+    if (workspaceId && subRoute === 'members') {
+      return (
+        <ProtectedRoute onNavigate={navigate}>
+          <WorkspaceMembersPage workspaceId={workspaceId} onNavigate={navigate} />
+        </ProtectedRoute>
+      );
+    }
+
+    if (workspaceId && subRoute === 'invitations') {
+      return (
+        <ProtectedRoute onNavigate={navigate}>
+          <WorkspaceInvitationsPage workspaceId={workspaceId} onNavigate={navigate} />
+        </ProtectedRoute>
+      );
+    }
   }
 
   return <NotFoundView onNavigateHome={() => navigate('/')} />;

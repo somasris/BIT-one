@@ -1,7 +1,9 @@
 import { APP_NAME, INITIAL_WORKSPACE_NAME } from '@bitone/types';
 import { useAuthStore } from '../../../stores/auth.store';
+import { useWorkspaceStore } from '../../../stores/workspace.store';
 import { Can } from '../../rbac/components/Can';
 import { useEffectivePermissionsQuery } from '../../rbac/hooks';
+import { WorkspaceSwitcher } from '../../workspace/components/WorkspaceSwitcher';
 import { useLogoutMutation } from '../hooks';
 
 export interface HomePageProps {
@@ -10,10 +12,12 @@ export interface HomePageProps {
 
 export function HomePage({ onNavigate }: HomePageProps) {
   const user = useAuthStore((s) => s.user);
+  const clearWorkspaceContext = useWorkspaceStore((s) => s.clearWorkspaceContext);
   const logoutMutation = useLogoutMutation();
   const effectiveQuery = useEffectivePermissionsQuery();
 
   const handleLogout = async () => {
+    clearWorkspaceContext();
     await logoutMutation.mutateAsync();
     onNavigate('/login');
   };
@@ -42,18 +46,27 @@ export function HomePage({ onNavigate }: HomePageProps) {
           {effectiveQuery.isError ? (
             <span className="text-rose-600">Unable to load permissions.</span>
           ) : (
-            <>
-              Active platform permissions: <span className="font-semibold">{permissionCount}</span>.
-              Workspace memberships will be added in Module 4.
-            </>
+            <>Active platform permissions: <span className="font-semibold">{permissionCount}</span>.</>
           )}
         </p>
+
+        <div className="mt-4 flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+          <span className="text-xs font-medium text-slate-600">Active Workspace</span>
+          <WorkspaceSwitcher onNavigate={onNavigate} />
+        </div>
 
         <div className="mt-6 flex flex-wrap gap-3">
           <button
             type="button"
-            onClick={() => onNavigate('/account')}
+            onClick={() => onNavigate('/workspaces')}
             className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+          >
+            Workspaces
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('/account')}
+            className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
           >
             Account &amp; Sessions
           </button>
