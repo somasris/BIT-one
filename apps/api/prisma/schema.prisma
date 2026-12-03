@@ -7,6 +7,58 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// Module 1 establishes the PostgreSQL + Prisma foundation without domain tables.
-// Business entities will be introduced in Modules 2+ after open database decisions
-// (DB-001 through DB-007) are resolved as required.
+// Module 2: Global Authentication & Identity models (no workspace_id; separate from WorkspaceMembership).
+
+model User {
+  id              String    @id @default(uuid()) @db.Uuid
+  email           String    @unique
+  displayName     String    @map("display_name")
+  passwordHash    String    @map("password_hash")
+  isActive        Boolean   @default(true) @map("is_active")
+  emailVerifiedAt DateTime? @map("email_verified_at") @db.Timestamptz
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  sessions            AuthSession[]
+  passwordResetTokens PasswordResetToken[]
+
+  @@map("users")
+}
+
+model AuthSession {
+  id                  String    @id @default(uuid()) @db.Uuid
+  userId              String    @map("user_id") @db.Uuid
+  familyId            String    @map("family_id") @db.Uuid
+  tokenHash           String    @unique @map("token_hash")
+  clientType          String    @map("client_type")
+  userAgent           String?   @map("user_agent")
+  ipAddress           String?   @map("ip_address")
+  expiresAt           DateTime  @map("expires_at") @db.Timestamptz
+  revokedAt           DateTime? @map("revoked_at") @db.Timestamptz
+  replacedBySessionId String?   @map("replaced_by_session_id") @db.Uuid
+  lastUsedAt          DateTime  @default(now()) @map("last_used_at") @db.Timestamptz
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@index([expiresAt])
+  @@index([userId, revokedAt])
+  @@map("auth_sessions")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz
+  usedAt    DateTime? @map("used_at") @db.Timestamptz
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("password_reset_tokens")
+}
