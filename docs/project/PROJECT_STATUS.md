@@ -3,7 +3,7 @@
 - **Project:** BITone — The People & Work Coordination Platform
 - **Repository:** `BIT-one`
 - **Initial Workspace:** `PS Core`
-- **Overall Project Status:** **Active — Module 2 Complete; Ready for Module 3 Planning**
+- **Overall Project Status:** **Active — Module 2 Complete; Module 3 In Progress**
 - **Development Mode:** Iterative, one module at a time (Web + Mobile + Backend together)
 - **Last Verified Code Commit (Module 2):** `3dfc534` (`feat(mobile): implement auth screens, SecureStore, and token refresh`)
 
@@ -22,7 +22,7 @@
 ## Module Tracking
 
 ### Current Module
-- **Module 2 — Authentication & Identity** (`COMPLETE`) — Ready to plan **Module 3 — Roles & Permissions** upon approval
+- **Module 3 — Roles & Permissions** (`IN PROGRESS`) — Plan approved; implementing Database, Shared, Backend, Web, and Mobile
 
 ### Completed Modules
 - **Module 0: Project Foundation** (`00-project-foundation`) — **COMPLETE**
