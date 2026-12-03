@@ -10,6 +10,8 @@ import {
   type ReadinessResponse,
 } from '@bitone/types';
 
+export * from './auth.js';
+
 export const healthResponseSchema = z.object({
   status: z.enum(['ok', 'degraded']),
   service: z.string().min(1),
