@@ -3,6 +3,7 @@ import {
   changePasswordFormSchema,
   emailSchema,
   loginSchema,
+  normalizeEmail,
   registerFormSchema,
   registerSchema,
   resetPasswordFormSchema,
@@ -11,6 +12,7 @@ import {
 
 describe('@bitone/shared auth schemas', () => {
   it('normalizes email to lowercase and trims whitespace', () => {
+    expect(normalizeEmail('  Alice.Example@BITone.dev  ')).toBe('alice.example@bitone.dev');
     expect(emailSchema.parse('  Alice.Example@BITone.dev  ')).toBe('alice.example@bitone.dev');
     expect(() => emailSchema.parse('not-an-email')).toThrow();
   });
