@@ -65,8 +65,22 @@ export function WorkspaceOverviewPage({ workspaceId, onNavigate }: WorkspaceOver
         </button>
         <button
           type="button"
-          onClick={() => onNavigate(`/workspaces/${workspaceId}/members`)}
+          onClick={() => onNavigate(`/workspaces/${workspaceId}/people`)}
           className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+        >
+          People
+        </button>
+        <button
+          type="button"
+          onClick={() => onNavigate(`/workspaces/${workspaceId}/groups`)}
+          className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+        >
+          Groups
+        </button>
+        <button
+          type="button"
+          onClick={() => onNavigate(`/workspaces/${workspaceId}/members`)}
+          className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
         >
           Members
         </button>

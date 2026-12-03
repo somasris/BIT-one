@@ -7,6 +7,12 @@ import { HomePage } from '../features/auth/pages/HomePage';
 import { LoginPage } from '../features/auth/pages/LoginPage';
 import { RegisterPage } from '../features/auth/pages/RegisterPage';
 import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage';
+import { CreateGroupPage } from '../features/people-groups/pages/CreateGroupPage';
+import { EditGroupPage } from '../features/people-groups/pages/EditGroupPage';
+import { GroupDetailPage } from '../features/people-groups/pages/GroupDetailPage';
+import { GroupsDirectoryPage } from '../features/people-groups/pages/GroupsDirectoryPage';
+import { MemberProfilePage } from '../features/people-groups/pages/MemberProfilePage';
+import { PeopleDirectoryPage } from '../features/people-groups/pages/PeopleDirectoryPage';
 import { AssignmentsPage } from '../features/rbac/pages/AssignmentsPage';
 import { PermissionsPage } from '../features/rbac/pages/PermissionsPage';
 import { RoleDetailPage } from '../features/rbac/pages/RoleDetailPage';
@@ -256,6 +262,57 @@ export function AppRouter() {
       return (
         <ProtectedRoute onNavigate={navigate}>
           <WorkspaceInvitationsPage workspaceId={workspaceId} onNavigate={navigate} />
+        </ProtectedRoute>
+      );
+    }
+
+    if (workspaceId && subRoute === 'people') {
+      const membershipId = parts[2];
+      if (membershipId) {
+        return (
+          <ProtectedRoute onNavigate={navigate}>
+            <MemberProfilePage
+              workspaceId={workspaceId}
+              membershipId={membershipId}
+              onNavigate={navigate}
+            />
+          </ProtectedRoute>
+        );
+      }
+      return (
+        <ProtectedRoute onNavigate={navigate}>
+          <PeopleDirectoryPage workspaceId={workspaceId} onNavigate={navigate} />
+        </ProtectedRoute>
+      );
+    }
+
+    if (workspaceId && subRoute === 'groups') {
+      const groupId = parts[2];
+      const action = parts[3];
+      if (groupId === 'new') {
+        return (
+          <ProtectedRoute onNavigate={navigate}>
+            <CreateGroupPage workspaceId={workspaceId} onNavigate={navigate} />
+          </ProtectedRoute>
+        );
+      }
+      if (groupId && action === 'edit') {
+        return (
+          <ProtectedRoute onNavigate={navigate}>
+            <EditGroupPage workspaceId={workspaceId} groupId={groupId} onNavigate={navigate} />
+          </ProtectedRoute>
+        );
+      }
+      if (groupId) {
+        return (
+          <ProtectedRoute onNavigate={navigate}>
+            <GroupDetailPage workspaceId={workspaceId} groupId={groupId} onNavigate={navigate} />
+          </ProtectedRoute>
+        );
+      }
+      return (
+        <ProtectedRoute onNavigate={navigate}>
+          <GroupsDirectoryPage workspaceId={workspaceId} onNavigate={navigate} />
         </ProtectedRoute>
       );
     }

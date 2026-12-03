@@ -62,6 +62,13 @@ export function WorkspaceMembersPage({ workspaceId, onNavigate }: WorkspaceMembe
         <div className="flex gap-2">
           <button
             type="button"
+            onClick={() => onNavigate(`/workspaces/${workspaceId}/people`)}
+            className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            People Directory
+          </button>
+          <button
+            type="button"
             onClick={() => onNavigate(`/workspaces/${workspaceId}`)}
             className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
           >
@@ -98,7 +105,13 @@ export function WorkspaceMembersPage({ workspaceId, onNavigate }: WorkspaceMembe
             {membersQuery.data.map((m) => (
               <tr key={m.id}>
                 <td className="px-4 py-3">
-                  <div className="font-medium">{m.displayName}</div>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(`/workspaces/${workspaceId}/people/${m.id}`)}
+                    className="font-medium text-slate-900 hover:underline"
+                  >
+                    {m.displayName}
+                  </button>
                   <div className="text-xs text-slate-500">{m.email}</div>
                 </td>
                 <td className="px-4 py-3 text-xs text-slate-700">
