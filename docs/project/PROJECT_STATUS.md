@@ -3,7 +3,7 @@
 - **Project:** BITone — The People & Work Coordination Platform
 - **Repository:** `BIT-one`
 - **Initial Workspace:** `PS Core`
-- **Overall Project Status:** **Active — Module 5 Complete; Ready for Module 6 Planning**
+- **Overall Project Status:** **Active — Module 5 Complete; Module 6 Planning in Progress (Awaiting Approval)**
 - **Development Mode:** Iterative, one module at a time (Web + Mobile + Backend together)
 - **Last Verified Code Commit:** `d78ae51` (`style(people-groups): format module 5 files with prettier`)
 
@@ -22,7 +22,7 @@
 ## Module Tracking
 
 ### Current Module
-- **Module 5 — People & Groups** (`COMPLETE`) — Ready to plan **Module 6 — Responsibility Management** upon approval
+- **Module 6 — Responsibility Management** (`PLANNING`) — Implementation plan drafted at [MODULE_IMPLEMENTATION_PLAN.md](../modules/responsibility-management/MODULE_IMPLEMENTATION_PLAN.md); awaiting open-decision (`OD-6.1`–`OD-6.6`) review and explicit approval before implementation.
 
 ### Completed Modules
 - **Module 0: Project Foundation** (`00-project-foundation`) — **COMPLETE**
@@ -56,7 +56,7 @@
 ### Pending Modules
 | Module | Name | Status |
 |---|---|---|
-| 6 | Responsibility Management | Pending (Next to Plan) |
+| 6 | Responsibility Management | Planning (Awaiting Approval) |
 | 7 | Project Management | Pending |
 | 8 | Task Management | Pending |
 | 9 | Milestones & Calendar | Pending |
@@ -104,4 +104,4 @@ Tracked in [DATABASE_DECISIONS.md](../database/DATABASE_DECISIONS.md):
 
 ## Next Planned Activity
 
-1. Obtain explicit user approval before planning/implementing **Module 6: Responsibility Management**.
+1. Review and approve **Module 6: Responsibility Management** ([MODULE_IMPLEMENTATION_PLAN.md](../modules/responsibility-management/MODULE_IMPLEMENTATION_PLAN.md)) and open decisions `OD-6.1`–`OD-6.6` before starting implementation.
