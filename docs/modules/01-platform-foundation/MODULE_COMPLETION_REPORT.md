@@ -88,6 +88,8 @@ Establish the shared technical infrastructure required by subsequent BITone modu
 | `pnpm test` | 6/6 Turborepo tasks (26 tests total: `@bitone/shared` 5, `@bitone/api` 13, `@bitone/web` 4, `@bitone/mobile` 4) | **Passed** |
 | `pnpm build` | 5/5 Turborepo tasks (`types`, `shared`, `api`, `web`, `mobile`) | **Passed** |
 | `pnpm --filter @bitone/mobile exec expo config --type public` | Expo SDK 58 config | **Passed** |
+| `pnpm --filter @bitone/mobile exec expo install --check` & `npx expo-doctor` | Expo SDK 58 dependency & project health (20/20 checks) | **Passed** |
+| `pnpm --filter @bitone/mobile exec expo export --platform android` | Android Hermes bundle export (`660` modules) | **Passed** |
 | `pnpm --filter @bitone/api db:validate` | Prisma schema | **Passed** |
 | `pnpm --filter @bitone/api db:migrate:deploy` & `prisma migrate status` | Local PostgreSQL `bitone` (`20261203111430_init_platform_foundation`) | **Passed** (`Database schema is up to date!`) |
 | Live DB lifecycle & `GET /health/ready` | Local PostgreSQL `bitone` | **Passed** (`200`, `checks.database: 'up'`, clean disconnect) |
@@ -108,6 +110,8 @@ Establish the shared technical infrastructure required by subsequent BITone modu
 
 1. Fixed `@typescript-eslint/no-namespace` lint error in `apps/api/src/middleware/request-id.ts` by using `declare module 'express-serve-static-core'` instead of `namespace Express`.
 2. Formatted `apps/api/src/errors/app-error.test.ts` and `apps/api/src/middleware/error-handler.ts` to pass `prettier --check`.
+3. Pinned `react` and `react-dom` to `19.3.0` across `apps/mobile` and `apps/web` to satisfy Expo SDK 58 (`expo-doctor` 20/20) and prevent duplicate React instances in the hoisted pnpm monorepo.
+4. Updated `apps/mobile/src/config/env.ts` and `apps/mobile/.env.example` to derive the dev machine's LAN host from Expo's `hostUri` when `EXPO_PUBLIC_API_URL` is unset or `localhost` on physical devices, and added `dev:tunnel` (`expo start --tunnel`) for environments where LAN/VPN/firewall blocks direct Metro connections.
 
 ---
 
@@ -130,6 +134,10 @@ Establish the shared technical infrastructure required by subsequent BITone modu
 - `a2af443` — `docs(project): update project status for module 1`
 - `238d63e` — `chore(api): add initial empty prisma migration`
 - `4aabb2b` — `test(api): add prisma connect and disconnect lifecycle tests`
+- `59231bd` — `fix(mobile): pin react 19.3.0 for expo sdk 58 compatibility`
+- `991dd36` — `fix(mobile): resolve dev api url from expo hostUri on physical devices`
+- `61dd576` — `chore(mobile): add dev:tunnel script for expo go`
+- `d3c461c` — `fix(web): align react and react-dom to 19.3.0 with mobile`
 
 ---
 
