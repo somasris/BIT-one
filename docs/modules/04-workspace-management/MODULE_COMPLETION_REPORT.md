@@ -37,7 +37,7 @@ Establish multi-workspace management, workspace membership, email invitations, w
 ## 4. Backend (`apps/api`)
 
 - Added `requireWorkspace` middleware (`apps/api/src/middleware/require-workspace.ts`) populating `req.workspace: WorkspaceContext` after verifying active `WorkspaceMembership` and active `Workspace`.
-- Extended `EmailSender` (`apps/api/src/lib/email.ts`) with `sendWorkspaceInvitationEmail`.
+- Extended `EmailSender` (`apps/api/src/lib/email.ts`) with Nodemailer `SmtpEmailSender` (`SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`), HTML + plain-text `buildWorkspaceInvitationEmailContent` containing the raw invitation token and manual entry instructions, and safe error/log handling (`apps/api/src/lib/email.test.ts`).
 - Implemented `apps/api/src/modules/workspace/` (`workspace.seed.ts`, `workspace.repository.ts`, `workspace.service.ts`, `workspace.controller.ts`, `workspace.routes.ts`) mounted on `/api/v1`:
   - Idempotent `PS Core` provisioning (`seedInitialWorkspace`).
   - Workspace creation, profile/settings updates, deactivation/reactivation, and switching.
