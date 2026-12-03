@@ -1,5 +1,3 @@
-import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../app.js';
@@ -7,17 +5,7 @@ import { resetEnvCache } from '../../config/env.js';
 import { clearCapturedEmails, getCapturedEmails } from '../../lib/email.js';
 import { connectDatabase, disconnectDatabase, prisma } from '../../lib/prisma.js';
 import { hashToken } from '../../lib/tokens.js';
-
-function loadApiEnvIfMissing(): void {
-  if (!process.env.DATABASE_URL) {
-    const envPath = resolve(process.cwd(), '.env');
-    if (existsSync(envPath) && typeof process.loadEnvFile === 'function') {
-      process.loadEnvFile(envPath);
-    }
-  }
-  process.env.EMAIL_PROVIDER = 'test';
-  resetEnvCache();
-}
+import { loadTestEnv } from '../../test/test-db.js';
 
 function extractCookieValue(
   setCookieHeaders: string[] | string | undefined,
@@ -40,7 +28,7 @@ describe('@bitone/api auth module integration (PostgreSQL)', () => {
   const app = createApp();
 
   beforeAll(async () => {
-    loadApiEnvIfMissing();
+    loadTestEnv({ emailProvider: 'test' });
     await connectDatabase();
   });
 
@@ -370,5 +358,125 @@ describe('@bitone/api auth module integration (PostgreSQL)', () => {
       lastStatus = r.status;
     }
     expect(lastStatus).toBe(429);
+  });
+
+  it('persists credentials across login, logout, session expiry, app restart, casing/whitespace variants, and password reset', async () => {
+    const email = 'Lifecycle.User@BITone.dev';
+    const normalizedEmail = 'lifecycle.user@bitone.dev';
+    const password = 'stable-password-123';
+
+    // 1. Register a new user
+    const reg = await request(app)
+      .post('/api/v1/auth/register')
+      .send({
+        email: `  ${email}  `,
+        password,
+        displayName: 'Lifecycle User',
+      });
+    expect(reg.status).toBe(201);
+    expect(reg.body.data.user.email).toBe(normalizedEmail);
+
+    const registeredUser = await prisma.user.findUnique({ where: { email: normalizedEmail } });
+    expect(registeredUser).not.toBeNull();
+    const initialPasswordHash = registeredUser!.passwordHash;
+
+    // 2. Log in successfully (Web cookie + Mobile bearer)
+    const login1 = await request(app)
+      .post('/api/v1/auth/login')
+      .set('X-Client-Platform', 'mobile')
+      .send({ email: normalizedEmail, password });
+    expect(login1.status).toBe(200);
+    const mobileRefresh1 = login1.body.data.tokens.refreshToken as string;
+
+    // 3. Log out
+    const logoutRes = await request(app)
+      .post('/api/v1/auth/logout')
+      .set('X-Client-Platform', 'mobile')
+      .send({ refreshToken: mobileRefresh1 });
+    expect(logoutRes.status).toBe(200);
+
+    // 4. Log in again using exact same credentials
+    const login2 = await request(app)
+      .post('/api/v1/auth/login')
+      .set('X-Client-Platform', 'mobile')
+      .send({ email: normalizedEmail, password });
+    expect(login2.status).toBe(200);
+
+    // 5. Create and expire a session, then log in again
+    await prisma.authSession.updateMany({
+      where: { userId: registeredUser!.id },
+      data: { expiresAt: new Date(Date.now() - 60_000) },
+    });
+    const expiredMe = await request(app)
+      .get('/api/v1/auth/me')
+      .set('Authorization', `Bearer ${login2.body.data.tokens.accessToken}`);
+    expect(expiredMe.status).toBe(401);
+
+    const loginAfterExpiry = await request(app).post('/api/v1/auth/login').send({
+      email: normalizedEmail,
+      password,
+    });
+    expect(loginAfterExpiry.status).toBe(200);
+
+    // 6. Verify login after application/API restart (fresh Express app & env cache reset)
+    resetEnvCache();
+    const restartedApp = createApp();
+    const loginAfterRestart = await request(restartedApp).post('/api/v1/auth/login').send({
+      email: normalizedEmail,
+      password,
+    });
+    expect(loginAfterRestart.status).toBe(200);
+
+    // 7. Verify login with different email casing and surrounding whitespace
+    const loginVariant = await request(restartedApp).post('/api/v1/auth/login').send({
+      email: '   LIFECYCLE.USER@bitone.DEV   ',
+      password,
+    });
+    expect(loginVariant.status).toBe(200);
+    expect(loginVariant.body.data.user.email).toBe(normalizedEmail);
+
+    // 8. Verify incorrect passwords are still rejected
+    const badLogin = await request(restartedApp).post('/api/v1/auth/login').send({
+      email: normalizedEmail,
+      password: 'wrong-password-123',
+    });
+    expect(badLogin.status).toBe(401);
+    expect(badLogin.body.message).toBe('Invalid email or password');
+
+    // Password hash must remain unchanged across logins, logout, session expiry, and failed login
+    const userBeforeReset = await prisma.user.findUnique({ where: { email: normalizedEmail } });
+    expect(userBeforeReset?.passwordHash).toBe(initialPasswordHash);
+
+    // 9. Verify login after password reset
+    const forgotRes = await request(restartedApp).post('/api/v1/auth/forgot-password').send({
+      email: '  LIFECYCLE.USER@BITONE.DEV ',
+    });
+    expect(forgotRes.status).toBe(200);
+    const resetEmail = getCapturedEmails().at(-1)!;
+    const rawToken = new URL(resetEmail.resetUrl).searchParams.get('token')!;
+    const newPassword = 'reset-password-456';
+
+    const resetRes = await request(restartedApp).post('/api/v1/auth/reset-password').send({
+      token: rawToken,
+      newPassword,
+    });
+    expect(resetRes.status).toBe(200);
+
+    const oldPassAfterReset = await request(restartedApp).post('/api/v1/auth/login').send({
+      email: normalizedEmail,
+      password,
+    });
+    expect(oldPassAfterReset.status).toBe(401);
+
+    const newPassAfterReset = await request(restartedApp)
+      .post('/api/v1/auth/login')
+      .send({
+        email: ` ${email} `,
+        password: newPassword,
+      });
+    expect(newPassAfterReset.status).toBe(200);
+
+    const userAfterReset = await prisma.user.findUnique({ where: { email: normalizedEmail } });
+    expect(userAfterReset?.passwordHash).not.toBe(initialPasswordHash);
   });
 });
