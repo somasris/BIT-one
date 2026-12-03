@@ -7,8 +7,8 @@
 BITone is a fresh, ground-up platform designed to coordinate people and work across organizations and teams.
 
 - **Repository:** `BIT-one`
-- **Current Development Status:** Foundation setup
-- **Technology Stack:** Not finalised (pending technology stack selection and architecture planning)
+- **Current Development Status:** Module 0 — Project Foundation Complete
+- **Technology Stack:** Approved TypeScript Monorepo ([TECH_STACK.md](docs/architecture/TECH_STACK.md))
 - **Planned Platforms:** Web and Mobile
 
 ## Product Vision
@@ -20,6 +20,44 @@ BITone aims to provide a unified, structured environment where teams can organiz
 BITone is organized around workspaces that encapsulate people, workflows, and coordination domains.
 
 - **First Workspace:** `PS Core`
+
+## Approved Technology Stack
+
+- **Language & Monorepo:** TypeScript, pnpm Workspaces, Turborepo
+- **Web:** React + Vite, Tailwind CSS + shadcn/ui
+- **Mobile:** React Native + Expo
+- **Backend & Database:** Node.js + Express 5, PostgreSQL + Prisma
+- **State, Data & Forms:** TanStack Query, Zustand, React Hook Form, Zod
+- **Testing & CI:** Vitest, React Testing Library, Playwright, Supertest, GitHub Actions
+
+## Repository Structure
+
+```text
+BITone/
+├── apps/
+│   ├── api/        # Express 5 + TypeScript API foundation
+│   ├── web/        # React + Vite + Tailwind web foundation
+│   └── mobile/     # React Native + Expo mobile foundation
+├── packages/
+│   ├── config/     # Shared TypeScript configurations
+│   ├── shared/     # Shared Zod schemas and utilities
+│   └── types/      # Shared TypeScript domain constants & types
+├── docs/           # Architecture, database, module reports & project docs
+└── .github/        # GitHub Actions CI workflows
+```
+
+## Local Setup & Verification
+
+Prerequisites: **Node.js >= 22**, **pnpm >= 10** (`pnpm@10.32.1`).
+
+```bash
+pnpm install
+pnpm typecheck
+pnpm lint
+pnpm test
+pnpm build
+pnpm format:check
+```
 
 ## Development Approach
 
@@ -33,13 +71,8 @@ All project documentation is organized under the [`docs/`](docs/) directory:
 
 - [`docs/project/DEVELOPMENT_GUIDELINES.md`](docs/project/DEVELOPMENT_GUIDELINES.md) — Mandatory Git, module completion, and workflow rules
 - [`docs/project/PROJECT_STATUS.md`](docs/project/PROJECT_STATUS.md) — Current project status and module tracking
-- `docs/product/` — Product specifications and requirements
-- `docs/information-architecture/` — Information architecture and domain taxonomy
-- `docs/architecture/` — System and solution architecture decisions
-- `docs/database/` — Data models and database design
-- `docs/api/` — API contracts and specifications
-- `docs/ui-ux/` — Design system, user flows, and interface specs
-- `docs/security/` — Security architecture, access control, and compliance
-- `docs/testing/` — Test strategies and verification plans
-- `docs/roadmap/` — Delivery roadmap and milestones
+- [`docs/architecture/TECH_STACK.md`](docs/architecture/TECH_STACK.md) — Approved technology stack
+- [`docs/architecture/SYSTEM_ARCHITECTURE.md`](docs/architecture/SYSTEM_ARCHITECTURE.md) — Proposed system architecture
+- [`docs/database/DATABASE_STRUCTURE_PLAN.md`](docs/database/DATABASE_STRUCTURE_PLAN.md) — Database structure blueprint
+- [`docs/database/TENANT_ISOLATION_STRATEGY.md`](docs/database/TENANT_ISOLATION_STRATEGY.md) — Workspace tenant isolation strategy
 - `docs/modules/` — Per-module completion reports
