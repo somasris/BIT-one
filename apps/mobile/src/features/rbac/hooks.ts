@@ -1,5 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { CreateRoleInput } from '@bitone/shared';
+import type {
+  AssignUserRoleInput,
+  CreateRoleInput,
+  SetRolePermissionsInput,
+  UpdateRoleInput,
+} from '@bitone/shared';
 import type {
   EffectivePermissionsResponse,
   PermissionKey,
@@ -11,8 +16,10 @@ import { mobileRbacApi } from './api';
 export const mobileRbacKeys = {
   effective: (scopeType: PermissionScopeType, scopeId?: string | null) =>
     ['mobile-rbac', 'effective', scopeType, scopeId ?? null] as const,
+  permissions: ['mobile-rbac', 'permissions'] as const,
   roles: (scopeType?: PermissionScopeType) => ['mobile-rbac', 'roles', scopeType ?? 'all'] as const,
   roleDetail: (roleId: string) => ['mobile-rbac', 'role', roleId] as const,
+  userRoles: (userId: string) => ['mobile-rbac', 'user-roles', userId] as const,
 };
 
 export function evaluateClientPermission(
@@ -61,6 +68,14 @@ export function useMobileHasAnyPermission(
   return evaluateClientAnyPermission(data, permissions);
 }
 
+export function useMobilePermissionsQuery(enabled = true) {
+  return useQuery({
+    queryKey: mobileRbacKeys.permissions,
+    queryFn: () => mobileRbacApi.listPermissions(),
+    enabled,
+  });
+}
+
 export function useMobileRolesQuery(scopeType?: PermissionScopeType, enabled = true) {
   return useQuery({
     queryKey: mobileRbacKeys.roles(scopeType),
@@ -87,12 +102,66 @@ export function useMobileCreateRoleMutation() {
   });
 }
 
+export function useMobileUpdateRoleMutation(roleId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: UpdateRoleInput) => mobileRbacApi.updateRole(roleId, input),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: mobileRbacKeys.roleDetail(roleId) });
+      await queryClient.invalidateQueries({ queryKey: ['mobile-rbac', 'roles'] });
+    },
+  });
+}
+
+export function useMobileSetRolePermissionsMutation(roleId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: SetRolePermissionsInput) =>
+      mobileRbacApi.setRolePermissions(roleId, input),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: mobileRbacKeys.roleDetail(roleId) });
+      await queryClient.invalidateQueries({ queryKey: ['mobile-rbac', 'roles'] });
+      await queryClient.invalidateQueries({ queryKey: ['mobile-rbac', 'effective'] });
+    },
+  });
+}
+
 export function useMobileDeleteRoleMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (roleId: string) => mobileRbacApi.deleteRole(roleId),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['mobile-rbac', 'roles'] });
+    },
+  });
+}
+
+export function useMobileUserRolesQuery(userId: string, enabled = true) {
+  return useQuery({
+    queryKey: mobileRbacKeys.userRoles(userId),
+    queryFn: () => mobileRbacApi.listUserRoles(userId),
+    enabled: Boolean(userId) && enabled,
+  });
+}
+
+export function useMobileAssignUserRoleMutation(userId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: AssignUserRoleInput) => mobileRbacApi.assignUserRole(userId, input),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: mobileRbacKeys.userRoles(userId) });
+      await queryClient.invalidateQueries({ queryKey: ['mobile-rbac', 'effective'] });
+    },
+  });
+}
+
+export function useMobileRevokeUserRoleMutation(userId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (assignmentId: string) => mobileRbacApi.revokeUserRole(userId, assignmentId),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: mobileRbacKeys.userRoles(userId) });
+      await queryClient.invalidateQueries({ queryKey: ['mobile-rbac', 'effective'] });
     },
   });
 }

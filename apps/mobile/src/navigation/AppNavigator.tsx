@@ -8,6 +8,8 @@ import { HomeScreen, type AuthRoute } from '../features/auth/screens/HomeScreen'
 import { LoginScreen, type UnauthRoute } from '../features/auth/screens/LoginScreen';
 import { RegisterScreen } from '../features/auth/screens/RegisterScreen';
 import { ResetPasswordScreen } from '../features/auth/screens/ResetPasswordScreen';
+import { AssignmentsScreen } from '../features/rbac/screens/AssignmentsScreen';
+import { PermissionsScreen } from '../features/rbac/screens/PermissionsScreen';
 import { RoleDetailScreen } from '../features/rbac/screens/RoleDetailScreen';
 import { RolesScreen } from '../features/rbac/screens/RolesScreen';
 import { useMobileAuthStore } from '../stores/auth.store';
@@ -58,6 +60,8 @@ export function AppNavigator() {
       {authRoute === 'role-detail' && (
         <RoleDetailScreen roleId={selectedRoleId} onBack={() => setAuthRoute('roles')} />
       )}
+      {authRoute === 'permissions' && <PermissionsScreen onBack={() => setAuthRoute('home')} />}
+      {authRoute === 'assignments' && <AssignmentsScreen onBack={() => setAuthRoute('home')} />}
       <StatusBar style="auto" />
     </>
   );

@@ -6,7 +6,7 @@ import { useMobileEffectivePermissionsQuery } from '../../rbac/hooks';
 import { authStyles } from '../components/AuthScreenShell';
 import { useMobileLogoutMutation } from '../hooks';
 
-export type AuthRoute = 'home' | 'account' | 'roles' | 'role-detail';
+export type AuthRoute = 'home' | 'account' | 'roles' | 'role-detail' | 'permissions' | 'assignments';
 
 export interface HomeScreenProps {
   onNavigate: (route: AuthRoute) => void;
@@ -39,6 +39,18 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
           <MobileCan anyOf={['role:read', 'permission:read']}>
             <Pressable style={authStyles.secondaryButton} onPress={() => onNavigate('roles')}>
               <Text style={authStyles.secondaryButtonText}>Roles &amp; Permissions</Text>
+            </Pressable>
+          </MobileCan>
+
+          <MobileCan permission="permission:read">
+            <Pressable style={authStyles.secondaryButton} onPress={() => onNavigate('permissions')}>
+              <Text style={authStyles.secondaryButtonText}>Permission Registry</Text>
+            </Pressable>
+          </MobileCan>
+
+          <MobileCan permission="role:assign">
+            <Pressable style={authStyles.secondaryButton} onPress={() => onNavigate('assignments')}>
+              <Text style={authStyles.secondaryButtonText}>Role Assignments</Text>
             </Pressable>
           </MobileCan>
 
