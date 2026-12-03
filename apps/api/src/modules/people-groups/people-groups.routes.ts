@@ -1,7 +1,15 @@
 import { Router, type Request } from 'express';
 import {
+  addGroupMemberSchema,
+  createGroupSchema,
+  groupIdParamSchema,
+  groupMembershipParamsSchema,
+  listGroupMembersQuerySchema,
+  listGroupsQuerySchema,
   memberProfileParamsSchema,
   peopleDirectoryQuerySchema,
+  updateGroupMemberRoleSchema,
+  updateGroupSchema,
   updateMemberProfileSchema,
   workspaceIdParamSchema,
 } from '@bitone/shared';
@@ -18,6 +26,7 @@ const workspaceScopeResolver = (req: Request) => ({
 
 export const peopleGroupsRouter: Router = Router();
 
+// People Directory & Profiles
 peopleGroupsRouter.get(
   '/workspaces/:workspaceId/people',
   requireAuth,
@@ -43,4 +52,114 @@ peopleGroupsRouter.patch(
   requireWorkspace(),
   requirePermission('user:read', { scopeResolver: workspaceScopeResolver }),
   peopleGroupsController.updatePersonProfile,
+);
+
+// Groups
+peopleGroupsRouter.get(
+  '/workspaces/:workspaceId/groups',
+  requireAuth,
+  validateRequest({ params: workspaceIdParamSchema, query: listGroupsQuerySchema }),
+  requireWorkspace(),
+  requirePermission('group:read', { scopeResolver: workspaceScopeResolver }),
+  peopleGroupsController.listGroups,
+);
+
+peopleGroupsRouter.post(
+  '/workspaces/:workspaceId/groups',
+  requireAuth,
+  validateRequest({ params: workspaceIdParamSchema, body: createGroupSchema }),
+  requireWorkspace(),
+  requirePermission('group:create', { scopeResolver: workspaceScopeResolver }),
+  peopleGroupsController.createGroup,
+);
+
+peopleGroupsRouter.get(
+  '/workspaces/:workspaceId/groups/:groupId',
+  requireAuth,
+  validateRequest({ params: groupIdParamSchema }),
+  requireWorkspace(),
+  requirePermission('group:read', { scopeResolver: workspaceScopeResolver }),
+  peopleGroupsController.getGroup,
+);
+
+peopleGroupsRouter.patch(
+  '/workspaces/:workspaceId/groups/:groupId',
+  requireAuth,
+  validateRequest({ params: groupIdParamSchema, body: updateGroupSchema }),
+  requireWorkspace(),
+  requirePermission('group:read', { scopeResolver: workspaceScopeResolver }),
+  peopleGroupsController.updateGroup,
+);
+
+peopleGroupsRouter.post(
+  '/workspaces/:workspaceId/groups/:groupId/archive',
+  requireAuth,
+  validateRequest({ params: groupIdParamSchema }),
+  requireWorkspace(),
+  requirePermission('group:delete', { scopeResolver: workspaceScopeResolver }),
+  peopleGroupsController.archiveGroup,
+);
+
+peopleGroupsRouter.post(
+  '/workspaces/:workspaceId/groups/:groupId/unarchive',
+  requireAuth,
+  validateRequest({ params: groupIdParamSchema }),
+  requireWorkspace(),
+  requirePermission('group:delete', { scopeResolver: workspaceScopeResolver }),
+  peopleGroupsController.unarchiveGroup,
+);
+
+// Group Memberships
+peopleGroupsRouter.get(
+  '/workspaces/:workspaceId/groups/:groupId/members',
+  requireAuth,
+  validateRequest({ params: groupIdParamSchema, query: listGroupMembersQuerySchema }),
+  requireWorkspace(),
+  requirePermission('group:read', { scopeResolver: workspaceScopeResolver }),
+  peopleGroupsController.listGroupMembers,
+);
+
+peopleGroupsRouter.post(
+  '/workspaces/:workspaceId/groups/:groupId/members',
+  requireAuth,
+  validateRequest({ params: groupIdParamSchema, body: addGroupMemberSchema }),
+  requireWorkspace(),
+  requirePermission('group:read', { scopeResolver: workspaceScopeResolver }),
+  peopleGroupsController.addGroupMember,
+);
+
+peopleGroupsRouter.post(
+  '/workspaces/:workspaceId/groups/:groupId/join',
+  requireAuth,
+  validateRequest({ params: groupIdParamSchema }),
+  requireWorkspace(),
+  requirePermission('group:read', { scopeResolver: workspaceScopeResolver }),
+  peopleGroupsController.joinGroup,
+);
+
+peopleGroupsRouter.post(
+  '/workspaces/:workspaceId/groups/:groupId/leave',
+  requireAuth,
+  validateRequest({ params: groupIdParamSchema }),
+  requireWorkspace(),
+  requirePermission('group:read', { scopeResolver: workspaceScopeResolver }),
+  peopleGroupsController.leaveGroup,
+);
+
+peopleGroupsRouter.patch(
+  '/workspaces/:workspaceId/groups/:groupId/members/:membershipId',
+  requireAuth,
+  validateRequest({ params: groupMembershipParamsSchema, body: updateGroupMemberRoleSchema }),
+  requireWorkspace(),
+  requirePermission('group:read', { scopeResolver: workspaceScopeResolver }),
+  peopleGroupsController.updateGroupMemberRole,
+);
+
+peopleGroupsRouter.delete(
+  '/workspaces/:workspaceId/groups/:groupId/members/:membershipId',
+  requireAuth,
+  validateRequest({ params: groupMembershipParamsSchema }),
+  requireWorkspace(),
+  requirePermission('group:read', { scopeResolver: workspaceScopeResolver }),
+  peopleGroupsController.removeGroupMember,
 );
