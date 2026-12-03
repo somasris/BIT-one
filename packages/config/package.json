@@ -1,0 +1,6 @@
+{
+  "name": "@bitone/config",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shared TypeScript and tooling configurations for BITone"
+}

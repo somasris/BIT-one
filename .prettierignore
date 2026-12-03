@@ -1,0 +1,9 @@
+node_modules
+dist
+dist-ssr
+build
+coverage
+.turbo
+.expo
+pnpm-lock.yaml
+docs/**/*.md
