@@ -11,6 +11,10 @@
 | ID | Decision | Status | Reference |
 |---|---|---|---|
 | **DB-000** | Shared PostgreSQL database with shared tables and strict workspace-level data isolation | **ACCEPTED** (2026-12-03) | [ADR-002](../architecture/adr/ADR-002-DATABASE-ARCHITECTURE.md) |
+| **DB-001** | Multi-workspace user membership (`WorkspaceMembership` allows multiple workspaces per `user_id` with `UNIQUE (workspace_id, user_id)`) | **ACCEPTED** (2026-12-03) | [Module 4 Plan](../modules/04-workspace-management/MODULE_IMPLEMENTATION_PLAN.md) |
+| **DB-002** | Multiple workspace owners allowed with server-side last-owner guardrail | **ACCEPTED** (2026-12-03) | [Module 4 Plan](../modules/04-workspace-management/MODULE_IMPLEMENTATION_PLAN.md) |
+| **DB-003** | Application-layer `WorkspaceContext` + `workspace_id` scoping + composite FKs in v1; PostgreSQL RLS deferred to pre-production hardening | **ACCEPTED FOR V1** (2026-12-03) | [Module 4 Plan](../modules/04-workspace-management/MODULE_IMPLEMENTATION_PLAN.md) |
+| **DB-004** | Soft workspace deactivation/archival (`status`, `deactivatedAt`, `deletedAt`) preserving audit logs; hard purge deferred | **ACCEPTED** (2026-12-03) | [Module 4 Plan](../modules/04-workspace-management/MODULE_IMPLEMENTATION_PLAN.md) |
 
 ---
 
@@ -18,27 +22,23 @@
 
 ### DB-001: Multi-Workspace User Membership
 - **Question:** Can a single `User` belong to multiple workspaces simultaneously, or is a user restricted to one workspace?
-- **Status:** **OPEN (Requires Product Approval)**
-- **Impact:** Determines whether `WorkspaceMembership` allows multiple active rows per `user_id`, whether Web/Mobile require a workspace-switcher UI, and how client caches partition workspace state.
-- **Resolve By:** Before designing the Core Identity & Workspace Foundation Prisma schema.
+- **Status:** **ACCEPTED (2026-12-03 — Module 4)** — Multi-workspace membership enabled (`UNIQUE (workspace_id, user_id)`).
+- **Impact:** Users can belong to `PS Core` and additional workspaces simultaneously; Web/Mobile provide a workspace switcher and `workspaceId`-keyed caches.
 
 ### DB-002: Multiple Workspace Owners
 - **Question:** Can a workspace have multiple owners, or must there be exactly one primary owner with transferable ownership?
-- **Status:** **OPEN (Requires Product Approval)**
-- **Impact:** Affects role/constraint design on `WorkspaceMembership` (e.g., partial unique index for single owner vs. guardrails preventing removal of the last owner).
-- **Resolve By:** Before designing the Workspace & RBAC module.
+- **Status:** **ACCEPTED (2026-12-03 — Module 4)** — Multiple `workspace_owner` assignments allowed with a last-owner guardrail preventing removal/demotion/leaving of the last active owner.
+- **Impact:** Aligns with Module 3 `UserRoleAssignment` and prevents single-owner lockouts.
 
 ### DB-003: PostgreSQL Row-Level Security (RLS) in First Release
 - **Question:** Will PostgreSQL RLS be implemented in the first release alongside application-level workspace scoping, or deferred until after initial technical validation?
-- **Status:** **PENDING TECHNICAL VALIDATION**
-- **Impact:** Affects Prisma transaction wrapping (`SET LOCAL`), connection pooling configuration, PostgreSQL runtime role permissions (`FORCE ROW LEVEL SECURITY` / non-`BYPASSRLS`), and integration test setup.
-- **Resolve By:** During technical architecture validation prior to the first workspace-scoped database migration.
+- **Status:** **ACCEPTED FOR V1 (2026-12-03 — Module 4)** — Application-layer `WorkspaceContext` + mandatory `workspace_id` filtering + composite FKs `(workspace_id, id)` enforced in v1; RLS (`SET LOCAL` + Prisma Client Extension) deferred to pre-production hardening (Module 17/18).
+- **Impact:** Keeps repository interfaces clean and RLS-ready without transaction-wrapping overhead on every read in early modules.
 
 ### DB-004: Workspace Deletion and Data-Retention Policy
 - **Question:** How are workspaces deleted or archived (soft-delete grace period vs. hard delete, export window, legal/audit retention of `AuditLogs`)?
-- **Status:** **OPEN (Requires Product & Legal/Compliance Approval)**
-- **Impact:** Determines `deleted_at` / archival status columns, foreign-key `ON DELETE` behaviors, and scheduled purge jobs.
-- **Resolve By:** Before implementing Workspace lifecycle management.
+- **Status:** **ACCEPTED (2026-12-03 — Module 4)** — Soft deactivation/archival (`status`, `deactivatedAt`, `deletedAt`) blocking member access and preserving audit trails; scheduled hard-purge deferred.
+- **Impact:** Prevents accidental data loss and preserves `AuthorizationAuditLog` integrity.
 
 ### DB-005: Workspace Backup and Individual Workspace Recovery Strategy
 - **Question:** Beyond cluster-level PostgreSQL snapshots and PITR, what is the SLA and mechanism for restoring a single workspace's data without rolling back other workspaces?
