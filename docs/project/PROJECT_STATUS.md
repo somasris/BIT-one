@@ -3,9 +3,9 @@
 - **Project:** BITone — The People & Work Coordination Platform
 - **Repository:** `BIT-one`
 - **Initial Workspace:** `PS Core`
-- **Overall Project Status:** **Active — Module 0 Complete; Roadmap & Module Documentation Established; Ready for Module 1 Planning**
+- **Overall Project Status:** **Active — Module 1 Complete; Ready for Module 2 Planning**
 - **Development Mode:** Iterative, one module at a time (Web + Mobile + Backend together)
-- **Last Verified Code Commit (Module 0):** `65ba039` (`docs(modules): add module 0 completion report` / CI verified at `d7f5d71`)
+- **Last Verified Code Commit (Module 1):** `ccf612d` (`feat(mobile): add api client, query defaults, error boundary, and navigation foundation`)
 
 ---
 
@@ -22,13 +22,16 @@
 ## Module Tracking
 
 ### Current Module
-- **Module 0 — Project Foundation** (`COMPLETE`)
-- **Module 1 — Platform Foundation** (`PLANNED — Awaiting Approval`): [MODULE_IMPLEMENTATION_PLAN.md](../modules/01-platform-foundation/MODULE_IMPLEMENTATION_PLAN.md)
+- **Module 1 — Platform Foundation** (`COMPLETE`) — Ready to plan **Module 2 — Authentication & Identity**
 
 ### Completed Modules
 - **Module 0: Project Foundation** (`00-project-foundation`) — **COMPLETE**
   - Report: [MODULE_COMPLETION_REPORT.md](../modules/00-project-foundation/MODULE_COMPLETION_REPORT.md)
   - Verified: Monorepo (`pnpm` + Turborepo), TypeScript config, ESLint/Prettier, `@bitone/config`, `@bitone/types`, `@bitone/shared`, `apps/api` (Express 5 `/health`), `apps/web` (React + Vite + Tailwind v4), `apps/mobile` (Expo SDK 58), and GitHub Actions CI.
+- **Module 1: Platform Foundation** (`01-platform-foundation`) — **COMPLETE**
+  - Plan: [MODULE_IMPLEMENTATION_PLAN.md](../modules/01-platform-foundation/MODULE_IMPLEMENTATION_PLAN.md)
+  - Report: [MODULE_COMPLETION_REPORT.md](../modules/01-platform-foundation/MODULE_COMPLETION_REPORT.md)
+  - Verified: Shared API contracts/schemas, Prisma + PostgreSQL lifecycle, API env/logger/errors/middleware/`/health/ready`/`/api/v1`/graceful shutdown, and Web & Mobile API clients, QueryClient defaults, ErrorBoundary, feedback states, and routing/navigation shells.
 
 ### In-Progress Modules
 - None (Module 1 has not started implementation yet).
@@ -36,8 +39,7 @@
 ### Pending Modules
 | Module | Name | Status |
 |---|---|---|
-| 1 | Platform Foundation | Pending (Next to Plan) |
-| 2 | Authentication & Identity | Pending |
+| 2 | Authentication & Identity | Pending (Next to Plan) |
 | 3 | Roles & Permissions | Pending |
 | 4 | Workspace Management | Pending |
 | 5 | People & Groups | Pending |
@@ -89,5 +91,5 @@ Tracked in [DATABASE_DECISIONS.md](../database/DATABASE_DECISIONS.md):
 
 ## Next Planned Activity
 
-1. Review and approve [Module 1 Implementation Plan](../modules/01-platform-foundation/MODULE_IMPLEMENTATION_PLAN.md) and its open questions (Web/Mobile routing library choice and local PostgreSQL provisioning).
-2. Begin **Module 1: Platform Foundation** implementation only after explicit approval.
+1. Review open decision `DB-006` (Global identity and authentication lifecycle) in [DATABASE_DECISIONS.md](../database/DATABASE_DECISIONS.md).
+2. Create the detailed Module 2 plan using [MODULE_PLANNING_TEMPLATE.md](../roadmap/MODULE_PLANNING_TEMPLATE.md) before beginning **Module 2: Authentication & Identity** implementation.
