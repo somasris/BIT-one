@@ -251,3 +251,93 @@ export interface AuthorizationAuditLogDto {
   requestId: string | null;
   createdAt: string;
 }
+
+// Module 4: Workspace Management types
+
+export type WorkspaceStatus = 'active' | 'inactive' | 'archived';
+export type MembershipStatus = 'active' | 'suspended' | 'left' | 'removed';
+export type InvitationStatus = 'pending' | 'accepted' | 'rejected' | 'revoked' | 'expired';
+
+export interface WorkspaceSettingsDto {
+  id: string;
+  workspaceId: string;
+  timezone: string;
+  defaultMemberRoleKey: SystemRoleKey | string;
+  allowMemberInvites: boolean;
+  metadata: Record<string, unknown> | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WorkspaceSummaryDto {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  status: WorkspaceStatus | string;
+  membershipId: string | null;
+  membershipStatus: MembershipStatus | string | null;
+  memberCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WorkspaceDetailDto extends WorkspaceSummaryDto {
+  createdByUserId: string | null;
+  deactivatedAt: string | null;
+  settings: WorkspaceSettingsDto | null;
+}
+
+export interface WorkspaceMembershipDto {
+  id: string;
+  workspaceId: string;
+  userId: string;
+  email: string;
+  displayName: string;
+  status: MembershipStatus | string;
+  roles: Array<{
+    assignmentId: string;
+    roleId: string;
+    roleKey: string;
+    roleName: string;
+  }>;
+  joinedAt: string;
+  deactivatedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WorkspaceInvitationDto {
+  id: string;
+  workspaceId: string;
+  email: string;
+  roleId: string;
+  roleKey: string;
+  roleName: string;
+  invitedByUserId: string | null;
+  invitedByDisplayName: string | null;
+  status: InvitationStatus | string;
+  expiresAt: string;
+  respondedAt: string | null;
+  revokedAt: string | null;
+  createdAt: string;
+}
+
+export interface UserPendingInvitationDto {
+  id: string;
+  workspaceId: string;
+  workspaceName: string;
+  workspaceSlug: string;
+  roleKey: string;
+  roleName: string;
+  invitedByDisplayName: string | null;
+  expiresAt: string;
+  createdAt: string;
+}
+
+export interface WorkspaceSwitchResponse {
+  context: WorkspaceContext;
+  workspace: WorkspaceDetailDto;
+  permissions: string[];
+  deniedPermissions: string[];
+}

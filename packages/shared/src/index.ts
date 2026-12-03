@@ -12,6 +12,7 @@ import {
 
 export * from './auth.js';
 export * from './rbac.js';
+export * from './workspace.js';
 
 export const healthResponseSchema = z.object({
   status: z.enum(['ok', 'degraded']),
