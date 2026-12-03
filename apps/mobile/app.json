@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "BITone",
+    "slug": "bitone",
+    "scheme": "bitone",
+    "version": "0.0.1",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.bitone.app"
+    },
+    "android": {
+      "package": "com.bitone.app"
+    }
+  }
+}
