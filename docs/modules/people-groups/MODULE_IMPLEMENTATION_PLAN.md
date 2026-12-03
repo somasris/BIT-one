@@ -4,7 +4,7 @@
 - **Project:** BITone — The People & Work Coordination Platform
 - **Repository:** `BIT-one` (`D:\projects\BITone`)
 - **Target Platforms:** Backend (`apps/api`), Web (`apps/web`), Mobile (`apps/mobile`), Shared (`packages/types`, `packages/shared`)
-- **Status:** `Draft — Decisions OD-5.1–OD-5.5 Approved; OD-5.6 Open for Architecture Review (Not Implementation-Approved)`
+- **Status:** `Approved — Decisions OD-5.1–OD-5.6 Approved; Ready for Implementation`
 - **Prerequisites:**
   - Module 0: Project Foundation (`COMPLETE`)
   - Module 1: Platform Foundation (`COMPLETE`)
@@ -33,7 +33,7 @@ Inspection of Modules 0–4 confirms the following foundations already exist and
 | **Member Lifecycle** | `workspace.service.ts` (`listMembers`, `addMember`, `updateMembershipStatus`, `removeMember`, `leaveWorkspace`, `assertNotLastWorkspaceOwner`) | **Reuse** membership lifecycle & last-owner guardrail. **Extend** `removeMember`, `leaveWorkspace`, and `updateMembershipStatus` (`suspended`) to cleanly handle `GroupMembership` cleanup/retention rules. |
 | **RBAC & Permissions** | `Permission`, `Role`, `RolePermission`, `UserRoleAssignment`, `AuthorizationAuditLog`, `requirePermission()`, `evaluatePermissions()`, `SCOPE_INHERITANCE_PARENTS` (`group: ['workspace', 'platform']`) | **Reuse** `requirePermission()` and `AuthorizationAuditLog`. Pre-seeded permissions `user:read`, `user:update`, `group:read`, `group:create`, `group:update`, `group:delete`, `group:manage_members` are already in `PERMISSION_REGISTRY`. |
 | **Web Member UI** | `WorkspaceMembersPage` (`/workspaces/:workspaceId/members`), `WorkspaceInvitationsPage`, `WorkspaceSwitcher`, `Can` component | **Reuse & Extend** `WorkspaceMembersPage` with search/filter/profile links instead of creating a duplicate member management table. Add People Directory / Profile and Groups pages under `apps/web/src/features/people-groups/`. |
-| **Mobile Navigation & UI** | `AppNavigator.tsx` (state-based route switcher), `WorkspaceMembersScreen`, `MobileCan` component, `useMobileWorkspaceStore` | **Reuse & Extend** `WorkspaceMembersScreen`. Navigation target (`AppNavigator.tsx` vs. `expo-router`) is **OPEN** pending Architecture Review (`OD-5.6`). |
+| **Mobile Navigation & UI** | `AppNavigator.tsx` (state-based route switcher), `WorkspaceMembersScreen`, `MobileCan` component, `useMobileWorkspaceStore` | **Reuse & Extend** `WorkspaceMembersScreen` and `AppNavigator.tsx` per approved `OD-5.6` (Option A). |
 | **Database Decisions** | `DB-000` through `DB-004` accepted in [DATABASE_DECISIONS.md](../../database/DATABASE_DECISIONS.md) | **Follow** `DB-000`–`DB-004`: single shared PostgreSQL DB, multi-workspace membership, multiple owners + last-owner guardrail, application-layer `WorkspaceContext` + composite FKs `(workspaceId, id)`, soft archival. |
 
 ---
@@ -208,16 +208,16 @@ Inspection of Modules 0–4 confirms the following foundations already exist and
 - **State & Caching:** TanStack Query keys prefixed with `['workspace', workspaceId, 'people', ...]` and `['workspace', workspaceId, 'groups', ...]` to guarantee cache isolation on workspace switch.
 
 ### 7.2 Mobile Application (`apps/mobile/src/features/people-groups/`)
-> **Pending Architecture Decision (`OD-5.6`):** Screen components and TanStack Query hooks below are platform-agnostic, but route registration (`AppNavigator.tsx` state routes vs. `expo-router` file-based routes) remains **OPEN** pending Architecture Review.
+> **Approved Navigation (`OD-5.6`):** Continue using the existing `AppNavigator.tsx` state-based navigation architecture; do not install `expo-router` or `@react-navigation/native` in Module 5.
 
-- **Provisional Screens & Entry Points** (from `WorkspaceOverviewScreen`, wired via `AppNavigator.tsx` if Option A is approved, or `app/` routes if Option B is approved):
-  - `PeopleDirectoryScreen`
-  - `MemberProfileScreen` (param: `membershipId`)
-  - `GroupsDirectoryScreen`
-  - `CreateGroupScreen`
-  - `GroupDetailScreen` (param: `groupId` — overview, join/leave, manage members link, edit/archive actions)
-  - `GroupMembersScreen` (param: `groupId` — add member picker from workspace people, promote/demote leader, remove member)
-  - `EditGroupScreen` (param: `groupId`)
+- **Screens & Navigation in `AppNavigator.tsx`** (entry points from `WorkspaceOverviewScreen` for **People** and **Groups**):
+  - `people-directory` → `PeopleDirectoryScreen`
+  - `member-profile` (`selectedMembershipId`) → `MemberProfileScreen`
+  - `groups-directory` → `GroupsDirectoryScreen`
+  - `group-create` → `CreateGroupScreen`
+  - `group-detail` (`selectedGroupId`) → `GroupDetailScreen` (overview, join/leave, manage members link, edit/archive actions)
+  - `group-members` (`selectedGroupId`) → `GroupMembersScreen` (add member picker from workspace people, promote/demote leader, remove member)
+  - `group-edit` (`selectedGroupId`) → `EditGroupScreen`
   - **Reuse & extend** `WorkspaceMembersScreen` with navigation to `MemberProfileScreen`.
 
 ---
@@ -248,7 +248,7 @@ Inspection of Modules 0–4 confirms the following foundations already exist and
 
 ## 10. Decisions & Open Architecture Review
 
-### 10.1 Approved Decisions (`OD-5.1` – `OD-5.5`)
+### 10.1 Approved Decisions (`OD-5.1` – `OD-5.6`)
 
 #### `OD-5.1` — Workspace Viewer Self-Joining Public Groups
 - **Status: APPROVED**
@@ -285,33 +285,14 @@ Inspection of Modules 0–4 confirms the following foundations already exist and
   - Leadership must first be transferred to another eligible member, or the group must be archived (`group:delete`) before the last leader leaves.
   - Enforced atomically inside a Prisma transaction (`prisma.$transaction`) to prevent concurrent operations from leaving an active group without a leader.
 
----
-
-### 10.2 Open Decisions (`OD-5.6`)
-
 #### `OD-5.6` — Mobile Navigation Architecture
-- **Status: OPEN — ARCHITECTURE REVIEW REQUIRED**
-- **Module 1 Approved Baseline & Documentation Evidence:**
-  - `docs/modules/01-platform-foundation/MODULE_IMPLEMENTATION_PLAN.md` (lines 150, 212, 261–263) listed `@react-navigation/native` vs. `expo-router` vs. a minimal screen-state shell as an Open Question for Module 1.
-  - `docs/modules/01-platform-foundation/MODULE_COMPLETION_REPORT.md` (lines 51, 121) explicitly recorded the accepted Module 1 outcome: `apps/mobile/src/navigation/AppNavigator.tsx` was created as a lightweight navigation shell, and *"Web and Mobile use lightweight routing/navigation shells without adding external router packages yet; router libraries can be introduced in Module 2 when authenticated routes are designed."*
-  - Modules 2, 3, and 4 (`MODULE_IMPLEMENTATION_PLAN.md` and `MODULE_COMPLETION_REPORT.md`) continued extending `AppNavigator.tsx`. `docs/modules/04-workspace-management/MODULE_IMPLEMENTATION_PLAN.md` (lines 42–45, 373) explicitly noted that `AppNavigator.tsx` uses a custom React `useState` switcher (`unauthRoute` / `authRoute`) and that `expo-router` is not installed.
-- **Current Implementation & Package Configuration:**
-  - `apps/mobile/package.json`: Neither `expo-router` nor `@react-navigation/native` is installed.
-  - `apps/mobile/app.json`: Configures `"scheme": "bitone"` and `"plugins": ["expo-secure-store"]`, with no `expo-router` plugin.
-  - `apps/mobile/App.tsx`: Exports `src/App.tsx`, which renders `apps/mobile/src/navigation/AppNavigator.tsx` (145 lines, `useState`-based route switching across 16+ screens).
-- **Discrepancy Analysis:**
-  - The current `AppNavigator.tsx` is **not** a silent deviation from an implemented Expo Router setup — it reflects Module 1's documented deferral of external router packages, which was carried forward through Modules 2–4.
-  - However, the Module 5 planning prompt specifies *"using Expo Router"*, creating an architectural decision point before adding 7 more screens in Module 5 (and upcoming deep-linking needs in Module 13 Notifications).
-- **Viable Options & Migration Implications:**
-  1. **Option A — Keep `AppNavigator.tsx` for Module 5 (Defer `expo-router` migration):**
-     - *Pros:* Zero new dependencies, zero regression risk to existing Auth/RBAC/Workspace screens, fastest delivery for Module 5.
-     - *Cons:* No native stack back-button history, no URL/deep-link routing (`bitone://`), and 7 more screens to migrate later when `expo-router` is adopted.
-  2. **Option B — Adopt `expo-router` as a Dedicated Prerequisite Before Submodule 5.5:**
-     - *Pros:* Establishes file-based routing (`app/`), typed route params, native back-stack UX, and deep-linking (`scheme: "bitone"`) before Module 5–13 scale up.
-     - *Cons:* Requires installing `expo-router` + peer dependencies (`react-native-safe-area-context`, `react-native-screens`, `expo-linking`, `expo-constants`), migrating 16+ existing Auth/RBAC/Workspace screens, changing `package.json` `"main"` to `"expo-router/entry"`, updating `app.json` plugins, and re-verifying all Module 2–4 mobile flows before Module 5 mobile work starts.
-- **Recommendation (Technical Justification):**
-  - **Recommend Option A for Module 5**, keeping `AppNavigator.tsx` so Module 5 stays strictly scoped to People & Groups without bundling a 16-screen navigation rewrite and dependency upgrade into a domain module; schedule `expo-router` adoption as an explicit, standalone infrastructure task prior to Module 7/13 (when deep-linking is required). If immediate Expo Router adoption is preferred, execute Option B as a separate pre-Module-5 infrastructure milestone before Submodule 5.5 begins.
-  - *Decision remains **OPEN** awaiting explicit user approval.*
+- **Status: APPROVED (Option A — Continue using existing `AppNavigator.tsx`)**
+- **Decision:**
+  - Reuse the current lightweight `AppNavigator.tsx` state-based navigation architecture for Module 5.
+  - Do **not** introduce `expo-router` or `@react-navigation/native` dependencies in Module 5, and do **not** rewrite the existing navigation architecture.
+  - Integrate all Module 5 mobile screens into `apps/mobile/src/navigation/AppNavigator.tsx`.
+  - Any future navigation framework migration must be handled as a separate infrastructure task.
+- **Module 1–4 Context:** `docs/modules/01-platform-foundation/MODULE_COMPLETION_REPORT.md` deferred external router packages in favor of `AppNavigator.tsx`, which Modules 2–4 extended. `apps/mobile/package.json` has no `expo-router` dependency and `apps/mobile/app.json` has no `expo-router` plugin.
 
 ---
 
