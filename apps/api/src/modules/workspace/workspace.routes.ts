@@ -141,7 +141,10 @@ workspaceRouter.post(
 workspaceRouter.patch(
   '/workspaces/:workspaceId/members/:membershipId',
   requireAuth,
-  validateRequest({ params: workspaceMembershipParamsSchema, body: updateWorkspaceMembershipSchema }),
+  validateRequest({
+    params: workspaceMembershipParamsSchema,
+    body: updateWorkspaceMembershipSchema,
+  }),
   requireWorkspace(),
   requirePermission('workspace:manage_members', { scopeResolver: workspaceScopeResolver }),
   workspaceController.updateMembershipStatus,

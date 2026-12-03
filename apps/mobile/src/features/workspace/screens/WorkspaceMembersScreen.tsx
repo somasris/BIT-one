@@ -66,7 +66,7 @@ export function WorkspaceMembersScreen({
         <Text style={authStyles.secondaryButtonText}>Leave Workspace</Text>
       </Pressable>
 
-      {(statusMutation.isError || removeMutation.isError || leaveMutation.isError) ? (
+      {statusMutation.isError || removeMutation.isError || leaveMutation.isError ? (
         <Text style={authStyles.fieldError}>
           {getMobileErrorMessage(
             statusMutation.error ?? removeMutation.error ?? leaveMutation.error,

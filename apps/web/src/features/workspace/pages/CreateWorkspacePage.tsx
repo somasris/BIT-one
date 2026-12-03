@@ -65,7 +65,9 @@ export function CreateWorkspacePage({ onNavigate }: CreateWorkspacePageProps) {
             <input
               id="ws-slug"
               type="text"
-              {...register('slug', { setValueAs: (v: string) => (v.trim() === '' ? undefined : v) })}
+              {...register('slug', {
+                setValueAs: (v: string) => (v.trim() === '' ? undefined : v),
+              })}
               placeholder="engineering-ops"
               className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
             />

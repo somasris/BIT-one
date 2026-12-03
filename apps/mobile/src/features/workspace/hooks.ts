@@ -102,7 +102,8 @@ export function useMobileSwitchWorkspaceMutation() {
     mutationFn: (workspaceId: string) => mobileWorkspaceApi.switchWorkspace(workspaceId),
     onSuccess: async (data) => {
       queryClient.removeQueries({
-        predicate: (q) => q.queryKey[0] === 'mobile-workspace' && q.queryKey[1] !== data.workspace.id,
+        predicate: (q) =>
+          q.queryKey[0] === 'mobile-workspace' && q.queryKey[1] !== data.workspace.id,
       });
       await setActiveWorkspace(data.workspace);
       void queryClient.invalidateQueries({

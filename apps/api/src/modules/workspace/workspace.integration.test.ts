@@ -209,9 +209,9 @@ describe('@bitone/api workspace module integration (PostgreSQL)', () => {
     const membersRes = await request(app)
       .get(`/api/v1/workspaces/${wsId}/members`)
       .set('Authorization', `Bearer ${owner.accessToken}`);
-    const inviteeMember = (membersRes.body.data.members as Array<{ id: string; userId: string }>).find(
-      (m) => m.userId === invitee.userId,
-    );
+    const inviteeMember = (
+      membersRes.body.data.members as Array<{ id: string; userId: string }>
+    ).find((m) => m.userId === invitee.userId);
     expect(inviteeMember).toBeDefined();
 
     const suspendRes = await request(app)

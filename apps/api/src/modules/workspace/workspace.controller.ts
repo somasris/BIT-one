@@ -21,11 +21,7 @@ export const workspaceController = {
 
   async createWorkspace(req: Request, res: Response): Promise<void> {
     const body = req.body as CreateWorkspaceInput;
-    const workspace = await workspaceService.createWorkspace(
-      req.auth!.userId,
-      body,
-      req.requestId,
-    );
+    const workspace = await workspaceService.createWorkspace(req.auth!.userId, body, req.requestId);
     res.status(201).json(createApiSuccessResponse({ workspace }, req.requestId));
   },
 
@@ -110,11 +106,7 @@ export const workspaceController = {
 
   async createInvitation(req: Request, res: Response): Promise<void> {
     const body = req.body as CreateWorkspaceInvitationInput;
-    const invitation = await workspaceService.createInvitation(
-      req.workspace!,
-      body,
-      req.requestId,
-    );
+    const invitation = await workspaceService.createInvitation(req.workspace!, body, req.requestId);
     res.status(201).json(createApiSuccessResponse({ invitation }, req.requestId));
   },
 

@@ -77,7 +77,7 @@ export function WorkspaceSettingsScreen({ workspaceId, onBack }: WorkspaceSettin
           <Switch value={allowMemberInvites} onValueChange={setAllowMemberInvites} />
         </View>
 
-        {(updateWsMutation.isError || updateSettingsMutation.isError) ? (
+        {updateWsMutation.isError || updateSettingsMutation.isError ? (
           <Text style={authStyles.fieldError}>
             {getMobileErrorMessage(updateWsMutation.error ?? updateSettingsMutation.error)}
           </Text>

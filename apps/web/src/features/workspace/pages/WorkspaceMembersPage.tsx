@@ -34,9 +34,7 @@ export function WorkspaceMembersPage({ workspaceId, onNavigate }: WorkspaceMembe
       <main className="mx-auto max-w-4xl p-6">
         <ErrorState
           title="Unable to load members"
-          message={
-            membersQuery.isError ? getErrorMessage(membersQuery.error) : 'Access denied.'
-          }
+          message={membersQuery.isError ? getErrorMessage(membersQuery.error) : 'Access denied.'}
           onRetry={() => onNavigate(`/workspaces/${workspaceId}`)}
         />
       </main>

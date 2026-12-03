@@ -45,11 +45,7 @@ export function requireWorkspace(options?: RequireWorkspaceOptions) {
       },
     });
 
-    if (
-      !membership ||
-      membership.status !== 'active' ||
-      membership.workspace.deletedAt !== null
-    ) {
+    if (!membership || membership.status !== 'active' || membership.workspace.deletedAt !== null) {
       logger.warn('Workspace access denied: missing or inactive membership', {
         requestId: req.requestId,
         actorUserId: req.auth.userId,

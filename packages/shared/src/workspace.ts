@@ -66,8 +66,7 @@ export const updateWorkspaceSchema = z
   })
   .strict()
   .refine(
-    (data) =>
-      data.name !== undefined || data.slug !== undefined || data.description !== undefined,
+    (data) => data.name !== undefined || data.slug !== undefined || data.description !== undefined,
     { message: 'At least one workspace field must be provided' },
   );
 

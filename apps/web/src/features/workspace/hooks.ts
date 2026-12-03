@@ -101,7 +101,9 @@ export function useCreateWorkspaceMutation() {
     onSuccess: ({ workspace }) => {
       setActiveWorkspace(workspace);
       void queryClient.invalidateQueries({ queryKey: workspaceKeys.all });
-      void queryClient.invalidateQueries({ queryKey: rbacKeys.effective('workspace', workspace.id) });
+      void queryClient.invalidateQueries({
+        queryKey: rbacKeys.effective('workspace', workspace.id),
+      });
     },
   });
 }
@@ -226,8 +228,7 @@ export function useCreateInvitationMutation(workspaceId: string) {
 export function useRevokeInvitationMutation(workspaceId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (invitationId: string) =>
-      workspaceApi.revokeInvitation(workspaceId, invitationId),
+    mutationFn: (invitationId: string) => workspaceApi.revokeInvitation(workspaceId, invitationId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: workspaceKeys.invitations(workspaceId) });
     },
@@ -237,8 +238,7 @@ export function useRevokeInvitationMutation(workspaceId: string) {
 export function useResendInvitationMutation(workspaceId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (invitationId: string) =>
-      workspaceApi.resendInvitation(workspaceId, invitationId),
+    mutationFn: (invitationId: string) => workspaceApi.resendInvitation(workspaceId, invitationId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: workspaceKeys.invitations(workspaceId) });
     },

@@ -1,6 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { createWorkspaceInvitationSchema, type CreateWorkspaceInvitationInput } from '@bitone/shared';
+import {
+  createWorkspaceInvitationSchema,
+  type CreateWorkspaceInvitationInput,
+} from '@bitone/shared';
 import { ErrorState, LoadingState } from '../../../components/ui/FeedbackStates';
 import { getErrorMessage } from '../../../lib/api-client';
 import {
@@ -66,7 +69,9 @@ export function WorkspaceInvitationsPage({
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-bold">Workspace Invitations</h1>
-          <p className="text-sm text-slate-600">Invite collaborators by email and manage pending invites.</p>
+          <p className="text-sm text-slate-600">
+            Invite collaborators by email and manage pending invites.
+          </p>
         </div>
         <button
           type="button"

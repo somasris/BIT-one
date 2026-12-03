@@ -36,9 +36,9 @@ describe('workspace shared schemas', () => {
     expect(() => updateWorkspaceSettingsSchema.parse({})).toThrow();
 
     expect(updateWorkspaceSchema.parse({ name: 'New Name' }).name).toBe('New Name');
-    expect(updateWorkspaceSettingsSchema.parse({ allowMemberInvites: true }).allowMemberInvites).toBe(
-      true,
-    );
+    expect(
+      updateWorkspaceSettingsSchema.parse({ allowMemberInvites: true }).allowMemberInvites,
+    ).toBe(true);
   });
 
   it('normalizes email and defaults expiresInDays on createWorkspaceInvitationSchema', () => {

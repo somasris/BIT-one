@@ -69,9 +69,7 @@ export function WorkspacesScreen({
 
       {pendingInvites.length > 0 ? (
         <View style={styles.noticeCard}>
-          <Text style={styles.noticeTitle}>
-            Pending Invitations ({pendingInvites.length})
-          </Text>
+          <Text style={styles.noticeTitle}>Pending Invitations ({pendingInvites.length})</Text>
           {pendingInvites.map((inv) => (
             <Text key={inv.id} style={styles.noticeItem}>
               • {inv.workspaceName} ({inv.roleName})

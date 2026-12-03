@@ -46,7 +46,9 @@ export function HomePage({ onNavigate }: HomePageProps) {
           {effectiveQuery.isError ? (
             <span className="text-rose-600">Unable to load permissions.</span>
           ) : (
-            <>Active platform permissions: <span className="font-semibold">{permissionCount}</span>.</>
+            <>
+              Active platform permissions: <span className="font-semibold">{permissionCount}</span>.
+            </>
           )}
         </p>
 

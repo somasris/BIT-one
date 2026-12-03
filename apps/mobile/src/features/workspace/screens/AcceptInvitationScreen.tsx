@@ -2,10 +2,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { getMobileErrorMessage } from '../../../lib/api-client';
 import { authStyles } from '../../auth/components/AuthScreenShell';
-import {
-  useMobileAcceptInvitationMutation,
-  useMobileRejectInvitationMutation,
-} from '../hooks';
+import { useMobileAcceptInvitationMutation, useMobileRejectInvitationMutation } from '../hooks';
 
 export interface AcceptInvitationScreenProps {
   onBack: () => void;
@@ -40,7 +37,7 @@ export function AcceptInvitationScreen({ onBack, onAccepted }: AcceptInvitationS
           placeholder="Paste invitation token"
         />
 
-        {(acceptMutation.isError || rejectMutation.isError) ? (
+        {acceptMutation.isError || rejectMutation.isError ? (
           <Text style={authStyles.fieldError}>
             {getMobileErrorMessage(acceptMutation.error ?? rejectMutation.error)}
           </Text>

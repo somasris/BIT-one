@@ -132,7 +132,8 @@ async function resolveTargetWorkspaceRole(
   }
 
   // Prevent privilege escalation: actor must hold all permissions in the target role.
-  const actorAssignments = await rbacRepository.findActiveUserAssignmentsWithPermissions(actorUserId);
+  const actorAssignments =
+    await rbacRepository.findActiveUserAssignmentsWithPermissions(actorUserId);
   const actorEval = evaluatePermissions(actorUserId, actorAssignments, {
     scopeType: 'workspace',
     scopeId: workspaceId,
@@ -228,7 +229,9 @@ export const workspaceService = {
         scopeId: null,
       });
       if (!hasPermission(platformEval, 'workspace:read')) {
-        throw new ForbiddenError('Platform-wide workspace listing requires workspace:read permission');
+        throw new ForbiddenError(
+          'Platform-wide workspace listing requires workspace:read permission',
+        );
       }
       const rows = await workspaceRepository.listAllWorkspaces(userId, includeInactive);
       return rows.map(mapWorkspaceSummary);
@@ -243,7 +246,9 @@ export const workspaceService = {
     input: CreateWorkspaceInput,
     requestId?: string | null,
   ): Promise<WorkspaceDetailDto> {
-    const slug = input.slug ? normalizeWorkspaceSlug(input.slug) : normalizeWorkspaceSlug(input.name);
+    const slug = input.slug
+      ? normalizeWorkspaceSlug(input.slug)
+      : normalizeWorkspaceSlug(input.name);
     if (slug.length < 2) {
       throw new BadRequestError('Workspace slug must be at least 2 characters');
     }
@@ -316,7 +321,10 @@ export const workspaceService = {
     return mapWorkspaceDetail(full);
   },
 
-  async switchWorkspace(actorUserId: string, workspaceId: string): Promise<WorkspaceSwitchResponse> {
+  async switchWorkspace(
+    actorUserId: string,
+    workspaceId: string,
+  ): Promise<WorkspaceSwitchResponse> {
     const membership = await workspaceRepository.findMembershipByUser(workspaceId, actorUserId);
     if (!membership || membership.status !== 'active') {
       throw new ForbiddenError('You do not have active membership in the target workspace');
@@ -418,9 +426,7 @@ export const workspaceService = {
           defaultMemberRoleKey: input.defaultMemberRoleKey ?? 'workspace_member',
           allowMemberInvites: input.allowMemberInvites ?? false,
           metadata:
-            input.metadata !== undefined
-              ? (input.metadata as Prisma.InputJsonValue)
-              : undefined,
+            input.metadata !== undefined ? (input.metadata as Prisma.InputJsonValue) : undefined,
         },
         update: {
           ...(input.timezone !== undefined ? { timezone: input.timezone } : {}),
