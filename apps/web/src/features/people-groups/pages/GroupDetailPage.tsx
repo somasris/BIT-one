@@ -3,6 +3,7 @@ import { EmptyState, ErrorState, LoadingState } from '../../../components/ui/Fee
 import { getErrorMessage } from '../../../lib/api-client';
 import { Can } from '../../rbac/components/Can';
 import { useHasPermission } from '../../rbac/hooks';
+import { useResponsibilitiesQuery } from '../../responsibilities/hooks';
 import {
   useAddGroupMemberMutation,
   useArchiveGroupMutation,
@@ -28,6 +29,12 @@ export function GroupDetailPage({ workspaceId, groupId, onNavigate }: GroupDetai
   const [memberSearch, setMemberSearch] = useState('');
 
   const groupQuery = useGroupDetailQuery(workspaceId, groupId);
+  const groupResponsibilitiesQuery = useResponsibilitiesQuery(workspaceId, {
+    scopeType: 'group',
+    scopeId: groupId,
+    status: 'active',
+    limit: 50,
+  });
   const membersQuery = useGroupMembersQuery(workspaceId, groupId, {
     q: memberSearch.trim() || undefined,
     page: 1,
@@ -313,6 +320,47 @@ export function GroupDetailPage({ workspaceId, groupId, onNavigate }: GroupDetai
                   )}
                 </div>
               </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-semibold">
+            Group Responsibilities ({groupResponsibilitiesQuery.data?.items.length ?? 0})
+          </h2>
+          <button
+            type="button"
+            onClick={() => onNavigate(`/workspaces/${workspaceId}/responsibilities`)}
+            className="text-xs font-medium text-slate-600 hover:underline"
+          >
+            View All
+          </button>
+        </div>
+        {groupResponsibilitiesQuery.isLoading ? (
+          <p className="text-sm text-slate-500">Loading responsibilities...</p>
+        ) : !groupResponsibilitiesQuery.data ||
+          groupResponsibilitiesQuery.data.items.length === 0 ? (
+          <p className="text-sm text-slate-500">No active group-scoped responsibilities.</p>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {groupResponsibilitiesQuery.data.items.map((r) => (
+              <button
+                key={r.id}
+                type="button"
+                onClick={() =>
+                  onNavigate(`/workspaces/${workspaceId}/responsibilities/${r.id}`)
+                }
+                className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-left text-xs hover:border-slate-400"
+              >
+                <span className="font-semibold text-slate-900">{r.name}</span>
+                {r.inCharge && (
+                  <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 font-medium text-amber-900">
+                    In-Charge: {r.inCharge.displayName}
+                  </span>
+                )}
+              </button>
             ))}
           </div>
         )}

@@ -13,6 +13,10 @@ import { GroupDetailPage } from '../features/people-groups/pages/GroupDetailPage
 import { GroupsDirectoryPage } from '../features/people-groups/pages/GroupsDirectoryPage';
 import { MemberProfilePage } from '../features/people-groups/pages/MemberProfilePage';
 import { PeopleDirectoryPage } from '../features/people-groups/pages/PeopleDirectoryPage';
+import { CreateResponsibilityPage } from '../features/responsibilities/pages/CreateResponsibilityPage';
+import { EditResponsibilityPage } from '../features/responsibilities/pages/EditResponsibilityPage';
+import { ResponsibilitiesDirectoryPage } from '../features/responsibilities/pages/ResponsibilitiesDirectoryPage';
+import { ResponsibilityDetailPage } from '../features/responsibilities/pages/ResponsibilityDetailPage';
 import { AssignmentsPage } from '../features/rbac/pages/AssignmentsPage';
 import { PermissionsPage } from '../features/rbac/pages/PermissionsPage';
 import { RoleDetailPage } from '../features/rbac/pages/RoleDetailPage';
@@ -313,6 +317,45 @@ export function AppRouter() {
       return (
         <ProtectedRoute onNavigate={navigate}>
           <GroupsDirectoryPage workspaceId={workspaceId} onNavigate={navigate} />
+        </ProtectedRoute>
+      );
+    }
+
+    if (workspaceId && subRoute === 'responsibilities') {
+      const responsibilityId = parts[2];
+      const action = parts[3];
+      if (responsibilityId === 'new') {
+        return (
+          <ProtectedRoute onNavigate={navigate}>
+            <CreateResponsibilityPage workspaceId={workspaceId} onNavigate={navigate} />
+          </ProtectedRoute>
+        );
+      }
+      if (responsibilityId && action === 'edit') {
+        return (
+          <ProtectedRoute onNavigate={navigate}>
+            <EditResponsibilityPage
+              workspaceId={workspaceId}
+              responsibilityId={responsibilityId}
+              onNavigate={navigate}
+            />
+          </ProtectedRoute>
+        );
+      }
+      if (responsibilityId) {
+        return (
+          <ProtectedRoute onNavigate={navigate}>
+            <ResponsibilityDetailPage
+              workspaceId={workspaceId}
+              responsibilityId={responsibilityId}
+              onNavigate={navigate}
+            />
+          </ProtectedRoute>
+        );
+      }
+      return (
+        <ProtectedRoute onNavigate={navigate}>
+          <ResponsibilitiesDirectoryPage workspaceId={workspaceId} onNavigate={navigate} />
         </ProtectedRoute>
       );
     }

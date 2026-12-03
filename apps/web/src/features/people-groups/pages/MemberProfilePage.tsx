@@ -6,6 +6,7 @@ import { ErrorState, LoadingState } from '../../../components/ui/FeedbackStates'
 import { getErrorMessage } from '../../../lib/api-client';
 import { useAuthStore } from '../../../stores/auth.store';
 import { useHasPermission } from '../../rbac/hooks';
+import { useMemberResponsibilitiesQuery } from '../../responsibilities/hooks';
 import { usePersonProfileQuery, useUpdatePersonProfileMutation } from '../hooks';
 
 export interface MemberProfilePageProps {
@@ -23,6 +24,7 @@ export function MemberProfilePage({
   const [isEditing, setIsEditing] = useState(false);
 
   const profileQuery = usePersonProfileQuery(workspaceId, membershipId);
+  const responsibilitiesQuery = useMemberResponsibilitiesQuery(workspaceId, membershipId);
   const updateMutation = useUpdatePersonProfileMutation(workspaceId, membershipId);
 
   const canUpdateAny = useHasPermission('user:update', 'workspace', workspaceId);
@@ -239,6 +241,37 @@ export function MemberProfilePage({
                 <span className="text-slate-500">
                   ({g.groupRole} · {g.visibility})
                 </span>
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 className="text-lg font-semibold">
+          Responsibilities ({responsibilitiesQuery.data?.items.length ?? 0})
+        </h2>
+        {responsibilitiesQuery.isLoading ? (
+          <p className="text-sm text-slate-500">Loading responsibilities...</p>
+        ) : !responsibilitiesQuery.data || responsibilitiesQuery.data.items.length === 0 ? (
+          <p className="text-sm text-slate-500">No active responsibilities assigned.</p>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {responsibilitiesQuery.data.items.map((r) => (
+              <button
+                key={r.id}
+                type="button"
+                onClick={() =>
+                  onNavigate(`/workspaces/${workspaceId}/responsibilities/${r.responsibilityId}`)
+                }
+                className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-left text-xs hover:border-slate-400"
+              >
+                <span className="font-semibold text-slate-900">{r.responsibilityName}</span>
+                {r.isInCharge && (
+                  <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 font-medium text-amber-900">
+                    In-Charge
+                  </span>
+                )}
               </button>
             ))}
           </div>
