@@ -13,6 +13,7 @@ import {
 export * from './auth.js';
 export * from './rbac.js';
 export * from './workspace.js';
+export * from './people-groups.js';
 
 export const healthResponseSchema = z.object({
   status: z.enum(['ok', 'degraded']),

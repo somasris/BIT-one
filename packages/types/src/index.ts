@@ -341,3 +341,85 @@ export interface WorkspaceSwitchResponse {
   permissions: string[];
   deniedPermissions: string[];
 }
+
+// Module 5: People & Groups types
+
+export type GroupVisibility = 'public' | 'private';
+export type GroupStatus = 'active' | 'archived';
+export type GroupMemberRole = 'member' | 'leader';
+
+export interface PersonRoleSummaryDto {
+  assignmentId: string;
+  roleId: string;
+  roleKey: string;
+  roleName: string;
+}
+
+export interface PersonGroupSummaryDto {
+  id: string;
+  name: string;
+  slug: string;
+  visibility: GroupVisibility | string;
+  status: GroupStatus | string;
+  groupRole: GroupMemberRole | string;
+}
+
+export interface PersonDirectoryItemDto {
+  membershipId: string;
+  workspaceId: string;
+  userId: string;
+  email: string;
+  displayName: string;
+  status: MembershipStatus | string;
+  jobTitle: string | null;
+  department: string | null;
+  location: string | null;
+  roles: PersonRoleSummaryDto[];
+  groupCount: number;
+  joinedAt: string;
+}
+
+export interface PersonProfileDto extends PersonDirectoryItemDto {
+  bio: string | null;
+  groups: PersonGroupSummaryDto[];
+  deactivatedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface GroupSummaryDto {
+  id: string;
+  workspaceId: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  visibility: GroupVisibility | string;
+  status: GroupStatus | string;
+  memberCount: number;
+  leaderCount: number;
+  myGroupRole: GroupMemberRole | null;
+  archivedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface GroupDetailDto extends GroupSummaryDto {
+  createdByUserId: string | null;
+}
+
+export interface GroupMembershipDto {
+  id: string;
+  workspaceId: string;
+  groupId: string;
+  membershipId: string;
+  userId: string;
+  displayName: string;
+  email: string;
+  jobTitle: string | null;
+  department: string | null;
+  role: GroupMemberRole | string;
+  addedByUserId: string | null;
+  joinedAt: string;
+  createdAt: string;
+  updatedAt: string;
+}
