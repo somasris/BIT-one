@@ -69,7 +69,8 @@ export const responsibilitiesRepository = {
   },
 
   async findGroupsByIds(workspaceId: string, groupIds: string[]) {
-    if (groupIds.length === 0) return new Map<string, { id: string; name: string; visibility: string }>();
+    if (groupIds.length === 0)
+      return new Map<string, { id: string; name: string; visibility: string }>();
     const groups = await prisma.group.findMany({
       where: { workspaceId, id: { in: groupIds } },
       select: { id: true, name: true, visibility: true },
@@ -260,7 +261,9 @@ export const responsibilitiesRepository = {
     const groupIds = Array.from(
       new Set(
         items
-          .filter((item) => item.responsibility.scopeType === 'group' && item.responsibility.scopeId)
+          .filter(
+            (item) => item.responsibility.scopeType === 'group' && item.responsibility.scopeId,
+          )
           .map((item) => item.responsibility.scopeId as string),
       ),
     );

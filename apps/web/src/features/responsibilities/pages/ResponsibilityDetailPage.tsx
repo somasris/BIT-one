@@ -161,10 +161,7 @@ export function ResponsibilityDetailPage({
         {resp.status === 'active' && (
           <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             <h2 className="text-sm font-semibold text-slate-900">Assign Member</h2>
-            <form
-              onSubmit={(e) => void handleAssign(e)}
-              className="mt-3 grid gap-3 sm:grid-cols-4"
-            >
+            <form onSubmit={(e) => void handleAssign(e)} className="mt-3 grid gap-3 sm:grid-cols-4">
               <select
                 required
                 value={selectedMembershipId}
@@ -260,7 +257,11 @@ export function ResponsibilityDetailPage({
                     )}
                   </div>
 
-                  <Can permission="responsibility:assign" scopeType="workspace" scopeId={workspaceId}>
+                  <Can
+                    permission="responsibility:assign"
+                    scopeType="workspace"
+                    scopeId={workspaceId}
+                  >
                     {(a.status === 'active' || a.status === 'scheduled') &&
                       resp.status === 'active' && (
                         <div className="flex gap-2">
@@ -293,9 +294,7 @@ export function ResponsibilityDetailPage({
                 </div>
 
                 {a.notes && <p className="text-xs text-slate-600">{a.notes}</p>}
-                {a.endReason && (
-                  <p className="text-xs text-slate-500">End reason: {a.endReason}</p>
-                )}
+                {a.endReason && <p className="text-xs text-slate-500">End reason: {a.endReason}</p>}
 
                 {transferringAssignmentId === a.id && (
                   <form

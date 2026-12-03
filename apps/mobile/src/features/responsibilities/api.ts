@@ -28,7 +28,9 @@ function toQueryString(params: Record<string, string | number | boolean | undefi
   return str ? `?${str}` : '';
 }
 
-export type MobileListResponsibilitiesQuery = Partial<z.input<typeof listResponsibilitiesQuerySchema>>;
+export type MobileListResponsibilitiesQuery = Partial<
+  z.input<typeof listResponsibilitiesQuerySchema>
+>;
 export type MobileCreateResponsibilityInput = z.input<typeof createResponsibilitySchema>;
 export type MobileUpdateResponsibilityInput = z.input<typeof updateResponsibilitySchema>;
 export type MobileAssignResponsibilityInput = z.input<typeof assignResponsibilitySchema>;

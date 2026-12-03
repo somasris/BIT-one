@@ -26,7 +26,9 @@ function isPrismaUniqueError(err: unknown): boolean {
 }
 
 function mapAssignmentDto(
-  row: Prisma.ResponsibilityAssignmentGetPayload<{ include: typeof responsibilityAssignmentInclude }>,
+  row: Prisma.ResponsibilityAssignmentGetPayload<{
+    include: typeof responsibilityAssignmentInclude;
+  }>,
   scopeName: string | null,
 ): ResponsibilityAssignmentDto {
   return {
@@ -61,21 +63,19 @@ function mapAssignmentDto(
   };
 }
 
-function mapAssigneeSummary(
-  row: {
-    id: string;
-    membershipId: string;
-    isInCharge: boolean;
+function mapAssigneeSummary(row: {
+  id: string;
+  membershipId: string;
+  isInCharge: boolean;
+  status: string;
+  startsAt: Date;
+  endsAt: Date | null;
+  workspaceMembership: {
+    userId: string;
     status: string;
-    startsAt: Date;
-    endsAt: Date | null;
-    workspaceMembership: {
-      userId: string;
-      status: string;
-      user: { displayName: string; email: string };
-    };
-  },
-): ResponsibilityAssigneeSummaryDto {
+    user: { displayName: string; email: string };
+  };
+}): ResponsibilityAssigneeSummaryDto {
   return {
     assignmentId: row.id,
     membershipId: row.membershipId,
@@ -127,10 +127,7 @@ async function resolveScopeContext(
   };
 }
 
-async function loadVisibleResponsibility(
-  context: WorkspaceContext,
-  responsibilityId: string,
-) {
+async function loadVisibleResponsibility(context: WorkspaceContext, responsibilityId: string) {
   const row = await responsibilitiesRepository.findById(context.workspaceId, responsibilityId);
   if (!row) {
     throw new NotFoundError('Responsibility not found');
@@ -166,7 +163,8 @@ export const responsibilitiesService = {
     });
 
     const mapped: ResponsibilitySummaryDto[] = items.map((item) => {
-      const inChargeRow = item.assignments.find((a) => a.isInCharge && a.status === 'active') ?? null;
+      const inChargeRow =
+        item.assignments.find((a) => a.isInCharge && a.status === 'active') ?? null;
       const scopeName =
         item.scopeType === 'group' && item.scopeId
           ? (groupMap.get(item.scopeId)?.name ?? null)
@@ -252,7 +250,9 @@ export const responsibilitiesService = {
     const slug = input.slug ?? normalizeResponsibilitySlug(input.name);
     const existing = await responsibilitiesRepository.findBySlug(context.workspaceId, slug);
     if (existing) {
-      throw new ConflictError(`A responsibility with slug '${slug}' already exists in this workspace`);
+      throw new ConflictError(
+        `A responsibility with slug '${slug}' already exists in this workspace`,
+      );
     }
 
     if (input.scopeType === 'group') {
@@ -520,7 +520,9 @@ export const responsibilitiesService = {
           throw new NotFoundError('Target workspace member not found');
         }
         if (targetMember.status !== 'active') {
-          throw new ConflictError('Responsibilities can only be assigned to active workspace members');
+          throw new ConflictError(
+            'Responsibilities can only be assigned to active workspace members',
+          );
         }
 
         if (resp.scopeType === 'group' && resp.scopeId && scopeCtx.groupVisibility === 'private') {
@@ -665,7 +667,9 @@ export const responsibilitiesService = {
             select: { id: true },
           });
           if (otherInCharge) {
-            throw new ConflictError('Another active In-Charge already exists for this responsibility');
+            throw new ConflictError(
+              'Another active In-Charge already exists for this responsibility',
+            );
           }
         }
 
@@ -738,7 +742,9 @@ export const responsibilitiesService = {
           throw new NotFoundError('Responsibility assignment not found');
         }
         if (source.membershipId === input.targetMembershipId) {
-          throw new BadRequestError('Cannot transfer a responsibility assignment to the same member');
+          throw new BadRequestError(
+            'Cannot transfer a responsibility assignment to the same member',
+          );
         }
 
         // Concurrency-safe conditional transition of source assignment.
@@ -769,7 +775,9 @@ export const responsibilitiesService = {
           throw new NotFoundError('Target workspace member not found');
         }
         if (targetMember.status !== 'active') {
-          throw new ConflictError('Cannot transfer responsibility to a non-active workspace member');
+          throw new ConflictError(
+            'Cannot transfer responsibility to a non-active workspace member',
+          );
         }
 
         const resp = await tx.responsibility.findUnique({
@@ -808,7 +816,9 @@ export const responsibilitiesService = {
             select: { id: true },
           });
           if (otherInCharge) {
-            throw new ConflictError('Another active In-Charge already exists for this responsibility');
+            throw new ConflictError(
+              'Another active In-Charge already exists for this responsibility',
+            );
           }
         }
 

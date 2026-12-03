@@ -23,12 +23,7 @@ export function ResponsibilitiesDirectoryPage({
   const query = useResponsibilitiesQuery(workspaceId, {
     q: q.trim() || undefined,
     category: (category || undefined) as
-      | 'functional'
-      | 'operational'
-      | 'coordination'
-      | 'governance'
-      | 'other'
-      | undefined,
+      'functional' | 'operational' | 'coordination' | 'governance' | 'other' | undefined,
     scopeType: scopeType || undefined,
     status,
     unassignedOnly: unassignedOnly || undefined,

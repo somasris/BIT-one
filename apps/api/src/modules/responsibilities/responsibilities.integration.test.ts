@@ -202,8 +202,7 @@ describe('@bitone/api responsibilities integration (PostgreSQL)', () => {
     const statuses = [t1.status, t2.status].sort();
     expect(statuses).toEqual([201, 409]);
 
-    const winnerMembershipId =
-      t1.status === 201 ? membershipBob : membershipCarol;
+    const winnerMembershipId = t1.status === 201 ? membershipBob : membershipCarol;
 
     // History includes transferred source + active winner
     const histRes = await request(app)
@@ -213,9 +212,9 @@ describe('@bitone/api responsibilities integration (PostgreSQL)', () => {
       .set('Authorization', `Bearer ${owner.accessToken}`);
     expect(histRes.status).toBe(200);
     expect(histRes.body.data.items).toHaveLength(2);
-    expect(histRes.body.data.items.some((a: { status: string }) => a.status === 'transferred')).toBe(
-      true,
-    );
+    expect(
+      histRes.body.data.items.some((a: { status: string }) => a.status === 'transferred'),
+    ).toBe(true);
 
     // OD-6.5: Suspend winner -> assignment retained, but suspended user blocked from workspace
     const suspendRes = await request(app)

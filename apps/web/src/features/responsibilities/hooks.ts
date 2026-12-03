@@ -43,7 +43,8 @@ export function useResponsibilityAssignmentsQuery(
       responsibilityId,
       includeHistory,
     ],
-    queryFn: () => responsibilitiesApi.listAssignments(workspaceId, responsibilityId, includeHistory),
+    queryFn: () =>
+      responsibilitiesApi.listAssignments(workspaceId, responsibilityId, includeHistory),
     enabled: Boolean(workspaceId && responsibilityId),
   });
 }
@@ -54,7 +55,14 @@ export function useMemberResponsibilitiesQuery(
   includeHistory = false,
 ) {
   return useQuery({
-    queryKey: ['workspace', workspaceId, 'responsibilities', 'member', membershipId, includeHistory],
+    queryKey: [
+      'workspace',
+      workspaceId,
+      'responsibilities',
+      'member',
+      membershipId,
+      includeHistory,
+    ],
     queryFn: () =>
       responsibilitiesApi.listMemberResponsibilities(workspaceId, membershipId, includeHistory),
     enabled: Boolean(workspaceId && membershipId),

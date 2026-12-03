@@ -34,11 +34,7 @@ export function ResponsibilitiesDirectoryScreen({
       <View style={styles.headerRow}>
         <Text style={styles.title}>Responsibilities</Text>
         <View style={styles.headerActions}>
-          <MobileCan
-            permission="responsibility:assign"
-            scopeType="workspace"
-            scopeId={workspaceId}
-          >
+          <MobileCan permission="responsibility:assign" scopeType="workspace" scopeId={workspaceId}>
             <Pressable style={authStyles.primaryButton} onPress={onCreateResponsibility}>
               <Text style={authStyles.primaryButtonText}>Create</Text>
             </Pressable>

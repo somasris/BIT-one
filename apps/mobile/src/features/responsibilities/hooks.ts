@@ -54,9 +54,20 @@ export function useMobileMemberResponsibilitiesQuery(
   includeHistory = false,
 ) {
   return useQuery({
-    queryKey: ['workspace', workspaceId, 'responsibilities', 'member', membershipId, includeHistory],
+    queryKey: [
+      'workspace',
+      workspaceId,
+      'responsibilities',
+      'member',
+      membershipId,
+      includeHistory,
+    ],
     queryFn: () =>
-      mobileResponsibilitiesApi.listMemberResponsibilities(workspaceId, membershipId, includeHistory),
+      mobileResponsibilitiesApi.listMemberResponsibilities(
+        workspaceId,
+        membershipId,
+        includeHistory,
+      ),
     enabled: Boolean(workspaceId && membershipId),
   });
 }
@@ -139,7 +150,12 @@ export function useMobileTransferResponsibilityMutation(
       assignmentId: string;
       body: MobileTransferResponsibilityInput;
     }) =>
-      mobileResponsibilitiesApi.transferAssignment(workspaceId, responsibilityId, assignmentId, body),
+      mobileResponsibilitiesApi.transferAssignment(
+        workspaceId,
+        responsibilityId,
+        assignmentId,
+        body,
+      ),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['workspace', workspaceId, 'responsibilities'] });
     },
@@ -152,7 +168,13 @@ export function useMobileEndResponsibilityAssignmentMutation(
 ) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ assignmentId, body }: { assignmentId: string; body: MobileEndAssignmentInput }) =>
+    mutationFn: ({
+      assignmentId,
+      body,
+    }: {
+      assignmentId: string;
+      body: MobileEndAssignmentInput;
+    }) =>
       mobileResponsibilitiesApi.endAssignment(workspaceId, responsibilityId, assignmentId, body),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['workspace', workspaceId, 'responsibilities'] });

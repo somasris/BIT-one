@@ -76,7 +76,9 @@ export function ResponsibilityDetailScreen({
       </View>
 
       <Text style={styles.metaText}>
-        {resp.category} · {resp.scopeType === 'group' && resp.scopeName ? resp.scopeName : 'Workspace'} · {resp.status}
+        {resp.category} ·{' '}
+        {resp.scopeType === 'group' && resp.scopeName ? resp.scopeName : 'Workspace'} ·{' '}
+        {resp.status}
       </Text>
       {resp.description ? <Text style={styles.descText}>{resp.description}</Text> : null}
 
@@ -111,7 +113,10 @@ export function ResponsibilityDetailScreen({
               {members.map((m) => (
                 <Pressable
                   key={m.membershipId}
-                  style={[styles.chip, selectedMembershipId === m.membershipId && styles.chipActive]}
+                  style={[
+                    styles.chip,
+                    selectedMembershipId === m.membershipId && styles.chipActive,
+                  ]}
                   onPress={() => setSelectedMembershipId(m.membershipId)}
                 >
                   <Text
@@ -159,9 +164,7 @@ export function ResponsibilityDetailScreen({
         <View style={styles.headerRow}>
           <Text style={styles.sectionTitle}>Assignments</Text>
           <Pressable onPress={() => setIncludeHistory((v) => !v)}>
-            <Text style={styles.linkText}>
-              {includeHistory ? 'Hide History' : 'Show History'}
-            </Text>
+            <Text style={styles.linkText}>{includeHistory ? 'Hide History' : 'Show History'}</Text>
           </Pressable>
         </View>
 
@@ -177,14 +180,16 @@ export function ResponsibilityDetailScreen({
               </Text>
             </Pressable>
 
-            <MobileCan permission="responsibility:assign" scopeType="workspace" scopeId={workspaceId}>
+            <MobileCan
+              permission="responsibility:assign"
+              scopeType="workspace"
+              scopeId={workspaceId}
+            >
               {(a.status === 'active' || a.status === 'scheduled') && resp.status === 'active' && (
                 <View style={styles.actionRow}>
                   <Pressable
                     style={styles.smallBtn}
-                    onPress={() =>
-                      setTransferAssignmentId((cur) => (cur === a.id ? null : a.id))
-                    }
+                    onPress={() => setTransferAssignmentId((cur) => (cur === a.id ? null : a.id))}
                   >
                     <Text style={styles.smallBtnText}>Transfer</Text>
                   </Pressable>

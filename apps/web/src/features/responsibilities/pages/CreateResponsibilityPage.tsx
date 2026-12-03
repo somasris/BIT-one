@@ -78,11 +78,7 @@ export function CreateResponsibilityPage({
               onChange={(e) =>
                 setCategory(
                   e.target.value as
-                    | 'functional'
-                    | 'operational'
-                    | 'coordination'
-                    | 'governance'
-                    | 'other',
+                    'functional' | 'operational' | 'coordination' | 'governance' | 'other',
                 )
               }
               className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"

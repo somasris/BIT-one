@@ -427,22 +427,14 @@ export interface GroupMembershipDto {
 // Module 6: Responsibility Management
 
 export type ResponsibilityCategory =
-  | 'functional'
-  | 'operational'
-  | 'coordination'
-  | 'governance'
-  | 'other';
+  'functional' | 'operational' | 'coordination' | 'governance' | 'other';
 
 export type ResponsibilityScopeType = 'workspace' | 'group' | 'project';
 
 export type ResponsibilityStatus = 'active' | 'inactive' | 'archived';
 
 export type ResponsibilityAssignmentStatus =
-  | 'scheduled'
-  | 'active'
-  | 'ended'
-  | 'transferred'
-  | 'revoked';
+  'scheduled' | 'active' | 'ended' | 'transferred' | 'revoked';
 
 export type ResponsibilityAssignmentEndReason =
   | 'manual_end'

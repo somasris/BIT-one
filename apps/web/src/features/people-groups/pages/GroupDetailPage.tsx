@@ -349,9 +349,7 @@ export function GroupDetailPage({ workspaceId, groupId, onNavigate }: GroupDetai
               <button
                 key={r.id}
                 type="button"
-                onClick={() =>
-                  onNavigate(`/workspaces/${workspaceId}/responsibilities/${r.id}`)
-                }
+                onClick={() => onNavigate(`/workspaces/${workspaceId}/responsibilities/${r.id}`)}
                 className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-left text-xs hover:border-slate-400"
               >
                 <span className="font-semibold text-slate-900">{r.name}</span>
