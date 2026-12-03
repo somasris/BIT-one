@@ -1,0 +1,60 @@
+import { APP_NAME, INITIAL_WORKSPACE_NAME } from '@bitone/types';
+import { useAuthStore } from '../../../stores/auth.store';
+import { useLogoutMutation } from '../hooks';
+
+export interface HomePageProps {
+  onNavigate: (path: string) => void;
+}
+
+export function HomePage({ onNavigate }: HomePageProps) {
+  const user = useAuthStore((s) => s.user);
+  const logoutMutation = useLogoutMutation();
+
+  const handleLogout = async () => {
+    await logoutMutation.mutateAsync();
+    onNavigate('/login');
+  };
+
+  return (
+    <main className="flex min-h-screen flex-col items-center justify-center bg-slate-50 p-6 text-slate-900">
+      <div className="w-full max-w-lg rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+              {INITIAL_WORKSPACE_NAME}
+            </p>
+            <h1 className="mt-1 text-2xl font-bold tracking-tight">{APP_NAME}</h1>
+          </div>
+          <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
+            Authenticated
+          </span>
+        </div>
+
+        <p className="mt-4 text-sm text-slate-700">
+          Signed in as <span className="font-semibold">{user?.displayName}</span> ({user?.email}).
+        </p>
+        <p className="mt-1 text-xs text-slate-500">
+          Global User Identity active. Workspace roles and memberships will be added in Modules 3–4.
+        </p>
+
+        <div className="mt-6 flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => onNavigate('/account')}
+            className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+          >
+            Account &amp; Sessions
+          </button>
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={logoutMutation.isPending}
+            className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+          >
+            {logoutMutation.isPending ? 'Signing out...' : 'Sign out'}
+          </button>
+        </div>
+      </div>
+    </main>
+  );
+}

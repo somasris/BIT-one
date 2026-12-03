@@ -1,20 +1,70 @@
-import { useEffect, useState } from 'react';
-import { APP_NAME, INITIAL_WORKSPACE_NAME } from '@bitone/types';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { LoadingState } from '../components/ui/FeedbackStates';
+import { useAuthHydration } from '../features/auth/hooks';
+import { AccountPage } from '../features/auth/pages/AccountPage';
+import { ForgotPasswordPage } from '../features/auth/pages/ForgotPasswordPage';
+import { HomePage } from '../features/auth/pages/HomePage';
+import { LoginPage } from '../features/auth/pages/LoginPage';
+import { RegisterPage } from '../features/auth/pages/RegisterPage';
+import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage';
+import { useAuthStore } from '../stores/auth.store';
 
-function FoundationHomeView() {
-  return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-slate-50 p-6 text-slate-900">
-      <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
-        <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
-          {INITIAL_WORKSPACE_NAME}
-        </p>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight">{APP_NAME}</h1>
-        <p className="mt-2 text-sm text-slate-600">
-          The People &amp; Work Coordination Platform — Platform Foundation Ready.
-        </p>
-      </div>
-    </main>
-  );
+function ProtectedRoute({
+  onNavigate,
+  children,
+}: {
+  onNavigate: (path: string) => void;
+  children: ReactNode;
+}) {
+  const user = useAuthStore((s) => s.user);
+  const isHydrated = useAuthStore((s) => s.isHydrated);
+
+  useEffect(() => {
+    if (isHydrated && !user) {
+      onNavigate('/login');
+    }
+  }, [isHydrated, onNavigate, user]);
+
+  if (!isHydrated || !user) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-slate-50">
+        <LoadingState label="Checking session..." />
+      </main>
+    );
+  }
+
+  return <>{children}</>;
+}
+
+function PublicOnlyRoute({
+  onNavigate,
+  children,
+}: {
+  onNavigate: (path: string) => void;
+  children: ReactNode;
+}) {
+  const user = useAuthStore((s) => s.user);
+  const isHydrated = useAuthStore((s) => s.isHydrated);
+
+  useEffect(() => {
+    if (isHydrated && user) {
+      onNavigate('/');
+    }
+  }, [isHydrated, onNavigate, user]);
+
+  if (!isHydrated) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-slate-50">
+        <LoadingState label="Loading..." />
+      </main>
+    );
+  }
+
+  if (user) {
+    return null;
+  }
+
+  return <>{children}</>;
 }
 
 function NotFoundView({ onNavigateHome }: { onNavigateHome: () => void }) {
@@ -36,22 +86,71 @@ function NotFoundView({ onNavigateHome }: { onNavigateHome: () => void }) {
 }
 
 export function AppRouter() {
-  const [pathname, setPathname] = useState(() => window.location.pathname);
+  useAuthHydration();
+
+  const [pathname, setPathname] = useState(() => window.location.pathname || '/');
 
   useEffect(() => {
-    const handlePopState = () => setPathname(window.location.pathname);
+    const handlePopState = () => setPathname(window.location.pathname || '/');
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const navigateHome = () => {
-    window.history.pushState({}, '', '/');
-    setPathname('/');
-  };
+  const navigate = useCallback((path: string) => {
+    const targetPath = path || '/';
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+    setPathname(targetPath.split('?')[0] || '/');
+  }, []);
 
-  if (pathname === '/' || pathname === '') {
-    return <FoundationHomeView />;
+  if (pathname === '/login') {
+    return (
+      <PublicOnlyRoute onNavigate={navigate}>
+        <LoginPage onNavigate={navigate} />
+      </PublicOnlyRoute>
+    );
   }
 
-  return <NotFoundView onNavigateHome={navigateHome} />;
+  if (pathname === '/register') {
+    return (
+      <PublicOnlyRoute onNavigate={navigate}>
+        <RegisterPage onNavigate={navigate} />
+      </PublicOnlyRoute>
+    );
+  }
+
+  if (pathname === '/forgot-password') {
+    return (
+      <PublicOnlyRoute onNavigate={navigate}>
+        <ForgotPasswordPage onNavigate={navigate} />
+      </PublicOnlyRoute>
+    );
+  }
+
+  if (pathname === '/reset-password') {
+    return (
+      <PublicOnlyRoute onNavigate={navigate}>
+        <ResetPasswordPage onNavigate={navigate} />
+      </PublicOnlyRoute>
+    );
+  }
+
+  if (pathname === '/' || pathname === '') {
+    return (
+      <ProtectedRoute onNavigate={navigate}>
+        <HomePage onNavigate={navigate} />
+      </ProtectedRoute>
+    );
+  }
+
+  if (pathname === '/account') {
+    return (
+      <ProtectedRoute onNavigate={navigate}>
+        <AccountPage onNavigate={navigate} />
+      </ProtectedRoute>
+    );
+  }
+
+  return <NotFoundView onNavigateHome={() => navigate('/')} />;
 }

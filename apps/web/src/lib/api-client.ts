@@ -29,11 +29,76 @@ export class ApiClientError extends Error {
 export interface ApiRequestOptions extends Omit<RequestInit, 'body'> {
   body?: unknown;
   baseUrl?: string;
+  skipAuthRefresh?: boolean;
 }
 
-export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
-  const { body, baseUrl = webEnv.VITE_API_URL, headers, ...init } = options;
-  const url = `${baseUrl.replace(/\/$/, '')}${path.startsWith('/') ? path : `/${path}`}`;
+const AUTH_NO_REFRESH_PATHS = new Set([
+  '/api/v1/auth/login',
+  '/api/v1/auth/register',
+  '/api/v1/auth/refresh',
+  '/api/v1/auth/forgot-password',
+  '/api/v1/auth/reset-password',
+]);
+
+let inMemoryAccessToken: string | null = null;
+let onUnauthorizedHandler: (() => void) | null = null;
+let inFlightRefresh: Promise<boolean> | null = null;
+
+export function setWebAccessToken(token: string | null): void {
+  inMemoryAccessToken = token;
+}
+
+export function setWebUnauthorizedHandler(handler: (() => void) | null): void {
+  onUnauthorizedHandler = handler;
+}
+
+async function performSingleFlightRefresh(baseUrl: string): Promise<boolean> {
+  if (inFlightRefresh) {
+    return inFlightRefresh;
+  }
+
+  inFlightRefresh = (async () => {
+    try {
+      const url = `${baseUrl.replace(/\/$/, '')}/api/v1/auth/refresh`;
+      const response = await fetch(url, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({}),
+      });
+
+      if (!response.ok) {
+        inMemoryAccessToken = null;
+        return false;
+      }
+
+      const payload = (await response.json()) as {
+        data?: { tokens?: { accessToken?: string } };
+      };
+      const nextToken = payload?.data?.tokens?.accessToken ?? null;
+      inMemoryAccessToken = nextToken;
+      return true;
+    } catch {
+      inMemoryAccessToken = null;
+      return false;
+    } finally {
+      inFlightRefresh = null;
+    }
+  })();
+
+  return inFlightRefresh;
+}
+
+async function executeFetch<T>(
+  path: string,
+  options: ApiRequestOptions,
+  hasRetried: boolean,
+): Promise<T> {
+  const { body, baseUrl = webEnv.VITE_API_URL, headers, skipAuthRefresh, ...init } = options;
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  const url = `${baseUrl.replace(/\/$/, '')}${normalizedPath}`;
 
   let response: Response;
   try {
@@ -42,6 +107,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
       credentials: 'include',
       headers: {
         ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(inMemoryAccessToken ? { Authorization: `Bearer ${inMemoryAccessToken}` } : {}),
         ...headers,
       },
       body: body !== undefined ? JSON.stringify(body) : undefined,
@@ -51,6 +117,19 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
       status: 0,
       code: ERROR_CODES.SERVICE_UNAVAILABLE,
     });
+  }
+
+  if (
+    response.status === 401 &&
+    !hasRetried &&
+    !skipAuthRefresh &&
+    !AUTH_NO_REFRESH_PATHS.has(normalizedPath)
+  ) {
+    const refreshed = await performSingleFlightRefresh(baseUrl);
+    if (refreshed) {
+      return executeFetch<T>(path, options, true);
+    }
+    onUnauthorizedHandler?.();
   }
 
   const contentType = response.headers.get('content-type') ?? '';
@@ -74,4 +153,8 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
   }
 
   return payload as T;
+}
+
+export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
+  return executeFetch<T>(path, options, false);
 }
