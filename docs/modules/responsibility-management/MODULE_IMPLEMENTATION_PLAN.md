@@ -4,7 +4,7 @@
 - **Project:** BITone — The People & Work Coordination Platform
 - **Repository:** `BIT-one` (`D:\projects\BITone`)
 - **Target Platforms:** Backend (`apps/api`), Web (`apps/web`), Mobile (`apps/mobile`), Shared (`packages/types`, `packages/shared`)
-- **Status:** `Draft — Planning Only (Awaiting User Review & Open Decision Approval)`
+- **Status:** `Approved — Decisions OD-6.1–OD-6.6 Approved; Implementation In Progress`
 - **Prerequisites:**
   - Module 0: Project Foundation (`COMPLETE`)
   - Module 1: Platform Foundation (`COMPLETE`)
@@ -359,75 +359,18 @@ Detailed in Sections 5–10 below.
 
 ---
 
-## 12. Open Decisions (Requiring User Approval)
+## 12. Approved Decisions (`OD-6.1`–`OD-6.6`)
 
-### `OD-6.1` — Single vs. Multiple Assignees per Responsibility
-- **Question:** Can multiple workspace members share the same responsibility at the same time, or should each responsibility have only one assignee?
-- **Options:**
-  - **Option A (Recommended): Configurable per responsibility (`allowMultipleAssignees` boolean, default `true`), with at most one `isInCharge = true` lead.**
-  - **Option B: Strictly single assignee** (1 active assignment per responsibility at a time).
-  - **Option C: Unlimited assignees with multiple In-Charges allowed.**
-- **Pros / Cons:**
-  - *Option A* handles both shared functions (e.g., 3 Frontend Developers with 1 In-Charge) and single-owner roles (e.g., 1 Release Coordinator). Slightly more validation logic.
-  - *Option B* is simpler but forces creating duplicate responsibilities ("Frontend Dev 1", "Frontend Dev 2").
-  - *Option C* can blur accountability when multiple people are marked In-Charge for the same thing.
-- **Recommendation:** **Option A**.
-- **Consequences:** Requires a partial unique index for `isInCharge = true` and a transactional guard when toggling `allowMultipleAssignees`.
+All six open decisions have been reviewed and **approved** with **Option A**:
 
-### `OD-6.2` — In-Charge Operational Authority Boundaries
-- **Question:** Does being marked **In-Charge** of a responsibility grant any extra action permissions (such as transferring or ending co-assignments for that responsibility), or is it purely an accountability designation?
-- **Options:**
-  - **Option A (Recommended): Pure accountability designation in Module 6** (all assignment/transfer mutations require RBAC `responsibility:assign`; In-Charge is explicitly distinct from Admin).
-  - **Option B: Scoped operational authority** (an active In-Charge can add/remove/transfer non-In-Charge assignees *only* on their own responsibility).
-- **Pros / Cons:**
-  - *Option A* keeps authorization 100% centralized in Module 3 RBAC with zero ambiguity.
-  - *Option B* is convenient for delegated team leads, but introduces a second authorization path alongside RBAC.
-- **Recommendation:** **Option A** for Module 6 (with Option B easy to add later via `ResponsibilityAccessPolicy` if needed).
-- **Consequences:** Under Option A, coordinators who need to reassign work must be granted `responsibility:assign` via a workspace role.
-
-### `OD-6.3` — Responsibility Scopes in Module 6
-- **Question:** Which scopes should be active in Module 6 before Project Management (Module 7) exists?
-- **Options:**
-  - **Option A (Recommended): Support `workspace` and `group` scopes now; reserve `project` in the type/enum for Module 7.**
-  - **Option B: Support `workspace` scope only in Module 6** (defer `group` and `project`).
-- **Pros / Cons:**
-  - *Option A* immediately supports "In-Charge of a team/group" using Module 5's `Group` model while avoiding premature `Project` tables.
-  - *Option B* is simpler but leaves teams/groups without scoped responsibilities until later.
-- **Recommendation:** **Option A**.
-- **Consequences:** Requires enforcing `OD-5.2` private-group visibility rules on `group`-scoped responsibilities.
-
-### `OD-6.4` — Permission Granularity for Responsibility Management
-- **Question:** Should Module 6 reuse the existing `responsibility:read` and `responsibility:assign` permissions from Module 3, or add new permissions (`responsibility:create`, `responsibility:update`, `responsibility:archive`)?
-- **Options:**
-  - **Option A (Recommended): Reuse `responsibility:read` and `responsibility:assign` for Module 6** (all create/edit/archive/assign/transfer actions use `responsibility:assign`).
-  - **Option B: Add `responsibility:create`, `responsibility:update`, `responsibility:archive` to `PERMISSION_REGISTRY` and seed them.**
-- **Pros / Cons:**
-  - *Option A* requires zero changes to Module 3's seeded permission registry and keeps RBAC simple.
-  - *Option B* allows separating "who can define responsibilities" from "who can assign them", at the cost of updating `PERMISSION_REGISTRY` and re-seeding roles.
-- **Recommendation:** **Option A** unless fine-grained separation between definition managers and assigners is needed immediately.
-- **Consequences:** Under Option A, anyone with `responsibility:assign` can both define responsibilities and assign them.
-
-### `OD-6.5` — Member Suspension vs. Removal/Leave Effect on Assignments
-- **Question:** What should happen to a member's active responsibility assignments when they are **suspended** vs. **removed / leave** the workspace?
-- **Options:**
-  - **Option A (Recommended): On `removed` or `left`, automatically end all active/scheduled assignments (`endReason = 'member_removed' | 'member_left'`, preserving history). On `suspended`, retain assignments as-is (flagged in UI as suspended) so reactivation restores continuity.**
-  - **Option B: End assignments on `suspended` as well as `removed`/`left`.**
-- **Pros / Cons:**
-  - *Option A* matches Module 5's `GroupMembership` behavior (`removed`/`left` cleans up, `suspended` preserves for reactivation) while keeping responsibility history intact.
-  - *Option B* forces manual reassignment after temporary suspension.
-- **Recommendation:** **Option A**.
-- **Consequences:** UI must display a clear "Member Suspended" indicator on assignments held by suspended members.
-
-### `OD-6.6` — Self-Claiming vs. Manager-Only Assignment
-- **Question:** Can regular workspace members claim an unassigned responsibility themselves, or must assignments always be made by someone with `responsibility:assign`?
-- **Options:**
-  - **Option A (Recommended): Manager/authorized-only assignment (`responsibility:assign` required).**
-  - **Option B: Allow non-viewer members to self-claim unassigned `public`/`workspace` responsibilities.**
-- **Pros / Cons:**
-  - *Option A* prevents unauthorized self-appointment as In-Charge.
-  - *Option B* adds self-service convenience but risks accountability disputes.
-- **Recommendation:** **Option A**.
-- **Consequences:** All assignment mutations go through a single permission-gated path.
+| ID | Decision | Approved Choice | Key Enforcement Rules |
+|---|---|---|---|
+| `OD-6.1` | Single vs. multiple assignees per responsibility | **Option A — Configurable (`allowMultipleAssignees`, default `true`)** | Multiple active assignees allowed when `allowMultipleAssignees = true`. At most **one** active assignment per responsibility may have `isInCharge = true` (enforced atomically via partial unique index + `$transaction`). |
+| `OD-6.2` | In-Charge operational authority boundaries | **Option A — Pure accountability designation** | In-Charge does **not** grant Admin privileges or additional RBAC permissions. All mutations require `responsibility:assign`. |
+| `OD-6.3` | Active responsibility scopes in Module 6 | **Option A — `workspace` and `group` scopes now** | `workspace` (`scopeId = null`) and `group` (`scopeId` -> `Group` in same workspace) implemented in Module 6. `project` scope is reserved for Module 7 and **not** implemented prematurely. |
+| `OD-6.4` | Permission granularity | **Option A — Reuse `responsibility:read` & `responsibility:assign`** | Use existing `responsibility:read` and `responsibility:assign` from `PERMISSION_REGISTRY`. No duplicate permissions added. |
+| `OD-6.5` | Member suspension vs. removal/leave effects | **Option A — End on remove/leave; retain on suspend** | `removeMember` / `leaveWorkspace` atomically end active/scheduled assignments (`endReason = 'member_removed' \| 'member_left'`), preserving history. `suspended` retains assignments (flagged in UI) while blocking operations via `requireWorkspace()`. |
+| `OD-6.6` | Self-claiming vs. manager-only assignment | **Option A — Manager/authorized-only (`responsibility:assign`)** | Only users with `responsibility:assign` may assign, reassign, transfer, or end assignments. No self-claiming by ordinary members. |
 
 ---
 
