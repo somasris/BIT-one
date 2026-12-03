@@ -1,4 +1,4 @@
-import type { AuthenticatedIdentity, PermissionScopeType } from '@bitone/types';
+import type { AuthenticatedIdentity, PermissionScopeType, WorkspaceContext } from '@bitone/types';
 
 export interface RequestAuthzContext {
   userId: string;
@@ -13,6 +13,7 @@ declare global {
     interface Request {
       auth?: AuthenticatedIdentity;
       authz?: RequestAuthzContext;
+      workspace?: WorkspaceContext;
     }
   }
 }

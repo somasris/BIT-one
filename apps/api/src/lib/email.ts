@@ -9,18 +9,34 @@ export interface PasswordResetEmailPayload {
   expiresInMinutes: number;
 }
 
+export interface WorkspaceInvitationEmailPayload {
+  to: string;
+  workspaceName: string;
+  roleName: string;
+  inviterName: string;
+  acceptUrl: string;
+  expiresAt: string;
+}
+
 export interface EmailSender {
   sendPasswordResetEmail(payload: PasswordResetEmailPayload): Promise<void>;
+  sendWorkspaceInvitationEmail(payload: WorkspaceInvitationEmailPayload): Promise<void>;
 }
 
 const capturedEmails: PasswordResetEmailPayload[] = [];
+const capturedInvitationEmails: WorkspaceInvitationEmailPayload[] = [];
 
 export function getCapturedEmails(): readonly PasswordResetEmailPayload[] {
   return capturedEmails;
 }
 
+export function getCapturedInvitationEmails(): readonly WorkspaceInvitationEmailPayload[] {
+  return capturedInvitationEmails;
+}
+
 export function clearCapturedEmails(): void {
   capturedEmails.length = 0;
+  capturedInvitationEmails.length = 0;
 }
 
 class DevEmailSender implements EmailSender {
@@ -32,11 +48,25 @@ class DevEmailSender implements EmailSender {
       expiresInMinutes: payload.expiresInMinutes,
     });
   }
+
+  async sendWorkspaceInvitationEmail(payload: WorkspaceInvitationEmailPayload): Promise<void> {
+    capturedInvitationEmails.push(payload);
+    logger.info('Development workspace invitation email captured', {
+      to: payload.to,
+      workspaceName: payload.workspaceName,
+      acceptUrl: payload.acceptUrl,
+      expiresAt: payload.expiresAt,
+    });
+  }
 }
 
 class TestEmailSender implements EmailSender {
   async sendPasswordResetEmail(payload: PasswordResetEmailPayload): Promise<void> {
     capturedEmails.push(payload);
+  }
+
+  async sendWorkspaceInvitationEmail(payload: WorkspaceInvitationEmailPayload): Promise<void> {
+    capturedInvitationEmails.push(payload);
   }
 }
 
@@ -44,6 +74,12 @@ class ProductionEmailSenderGuard implements EmailSender {
   async sendPasswordResetEmail(): Promise<void> {
     throw new ServiceUnavailableError(
       'Production email delivery provider is not configured for password reset',
+    );
+  }
+
+  async sendWorkspaceInvitationEmail(): Promise<void> {
+    throw new ServiceUnavailableError(
+      'Production email delivery provider is not configured for workspace invitations',
     );
   }
 }

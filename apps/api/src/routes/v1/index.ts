@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { authRouter } from '../../modules/auth/auth.routes.js';
 import { rbacRouter } from '../../modules/rbac/rbac.routes.js';
+import { workspaceRouter } from '../../modules/workspace/workspace.routes.js';
 import { healthRouter } from '../health.routes.js';
 
 export const v1Router: Router = Router();
@@ -8,3 +9,4 @@ export const v1Router: Router = Router();
 v1Router.use(healthRouter);
 v1Router.use('/auth', authRouter);
 v1Router.use(rbacRouter);
+v1Router.use(workspaceRouter);
