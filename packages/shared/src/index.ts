@@ -11,6 +11,7 @@ import {
 } from '@bitone/types';
 
 export * from './auth.js';
+export * from './rbac.js';
 
 export const healthResponseSchema = z.object({
   status: z.enum(['ok', 'degraded']),

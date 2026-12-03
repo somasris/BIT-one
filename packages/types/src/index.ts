@@ -118,3 +118,141 @@ export interface AuthSessionsResponse {
 export interface MessageResponse {
   message: string;
 }
+
+export type PermissionScopeType =
+  | 'platform'
+  | 'workspace'
+  | 'group'
+  | 'project'
+  | 'task'
+  | 'channel';
+
+export type PermissionEffect = 'allow' | 'deny';
+
+export type SystemRoleKey =
+  | 'platform_admin'
+  | 'workspace_owner'
+  | 'workspace_admin'
+  | 'workspace_member'
+  | 'workspace_viewer';
+
+export type PermissionKey =
+  | 'user:read'
+  | 'user:update'
+  | 'user:deactivate'
+  | 'role:read'
+  | 'role:create'
+  | 'role:update'
+  | 'role:delete'
+  | 'role:assign'
+  | 'permission:read'
+  | 'permission:assign'
+  | 'audit:read'
+  | 'workspace:read'
+  | 'workspace:create'
+  | 'workspace:update'
+  | 'workspace:delete'
+  | 'workspace:manage_members'
+  | 'group:read'
+  | 'group:create'
+  | 'group:update'
+  | 'group:delete'
+  | 'group:manage_members'
+  | 'responsibility:read'
+  | 'responsibility:assign'
+  | 'project:read'
+  | 'project:create'
+  | 'project:update'
+  | 'project:delete'
+  | 'task:read'
+  | 'task:create'
+  | 'task:update'
+  | 'task:delete'
+  | 'task:assign'
+  | 'channel:read'
+  | 'channel:create'
+  | 'message:send'
+  | 'admin:access';
+
+export interface PermissionDefinition {
+  key: PermissionKey;
+  resource: string;
+  action: string;
+  description: string;
+  scopeTypes: readonly PermissionScopeType[];
+  isSystem: boolean;
+}
+
+export interface PermissionDto {
+  id: string;
+  key: PermissionKey | string;
+  resource: string;
+  action: string;
+  description: string;
+  scopeTypes: PermissionScopeType[];
+  isSystem: boolean;
+}
+
+export interface RoleSummaryDto {
+  id: string;
+  key: string;
+  name: string;
+  description: string | null;
+  scopeType: PermissionScopeType;
+  scopeId: string | null;
+  isSystem: boolean;
+  isActive: boolean;
+  permissionCount?: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface RolePermissionDto {
+  id: string;
+  key: string;
+  resource: string;
+  action: string;
+  description: string;
+  effect: PermissionEffect;
+}
+
+export interface RoleDetailDto extends RoleSummaryDto {
+  permissions: RolePermissionDto[];
+}
+
+export interface UserRoleAssignmentDto {
+  id: string;
+  userId: string;
+  roleId: string;
+  roleKey: string;
+  roleName: string;
+  scopeType: PermissionScopeType;
+  scopeId: string | null;
+  assignedByUserId: string | null;
+  expiresAt: string | null;
+  revokedAt: string | null;
+  createdAt: string;
+}
+
+export interface EffectivePermissionsResponse {
+  userId: string;
+  scopeType: PermissionScopeType;
+  scopeId: string | null;
+  permissions: string[];
+  deniedPermissions: string[];
+  assignments: UserRoleAssignmentDto[];
+}
+
+export interface AuthorizationAuditLogDto {
+  id: string;
+  actorUserId: string | null;
+  action: string;
+  targetType: string;
+  targetId: string | null;
+  scopeType: PermissionScopeType | null;
+  scopeId: string | null;
+  outcome: 'allowed' | 'denied' | 'mutated';
+  metadata: Record<string, unknown> | null;
+  requestId: string | null;
+  createdAt: string;
+}
