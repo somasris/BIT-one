@@ -81,4 +81,20 @@ describe('@bitone/web auth forms', () => {
     });
     expect(useAuthStore.getState().user?.email).toBe('alice@bitone.dev');
   });
+
+  it('toggles password visibility on login form', () => {
+    const onNavigate = vi.fn();
+    renderWithQuery(<LoginPage onNavigate={onNavigate} />);
+
+    const passwordInput = screen.getByLabelText('Password') as HTMLInputElement;
+    expect(passwordInput.type).toBe('password');
+
+    const toggleButton = screen.getByRole('button', { name: 'Show password' });
+    fireEvent.click(toggleButton);
+    expect(passwordInput.type).toBe('text');
+    expect(screen.getByRole('button', { name: 'Hide password' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hide password' }));
+    expect(passwordInput.type).toBe('password');
+  });
 });
