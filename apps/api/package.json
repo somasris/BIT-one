@@ -15,6 +15,7 @@
     "db:migrate:dev": "prisma migrate dev",
     "db:migrate:deploy": "prisma migrate deploy",
     "seed:rbac": "tsx src/modules/rbac/rbac.seed.ts",
+    "seed:workspace": "tsx src/modules/workspace/workspace.seed.ts",
     "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\""
   },
   "dependencies": {

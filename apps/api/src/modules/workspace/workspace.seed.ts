@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { PrismaClient } from '@prisma/client';
 import { INITIAL_WORKSPACE_NAME } from '@bitone/types';
@@ -131,6 +133,10 @@ export async function seedInitialWorkspace(
 }
 
 async function runCli(): Promise<void> {
+  const envPath = resolve(process.cwd(), '.env');
+  if (existsSync(envPath) && typeof process.loadEnvFile === 'function') {
+    process.loadEnvFile(envPath);
+  }
   const bootstrapAdminEmail = process.env.BOOTSTRAP_ADMIN_EMAIL;
   const bootstrapAdminPassword = process.env.BOOTSTRAP_ADMIN_PASSWORD;
   await seedRbac(prisma, { bootstrapAdminEmail, bootstrapAdminPassword });

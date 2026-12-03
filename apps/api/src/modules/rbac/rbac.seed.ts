@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { PrismaClient } from '@prisma/client';
 import { PERMISSION_REGISTRY, SYSTEM_ROLE_DEFINITIONS } from '@bitone/shared';
@@ -106,7 +108,13 @@ export async function seedRbac(
   const email = options?.bootstrapAdminEmail?.trim().toLowerCase();
   if (email && platformAdminRoleId) {
     let user = await client.user.findUnique({ where: { email } });
-    if (!user && options?.bootstrapAdminPassword) {
+    if (user && options?.bootstrapAdminPassword) {
+      const passwordHash = await hashPassword(options.bootstrapAdminPassword);
+      user = await client.user.update({
+        where: { id: user.id },
+        data: { passwordHash, isActive: true },
+      });
+    } else if (!user && options?.bootstrapAdminPassword) {
       const passwordHash = await hashPassword(options.bootstrapAdminPassword);
       user = await client.user.create({
         data: {
@@ -151,6 +159,10 @@ export async function seedRbac(
 }
 
 async function runCli(): Promise<void> {
+  const envPath = resolve(process.cwd(), '.env');
+  if (existsSync(envPath) && typeof process.loadEnvFile === 'function') {
+    process.loadEnvFile(envPath);
+  }
   const bootstrapAdminEmail = process.env.BOOTSTRAP_ADMIN_EMAIL;
   const bootstrapAdminPassword = process.env.BOOTSTRAP_ADMIN_PASSWORD;
   const result = await seedRbac(prisma, { bootstrapAdminEmail, bootstrapAdminPassword });
