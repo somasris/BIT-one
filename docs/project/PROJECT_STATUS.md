@@ -3,9 +3,9 @@
 - **Project:** BITone — The People & Work Coordination Platform
 - **Repository:** `BIT-one`
 - **Initial Workspace:** `PS Core`
-- **Overall Project Status:** **Active — Module 3 Complete; Ready for Module 4 Planning**
+- **Overall Project Status:** **Active — Module 3 Complete; Module 4 Plan Ready for Review**
 - **Development Mode:** Iterative, one module at a time (Web + Mobile + Backend together)
-- **Last Verified Code Commit (Module 3):** `efe4915` (`style(rbac): format updated web and mobile rbac files`)
+- **Last Verified Code Commit:** `b768d8a` (`feat(api): support bootstrap admin user creation in rbac seeder and env reference`)
 
 ---
 
@@ -22,7 +22,8 @@
 ## Module Tracking
 
 ### Current Module
-- **Module 3 — Roles & Permissions** (`COMPLETE`) — Ready to plan **Module 4 — Workspace Management** upon approval
+- **Module 3 — Roles & Permissions** (`COMPLETE`)
+- **Module 4 — Workspace Management** (`PLANNED — AWAITING APPROVAL`) — Plan: [MODULE_IMPLEMENTATION_PLAN.md](../modules/04-workspace-management/MODULE_IMPLEMENTATION_PLAN.md)
 
 ### Completed Modules
 - **Module 0: Project Foundation** (`00-project-foundation`) — **COMPLETE**
@@ -48,7 +49,7 @@
 ### Pending Modules
 | Module | Name | Status |
 |---|---|---|
-| 4 | Workspace Management | Pending (Next to Plan) |
+| 4 | Workspace Management | Planned (Awaiting Approval) |
 | 5 | People & Groups | Pending |
 | 6 | Responsibility Management | Pending |
 | 7 | Project Management | Pending |
@@ -98,4 +99,4 @@ Tracked in [DATABASE_DECISIONS.md](../database/DATABASE_DECISIONS.md):
 
 ## Next Planned Activity
 
-1. Obtain explicit user approval before planning/implementing **Module 3: Roles & Permissions**.
+1. Review and approve [Module 4 Implementation Plan](../modules/04-workspace-management/MODULE_IMPLEMENTATION_PLAN.md) and open database decisions (`DB-001`, `DB-002`, `DB-003`, `DB-004`) before starting Module 4 implementation.
