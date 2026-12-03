@@ -1,0 +1,38 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+secrets/
+
+# Logs & Temp
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+
+# Build & Dependencies (generic placeholders until stack is finalized)
+dist/
+build/
+out/
+coverage/
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
