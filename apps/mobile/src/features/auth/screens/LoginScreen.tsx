@@ -1,7 +1,8 @@
+import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema, type LoginInput } from '@bitone/shared';
 import { Controller, useForm } from 'react-hook-form';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ApiClientError } from '../../../lib/api-client';
 import { AuthScreenShell, authStyles } from '../components/AuthScreenShell';
 import { useMobileLoginMutation } from '../hooks';
@@ -13,6 +14,7 @@ export interface LoginScreenProps {
 }
 
 export function LoginScreen({ onNavigate }: LoginScreenProps) {
+  const [showPassword, setShowPassword] = useState(false);
   const loginMutation = useMobileLoginMutation();
   const {
     control,
@@ -68,14 +70,23 @@ export function LoginScreen({ onNavigate }: LoginScreenProps) {
       </View>
 
       <View style={authStyles.field}>
-        <Text style={authStyles.label}>Password</Text>
+        <View style={styles.passwordHeader}>
+          <Text style={authStyles.label}>Password</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
+            onPress={() => setShowPassword((prev) => !prev)}
+          >
+            <Text style={styles.toggleText}>{showPassword ? 'Hide' : 'Show'}</Text>
+          </Pressable>
+        </View>
         <Controller
           control={control}
           name="password"
           render={({ field: { onChange, onBlur, value } }) => (
             <TextInput
               style={authStyles.input}
-              secureTextEntry
+              secureTextEntry={!showPassword}
               autoCapitalize="none"
               placeholder="Enter password"
               onBlur={onBlur}
@@ -112,3 +123,16 @@ export function LoginScreen({ onNavigate }: LoginScreenProps) {
     </AuthScreenShell>
   );
 }
+
+const styles = StyleSheet.create({
+  passwordHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  toggleText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#334155',
+  },
+});
