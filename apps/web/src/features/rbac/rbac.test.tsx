@@ -1,10 +1,12 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createQueryClient } from '../../lib/query-client';
 import { useAuthStore } from '../../stores/auth.store';
 import { HomePage } from '../auth/pages/HomePage';
 import { rbacApi } from './api';
+import { PermissionsPage } from './pages/PermissionsPage';
+import { RoleDetailPage } from './pages/RoleDetailPage';
 import { RolesPage } from './pages/RolesPage';
 
 function renderWithQuery(ui: React.ReactElement) {
@@ -124,5 +126,119 @@ describe('@bitone/web RBAC permission-aware UI', () => {
       expect(screen.getByText('Platform Admin')).toBeInTheDocument();
     });
     expect(screen.queryByRole('button', { name: 'Create Custom Role' })).not.toBeInTheDocument();
+  });
+
+  it('shows Permission Registry button on HomePage when permission:read is held', async () => {
+    setAuthenticatedUser();
+    vi.spyOn(rbacApi, 'getMyEffectivePermissions').mockResolvedValue({
+      userId: 'user-1',
+      scopeType: 'platform',
+      scopeId: null,
+      permissions: ['permission:read'],
+      deniedPermissions: [],
+      assignments: [],
+    });
+
+    renderWithQuery(<HomePage onNavigate={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Permission Registry' })).toBeInTheDocument();
+    });
+  });
+
+  it('filters permissions by search and category on PermissionsPage', async () => {
+    setAuthenticatedUser();
+    vi.spyOn(rbacApi, 'getMyEffectivePermissions').mockResolvedValue({
+      userId: 'user-1',
+      scopeType: 'platform',
+      scopeId: null,
+      permissions: ['permission:read'],
+      deniedPermissions: [],
+      assignments: [],
+    });
+    vi.spyOn(rbacApi, 'listPermissions').mockResolvedValue([
+      {
+        id: 'p1',
+        key: 'role:read',
+        resource: 'role',
+        action: 'read',
+        description: 'View roles',
+        scopeTypes: ['platform'],
+        isSystem: true,
+      },
+      {
+        id: 'p2',
+        key: 'task:create',
+        resource: 'task',
+        action: 'create',
+        description: 'Create tasks',
+        scopeTypes: ['workspace'],
+        isSystem: true,
+      },
+    ]);
+
+    renderWithQuery(<PermissionsPage onNavigate={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('role:read')).toBeInTheDocument();
+      expect(screen.getByText('task:create')).toBeInTheDocument();
+    });
+
+    fireEvent.change(screen.getByLabelText('Filter by category'), { target: { value: 'task' } });
+    expect(screen.queryByText('role:read')).not.toBeInTheDocument();
+    expect(screen.getByText('task:create')).toBeInTheDocument();
+  });
+
+  it('groups permissions by category and allows editing custom role on RoleDetailPage', async () => {
+    setAuthenticatedUser();
+    vi.spyOn(rbacApi, 'getMyEffectivePermissions').mockResolvedValue({
+      userId: 'user-1',
+      scopeType: 'platform',
+      scopeId: null,
+      permissions: ['role:read', 'role:update', 'permission:read', 'permission:assign'],
+      deniedPermissions: [],
+      assignments: [],
+    });
+    vi.spyOn(rbacApi, 'getRoleById').mockResolvedValue({
+      id: 'role-custom',
+      key: 'auditor',
+      name: 'Auditor',
+      description: 'Audit role',
+      scopeType: 'platform',
+      scopeId: null,
+      isSystem: false,
+      isActive: true,
+      permissions: [
+        {
+          id: 'p1',
+          key: 'role:read',
+          resource: 'role',
+          action: 'read',
+          description: 'View roles',
+          effect: 'allow',
+        },
+      ],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    });
+    vi.spyOn(rbacApi, 'listPermissions').mockResolvedValue([
+      {
+        id: 'p1',
+        key: 'role:read',
+        resource: 'role',
+        action: 'read',
+        description: 'View roles',
+        scopeTypes: ['platform'],
+        isSystem: true,
+      },
+    ]);
+
+    renderWithQuery(<RoleDetailPage roleId="role-custom" onNavigate={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Auditor')).toBeInTheDocument();
+      expect(screen.getByText(/role \(1\)/i)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Edit Role' })).toBeInTheDocument();
+    });
   });
 });

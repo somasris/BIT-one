@@ -8,6 +8,7 @@ import { LoginPage } from '../features/auth/pages/LoginPage';
 import { RegisterPage } from '../features/auth/pages/RegisterPage';
 import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage';
 import { AssignmentsPage } from '../features/rbac/pages/AssignmentsPage';
+import { PermissionsPage } from '../features/rbac/pages/PermissionsPage';
 import { RoleDetailPage } from '../features/rbac/pages/RoleDetailPage';
 import { RolesPage } from '../features/rbac/pages/RolesPage';
 import { useAuthStore } from '../stores/auth.store';
@@ -159,6 +160,14 @@ export function AppRouter() {
     return (
       <ProtectedRoute onNavigate={navigate}>
         <RolesPage onNavigate={navigate} />
+      </ProtectedRoute>
+    );
+  }
+
+  if (pathname === '/permissions') {
+    return (
+      <ProtectedRoute onNavigate={navigate}>
+        <PermissionsPage onNavigate={navigate} />
       </ProtectedRoute>
     );
   }

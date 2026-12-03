@@ -5,4 +5,11 @@ test.describe('BITone Web RBAC permission-aware routing', () => {
     await page.goto('/roles');
     await expect(page).toHaveURL(/\/login$/);
   });
+
+  test('unauthenticated user navigating to /permissions is redirected to /login', async ({
+    page,
+  }) => {
+    await page.goto('/permissions');
+    await expect(page).toHaveURL(/\/login$/);
+  });
 });

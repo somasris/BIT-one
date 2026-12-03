@@ -39,8 +39,15 @@ export function HomePage({ onNavigate }: HomePageProps) {
           Signed in as <span className="font-semibold">{user?.displayName}</span> ({user?.email}).
         </p>
         <p className="mt-1 text-xs text-slate-500">
-          Active platform permissions: <span className="font-semibold">{permissionCount}</span>.
-          Workspace memberships will be added in Module 4.
+          {effectiveQuery.isError ? (
+            <span className="text-rose-600">Unable to load permissions.</span>
+          ) : (
+            <>
+              Active platform permissions:{' '}
+              <span className="font-semibold">{permissionCount}</span>. Workspace memberships will be
+              added in Module 4.
+            </>
+          )}
         </p>
 
         <div className="mt-6 flex flex-wrap gap-3">
@@ -58,6 +65,15 @@ export function HomePage({ onNavigate }: HomePageProps) {
               className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
               Roles &amp; Permissions
+            </button>
+          </Can>
+          <Can permission="permission:read">
+            <button
+              type="button"
+              onClick={() => onNavigate('/permissions')}
+              className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            >
+              Permission Registry
             </button>
           </Can>
           <Can permission="role:assign">
