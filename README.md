@@ -69,6 +69,10 @@ pnpm format:check
 
 All project documentation is organized under the [`docs/`](docs/) directory:
 
+- [`docs/roadmap/PROJECT_ROADMAP.md`](docs/roadmap/PROJECT_ROADMAP.md) — Master project roadmap, vision, strategy, and 19-module sequence
+- [`docs/roadmap/MODULE_CATALOG.md`](docs/roadmap/MODULE_CATALOG.md) — Product and architectural overview for all 19 approved modules
+- [`docs/roadmap/MODULE_DEPENDENCIES.md`](docs/roadmap/MODULE_DEPENDENCIES.md) — Cross-module dependencies and integration map
+- [`docs/roadmap/MODULE_PLANNING_TEMPLATE.md`](docs/roadmap/MODULE_PLANNING_TEMPLATE.md) — Reusable template for just-in-time module planning
 - [`docs/project/DEVELOPMENT_GUIDELINES.md`](docs/project/DEVELOPMENT_GUIDELINES.md) — Mandatory Git, module completion, and workflow rules
 - [`docs/project/PROJECT_STATUS.md`](docs/project/PROJECT_STATUS.md) — Current project status and module tracking
 - [`docs/architecture/TECH_STACK.md`](docs/architecture/TECH_STACK.md) — Approved technology stack
