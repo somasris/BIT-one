@@ -5,8 +5,10 @@ import type {
   UpdateRoleInput,
 } from '@bitone/shared';
 import type {
+  ApiSuccessResponse,
   AuthorizationAuditLogDto,
   EffectivePermissionsResponse,
+  MessageResponse,
   PaginationMeta,
   PermissionDto,
   PermissionScopeType,
@@ -17,18 +19,23 @@ import type {
 import { apiRequest } from '../../lib/api-client';
 
 export const rbacApi = {
-  getMyEffectivePermissions(
+  async getMyEffectivePermissions(
     scopeType: PermissionScopeType = 'platform',
     scopeId?: string | null,
   ): Promise<EffectivePermissionsResponse> {
     const params = new URLSearchParams({ scopeType });
     if (scopeId) params.set('scopeId', scopeId);
-    return apiRequest<EffectivePermissionsResponse>(`/authz/me?${params.toString()}`);
+    const res = await apiRequest<ApiSuccessResponse<EffectivePermissionsResponse>>(
+      `/api/v1/authz/me?${params.toString()}`,
+    );
+    return res.data;
   },
 
   async listPermissions(): Promise<PermissionDto[]> {
-    const res = await apiRequest<{ permissions: PermissionDto[] }>('/permissions');
-    return res.permissions;
+    const res = await apiRequest<ApiSuccessResponse<{ permissions: PermissionDto[] }>>(
+      '/api/v1/permissions',
+    );
+    return res.data.permissions;
   },
 
   async listRoles(filter?: {
@@ -41,75 +48,96 @@ export const rbacApi = {
     if (filter?.scopeId) params.set('scopeId', filter.scopeId);
     if (filter?.includeInactive) params.set('includeInactive', 'true');
     const qs = params.toString();
-    const res = await apiRequest<{ roles: RoleSummaryDto[] }>(`/roles${qs ? `?${qs}` : ''}`);
-    return res.roles;
+    const res = await apiRequest<ApiSuccessResponse<{ roles: RoleSummaryDto[] }>>(
+      `/api/v1/roles${qs ? `?${qs}` : ''}`,
+    );
+    return res.data.roles;
   },
 
   async getRoleById(roleId: string): Promise<RoleDetailDto> {
-    const res = await apiRequest<{ role: RoleDetailDto }>(`/roles/${roleId}`);
-    return res.role;
+    const res = await apiRequest<ApiSuccessResponse<{ role: RoleDetailDto }>>(
+      `/api/v1/roles/${roleId}`,
+    );
+    return res.data.role;
   },
 
   async createRole(input: CreateRoleInput): Promise<RoleDetailDto> {
-    const res = await apiRequest<{ role: RoleDetailDto }>('/roles', {
+    const res = await apiRequest<ApiSuccessResponse<{ role: RoleDetailDto }>>('/api/v1/roles', {
       method: 'POST',
-      body: JSON.stringify(input),
+      body: input,
     });
-    return res.role;
+    return res.data.role;
   },
 
   async updateRole(roleId: string, input: UpdateRoleInput): Promise<RoleDetailDto> {
-    const res = await apiRequest<{ role: RoleDetailDto }>(`/roles/${roleId}`, {
-      method: 'PATCH',
-      body: JSON.stringify(input),
-    });
-    return res.role;
+    const res = await apiRequest<ApiSuccessResponse<{ role: RoleDetailDto }>>(
+      `/api/v1/roles/${roleId}`,
+      {
+        method: 'PATCH',
+        body: input,
+      },
+    );
+    return res.data.role;
   },
 
-  async deleteRole(roleId: string): Promise<{ message: string }> {
-    return apiRequest<{ message: string }>(`/roles/${roleId}`, {
+  async deleteRole(roleId: string): Promise<MessageResponse> {
+    const res = await apiRequest<ApiSuccessResponse<MessageResponse>>(`/api/v1/roles/${roleId}`, {
       method: 'DELETE',
     });
+    return res.data;
   },
 
-  async setRolePermissions(roleId: string, input: SetRolePermissionsInput): Promise<RoleDetailDto> {
-    const res = await apiRequest<{ role: RoleDetailDto }>(`/roles/${roleId}/permissions`, {
-      method: 'PUT',
-      body: JSON.stringify(input),
-    });
-    return res.role;
+  async setRolePermissions(
+    roleId: string,
+    input: SetRolePermissionsInput,
+  ): Promise<RoleDetailDto> {
+    const res = await apiRequest<ApiSuccessResponse<{ role: RoleDetailDto }>>(
+      `/api/v1/roles/${roleId}/permissions`,
+      {
+        method: 'PUT',
+        body: input,
+      },
+    );
+    return res.data.role;
   },
 
   async listUserRoles(userId: string): Promise<UserRoleAssignmentDto[]> {
-    const res = await apiRequest<{ assignments: UserRoleAssignmentDto[] }>(
-      `/users/${userId}/roles`,
+    const res = await apiRequest<ApiSuccessResponse<{ assignments: UserRoleAssignmentDto[] }>>(
+      `/api/v1/users/${userId}/roles`,
     );
-    return res.assignments;
+    return res.data.assignments;
   },
 
-  async assignUserRole(userId: string, input: AssignUserRoleInput): Promise<UserRoleAssignmentDto> {
-    const res = await apiRequest<{ assignment: UserRoleAssignmentDto }>(`/users/${userId}/roles`, {
-      method: 'POST',
-      body: JSON.stringify(input),
-    });
-    return res.assignment;
+  async assignUserRole(
+    userId: string,
+    input: AssignUserRoleInput,
+  ): Promise<UserRoleAssignmentDto> {
+    const res = await apiRequest<ApiSuccessResponse<{ assignment: UserRoleAssignmentDto }>>(
+      `/api/v1/users/${userId}/roles`,
+      {
+        method: 'POST',
+        body: input,
+      },
+    );
+    return res.data.assignment;
   },
 
-  async revokeUserRole(userId: string, assignmentId: string): Promise<{ message: string }> {
-    return apiRequest<{ message: string }>(`/users/${userId}/roles/${assignmentId}`, {
-      method: 'DELETE',
-    });
+  async revokeUserRole(userId: string, assignmentId: string): Promise<MessageResponse> {
+    const res = await apiRequest<ApiSuccessResponse<MessageResponse>>(
+      `/api/v1/users/${userId}/roles/${assignmentId}`,
+      {
+        method: 'DELETE',
+      },
+    );
+    return res.data;
   },
 
-  listAuditLogs(
-    page = 1,
-    limit = 20,
-  ): Promise<{
+  listAuditLogs(page = 1, limit = 20): Promise<{
     data: AuthorizationAuditLogDto[];
     meta: PaginationMeta;
   }> {
     return apiRequest<{ data: AuthorizationAuditLogDto[]; meta: PaginationMeta }>(
-      `/authz/audit-logs?page=${page}&limit=${limit}`,
+      `/api/v1/authz/audit-logs?page=${page}&limit=${limit}`,
     );
   },
 };
