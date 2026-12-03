@@ -722,6 +722,20 @@ export const workspaceService = {
         },
       });
 
+      await tx.responsibilityAssignment.updateMany({
+        where: {
+          workspaceId: context.workspaceId,
+          membershipId: target.id,
+          status: { in: ['active', 'scheduled'] },
+        },
+        data: {
+          status: 'ended',
+          endedAt: new Date(),
+          endedByUserId: context.userId,
+          endReason: 'member_removed',
+        },
+      });
+
       await recordAudit(tx, {
         actorUserId: context.userId,
         action: 'workspace.member_removed',
@@ -760,6 +774,20 @@ export const workspaceService = {
         where: {
           workspaceId: context.workspaceId,
           membershipId: context.membershipId,
+        },
+      });
+
+      await tx.responsibilityAssignment.updateMany({
+        where: {
+          workspaceId: context.workspaceId,
+          membershipId: context.membershipId,
+          status: { in: ['active', 'scheduled'] },
+        },
+        data: {
+          status: 'ended',
+          endedAt: new Date(),
+          endedByUserId: context.userId,
+          endReason: 'member_left',
         },
       });
 
