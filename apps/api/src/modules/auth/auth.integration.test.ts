@@ -15,6 +15,7 @@ function loadApiEnvIfMissing(): void {
       process.loadEnvFile(envPath);
     }
   }
+  process.env.EMAIL_PROVIDER = 'test';
   resetEnvCache();
 }
 
@@ -318,6 +319,22 @@ describe('@bitone/api auth module integration (PostgreSQL)', () => {
       newPassword: 'another-password-789',
     });
     expect(reuseReset.status).toBe(400);
+
+    // Expired token is rejected
+    await request(app).post('/api/v1/auth/forgot-password').send({
+      email: 'frank@bitone.dev',
+    });
+    const latestEmail = getCapturedEmails().at(-1)!;
+    const expiredRawToken = new URL(latestEmail.resetUrl).searchParams.get('token')!;
+    await prisma.passwordResetToken.update({
+      where: { tokenHash: hashToken(expiredRawToken) },
+      data: { expiresAt: new Date(Date.now() - 60_000) },
+    });
+    const expiredReset = await request(app).post('/api/v1/auth/reset-password').send({
+      token: expiredRawToken,
+      newPassword: 'expired-password-789',
+    });
+    expect(expiredReset.status).toBe(400);
 
     // Prior session was revoked
     const meOld = await request(app)
