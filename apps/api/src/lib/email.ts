@@ -115,6 +115,63 @@ export function buildWorkspaceInvitationEmailContent(payload: WorkspaceInvitatio
   return { subject, text, html };
 }
 
+export function buildPasswordResetEmailContent(payload: PasswordResetEmailPayload): {
+  subject: string;
+  text: string;
+  html: string;
+} {
+  const subject = 'Reset your BITone password';
+  const ttlLabel = `${payload.expiresInMinutes} minutes`;
+
+  const text = [
+    `Hello ${payload.displayName},`,
+    '',
+    'We received a request to reset the password for your BITone account.',
+    '',
+    `Reset your password using the link below (valid for ${ttlLabel}):`,
+    payload.resetUrl,
+    '',
+    'This link can only be used once and will expire automatically.',
+    'If you did not request a password reset, you can safely ignore this email — your password will remain unchanged.',
+  ].join('\n');
+
+  const safeName = escapeHtml(payload.displayName);
+  const safeUrl = escapeHtml(payload.resetUrl);
+  const safeTtl = escapeHtml(ttlLabel);
+
+  const html = `<!doctype html>
+<html lang="en">
+  <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #f8fafc; color: #0f172a; padding: 24px;">
+    <div style="max-width: 560px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 24px;">
+      <p style="margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #64748b;">BITone Account Security</p>
+      <h1 style="margin: 0 0 16px; font-size: 20px; color: #0f172a;">Reset Your Password</h1>
+      <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.5; color: #334155;">
+        Hello <strong>${safeName}</strong>, we received a request to reset your BITone account password.
+      </p>
+      <div style="margin: 20px 0;">
+        <a href="${safeUrl}" style="display: inline-block; background-color: #0f172a; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 600; padding: 10px 18px; border-radius: 6px;">
+          Reset Password
+        </a>
+      </div>
+      <p style="margin: 0 0 8px; font-size: 12px; color: #475569;">
+        Or copy and paste this link into your browser:
+      </p>
+      <p style="margin: 0 0 16px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; word-break: break-all; color: #0f172a; background-color: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px;">
+        ${safeUrl}
+      </p>
+      <p style="margin: 0 0 8px; font-size: 12px; color: #64748b;">
+        This password reset link expires in <strong>${safeTtl}</strong> and can only be used once.
+      </p>
+      <p style="margin: 0; font-size: 12px; color: #64748b;">
+        If you did not request a password reset, you can safely ignore this email.
+      </p>
+    </div>
+  </body>
+</html>`;
+
+  return { subject, text, html };
+}
+
 class DevEmailSender implements EmailSender {
   async sendPasswordResetEmail(payload: PasswordResetEmailPayload): Promise<void> {
     capturedEmails.push(payload);
@@ -170,13 +227,14 @@ export class SmtpEmailSender implements EmailSender {
   }
 
   async sendPasswordResetEmail(payload: PasswordResetEmailPayload): Promise<void> {
+    const content = buildPasswordResetEmailContent(payload);
     try {
       await this.transporter.sendMail({
         from: this.from,
         to: payload.to,
-        subject: 'Reset your BITone password',
-        text: `Hello ${payload.displayName},\n\nUse this link to reset your password (expires in ${payload.expiresInMinutes} minutes):\n${payload.resetUrl}`,
-        html: `<p>Hello ${escapeHtml(payload.displayName)},</p><p>Use the link below to reset your BITone password (expires in ${payload.expiresInMinutes} minutes):</p><p><a href="${escapeHtml(payload.resetUrl)}">Reset Password</a></p>`,
+        subject: content.subject,
+        text: content.text,
+        html: content.html,
       });
       logger.info('Password reset email delivered via SMTP', { to: payload.to });
     } catch (error) {
@@ -185,7 +243,7 @@ export class SmtpEmailSender implements EmailSender {
         errorMessage: error instanceof Error ? error.message : 'Unknown SMTP error',
       });
       throw new ServiceUnavailableError(
-        'Unable to send password reset email. Please check SMTP configuration.',
+        'Unable to send password reset email. Please verify SMTP configuration and try again.',
       );
     }
   }
