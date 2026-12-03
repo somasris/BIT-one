@@ -27,6 +27,16 @@ export class ApiClientError extends Error {
   }
 }
 
+export function getMobileErrorMessage(
+  error: unknown,
+  fallback = 'An unexpected error occurred',
+): string {
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+  return fallback;
+}
+
 export interface MobileApiRequestOptions extends Omit<RequestInit, 'body'> {
   body?: unknown;
   baseUrl?: string;

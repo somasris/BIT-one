@@ -1,13 +1,26 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { APP_NAME, INITIAL_WORKSPACE_NAME } from '@bitone/types';
 import { useMobileAuthStore } from '../../../stores/auth.store';
+import { useMobileWorkspaceStore } from '../../../stores/workspace.store';
 import { MobileCan } from '../../rbac/components/Can';
 import { useMobileEffectivePermissionsQuery } from '../../rbac/hooks';
 import { authStyles } from '../components/AuthScreenShell';
 import { useMobileLogoutMutation } from '../hooks';
 
 export type AuthRoute =
-  'home' | 'account' | 'roles' | 'role-detail' | 'permissions' | 'assignments';
+  | 'home'
+  | 'account'
+  | 'roles'
+  | 'role-detail'
+  | 'permissions'
+  | 'assignments'
+  | 'workspaces'
+  | 'workspace-create'
+  | 'workspace-overview'
+  | 'workspace-settings'
+  | 'workspace-members'
+  | 'workspace-invitations'
+  | 'invitation-accept';
 
 export interface HomeScreenProps {
   onNavigate: (route: AuthRoute) => void;
@@ -15,9 +28,16 @@ export interface HomeScreenProps {
 
 export function HomeScreen({ onNavigate }: HomeScreenProps) {
   const user = useMobileAuthStore((s) => s.user);
+  const activeWorkspace = useMobileWorkspaceStore((s) => s.activeWorkspace);
+  const clearWorkspaceContext = useMobileWorkspaceStore((s) => s.clearWorkspaceContext);
   const logoutMutation = useMobileLogoutMutation();
   const effectiveQuery = useMobileEffectivePermissionsQuery();
   const permissionCount = effectiveQuery.data?.permissions.length ?? 0;
+
+  const handleLogout = async () => {
+    await clearWorkspaceContext();
+    logoutMutation.mutate();
+  };
 
   return (
     <View style={styles.container}>
@@ -28,13 +48,19 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
           Signed in as {user?.displayName} ({user?.email}).
         </Text>
         <Text style={styles.note}>
-          Active platform permissions: {permissionCount}. Workspace memberships will be added in
-          Module 4.
+          Active platform permissions: {permissionCount}.
+          {activeWorkspace
+            ? ` Active workspace: ${activeWorkspace.name}.`
+            : ' No active workspace selected.'}
         </Text>
 
         <View style={styles.actions}>
-          <Pressable style={authStyles.primaryButton} onPress={() => onNavigate('account')}>
-            <Text style={authStyles.primaryButtonText}>Account &amp; Sessions</Text>
+          <Pressable style={authStyles.primaryButton} onPress={() => onNavigate('workspaces')}>
+            <Text style={authStyles.primaryButtonText}>Workspaces</Text>
+          </Pressable>
+
+          <Pressable style={authStyles.secondaryButton} onPress={() => onNavigate('account')}>
+            <Text style={authStyles.secondaryButtonText}>Account &amp; Sessions</Text>
           </Pressable>
 
           <MobileCan anyOf={['role:read', 'permission:read']}>
@@ -58,7 +84,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
           <Pressable
             style={authStyles.secondaryButton}
             disabled={logoutMutation.isPending}
-            onPress={() => logoutMutation.mutate()}
+            onPress={() => void handleLogout()}
           >
             <Text style={authStyles.secondaryButtonText}>
               {logoutMutation.isPending ? 'Signing out...' : 'Sign out'}

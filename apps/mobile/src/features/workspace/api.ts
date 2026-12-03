@@ -1,0 +1,150 @@
+import type {
+  CreateWorkspaceInput,
+  CreateWorkspaceInvitationInput,
+  UpdateWorkspaceInput,
+  UpdateWorkspaceMembershipInput,
+  UpdateWorkspaceSettingsInput,
+} from '@bitone/shared';
+import type {
+  MessageResponse,
+  UserPendingInvitationDto,
+  WorkspaceDetailDto,
+  WorkspaceInvitationDto,
+  WorkspaceMembershipDto,
+  WorkspaceSettingsDto,
+  WorkspaceSummaryDto,
+  WorkspaceSwitchResponse,
+} from '@bitone/types';
+import { apiRequest } from '../../lib/api-client';
+
+export const mobileWorkspaceApi = {
+  listWorkspaces(includeInactive = false): Promise<{ workspaces: WorkspaceSummaryDto[] }> {
+    const qs = includeInactive ? '?includeInactive=true' : '';
+    return apiRequest(`/api/v1/workspaces${qs}`);
+  },
+
+  createWorkspace(input: CreateWorkspaceInput): Promise<{ workspace: WorkspaceDetailDto }> {
+    return apiRequest('/api/v1/workspaces', {
+      method: 'POST',
+      body: input,
+    });
+  },
+
+  switchWorkspace(workspaceId: string): Promise<WorkspaceSwitchResponse> {
+    return apiRequest('/api/v1/workspaces/switch', {
+      method: 'POST',
+      body: { workspaceId },
+    });
+  },
+
+  getWorkspace(workspaceId: string): Promise<{ workspace: WorkspaceDetailDto }> {
+    return apiRequest(`/api/v1/workspaces/${workspaceId}`);
+  },
+
+  updateWorkspace(
+    workspaceId: string,
+    input: UpdateWorkspaceInput,
+  ): Promise<{ workspace: WorkspaceDetailDto }> {
+    return apiRequest(`/api/v1/workspaces/${workspaceId}`, {
+      method: 'PATCH',
+      body: input,
+    });
+  },
+
+  updateSettings(
+    workspaceId: string,
+    input: UpdateWorkspaceSettingsInput,
+  ): Promise<{ settings: WorkspaceSettingsDto }> {
+    return apiRequest(`/api/v1/workspaces/${workspaceId}/settings`, {
+      method: 'PATCH',
+      body: input,
+    });
+  },
+
+  deactivateWorkspace(workspaceId: string): Promise<{ workspace: WorkspaceDetailDto }> {
+    return apiRequest(`/api/v1/workspaces/${workspaceId}/deactivate`, {
+      method: 'POST',
+    });
+  },
+
+  activateWorkspace(workspaceId: string): Promise<{ workspace: WorkspaceDetailDto }> {
+    return apiRequest(`/api/v1/workspaces/${workspaceId}/activate`, {
+      method: 'POST',
+    });
+  },
+
+  listMembers(workspaceId: string): Promise<{ members: WorkspaceMembershipDto[] }> {
+    return apiRequest(`/api/v1/workspaces/${workspaceId}/members`);
+  },
+
+  updateMembershipStatus(
+    workspaceId: string,
+    membershipId: string,
+    input: UpdateWorkspaceMembershipInput,
+  ): Promise<{ member: WorkspaceMembershipDto }> {
+    return apiRequest(`/api/v1/workspaces/${workspaceId}/members/${membershipId}`, {
+      method: 'PATCH',
+      body: input,
+    });
+  },
+
+  removeMember(workspaceId: string, membershipId: string): Promise<MessageResponse> {
+    return apiRequest(`/api/v1/workspaces/${workspaceId}/members/${membershipId}`, {
+      method: 'DELETE',
+    });
+  },
+
+  leaveWorkspace(workspaceId: string): Promise<MessageResponse> {
+    return apiRequest(`/api/v1/workspaces/${workspaceId}/leave`, {
+      method: 'POST',
+    });
+  },
+
+  listInvitations(workspaceId: string): Promise<{ invitations: WorkspaceInvitationDto[] }> {
+    return apiRequest(`/api/v1/workspaces/${workspaceId}/invitations`);
+  },
+
+  createInvitation(
+    workspaceId: string,
+    input: CreateWorkspaceInvitationInput,
+  ): Promise<{ invitation: WorkspaceInvitationDto }> {
+    return apiRequest(`/api/v1/workspaces/${workspaceId}/invitations`, {
+      method: 'POST',
+      body: input,
+    });
+  },
+
+  revokeInvitation(
+    workspaceId: string,
+    invitationId: string,
+  ): Promise<{ invitation: WorkspaceInvitationDto }> {
+    return apiRequest(`/api/v1/workspaces/${workspaceId}/invitations/${invitationId}/revoke`, {
+      method: 'POST',
+    });
+  },
+
+  resendInvitation(
+    workspaceId: string,
+    invitationId: string,
+  ): Promise<{ invitation: WorkspaceInvitationDto }> {
+    return apiRequest(`/api/v1/workspaces/${workspaceId}/invitations/${invitationId}/resend`, {
+      method: 'POST',
+    });
+  },
+
+  listMyInvitations(): Promise<{ invitations: UserPendingInvitationDto[] }> {
+    return apiRequest('/api/v1/invitations/me');
+  },
+
+  acceptInvitation(token: string): Promise<{ workspace: WorkspaceDetailDto }> {
+    return apiRequest(`/api/v1/invitations/${encodeURIComponent(token)}/accept`, {
+      method: 'POST',
+    });
+  },
+
+  rejectInvitation(token: string): Promise<MessageResponse> {
+    return apiRequest(`/api/v1/invitations/${encodeURIComponent(token)}/reject`, {
+      method: 'POST',
+    });
+  },
+};
