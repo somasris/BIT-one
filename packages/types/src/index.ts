@@ -423,3 +423,107 @@ export interface GroupMembershipDto {
   createdAt: string;
   updatedAt: string;
 }
+
+// Module 6: Responsibility Management
+
+export type ResponsibilityCategory =
+  | 'functional'
+  | 'operational'
+  | 'coordination'
+  | 'governance'
+  | 'other';
+
+export type ResponsibilityScopeType = 'workspace' | 'group' | 'project';
+
+export type ResponsibilityStatus = 'active' | 'inactive' | 'archived';
+
+export type ResponsibilityAssignmentStatus =
+  | 'scheduled'
+  | 'active'
+  | 'ended'
+  | 'transferred'
+  | 'revoked';
+
+export type ResponsibilityAssignmentEndReason =
+  | 'manual_end'
+  | 'transferred'
+  | 'revoked'
+  | 'member_removed'
+  | 'member_left'
+  | 'responsibility_archived'
+  | 'expired';
+
+export interface ResponsibilityAssigneeSummaryDto {
+  assignmentId: string;
+  membershipId: string;
+  userId: string;
+  displayName: string;
+  email: string;
+  membershipStatus: MembershipStatus | string;
+  isInCharge: boolean;
+  status: ResponsibilityAssignmentStatus | string;
+  startsAt: string;
+  endsAt: string | null;
+}
+
+export interface ResponsibilityScopeSummaryDto {
+  scopeType: ResponsibilityScopeType | string;
+  scopeId: string | null;
+  scopeName: string | null;
+}
+
+export interface ResponsibilitySummaryDto {
+  id: string;
+  workspaceId: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  category: ResponsibilityCategory | string;
+  typeLabel: string | null;
+  scopeType: ResponsibilityScopeType | string;
+  scopeId: string | null;
+  scopeName: string | null;
+  status: ResponsibilityStatus | string;
+  allowMultipleAssignees: boolean;
+  activeAssigneeCount: number;
+  inCharge: ResponsibilityAssigneeSummaryDto | null;
+  archivedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ResponsibilityDetailDto extends ResponsibilitySummaryDto {
+  createdByUserId: string | null;
+  activeAssignments: ResponsibilityAssignmentDto[];
+}
+
+export interface ResponsibilityAssignmentDto {
+  id: string;
+  workspaceId: string;
+  responsibilityId: string;
+  responsibilityName: string;
+  responsibilitySlug: string;
+  responsibilityCategory: ResponsibilityCategory | string;
+  scopeType: ResponsibilityScopeType | string;
+  scopeId: string | null;
+  scopeName: string | null;
+  membershipId: string;
+  userId: string;
+  displayName: string;
+  email: string;
+  jobTitle: string | null;
+  department: string | null;
+  membershipStatus: MembershipStatus | string;
+  isInCharge: boolean;
+  status: ResponsibilityAssignmentStatus | string;
+  startsAt: string;
+  endsAt: string | null;
+  endedAt: string | null;
+  endReason: ResponsibilityAssignmentEndReason | string | null;
+  notes: string | null;
+  assignedByUserId: string | null;
+  endedByUserId: string | null;
+  transferredFromAssignmentId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
