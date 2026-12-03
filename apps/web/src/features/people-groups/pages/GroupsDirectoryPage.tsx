@@ -128,7 +128,9 @@ export function GroupsDirectoryPage({ workspaceId, onNavigate }: GroupsDirectory
         <ErrorState
           title="Unable to load groups"
           message={
-            groupsQuery.isError ? getErrorMessage(groupsQuery.error) : 'Access denied or unavailable.'
+            groupsQuery.isError
+              ? getErrorMessage(groupsQuery.error)
+              : 'Access denied or unavailable.'
           }
           onRetry={() => void groupsQuery.refetch()}
         />

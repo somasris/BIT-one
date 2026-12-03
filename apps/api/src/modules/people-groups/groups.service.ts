@@ -53,7 +53,10 @@ function mapGroupDetail(g: GroupWithMemberships, callerMembershipId: string): Gr
   };
 }
 
-function toSubject(g: GroupWithMemberships | null, callerMembershipId: string): GroupAccessSubject | null {
+function toSubject(
+  g: GroupWithMemberships | null,
+  callerMembershipId: string,
+): GroupAccessSubject | null {
   if (!g) return null;
   const myMembership = g.memberships.find((m) => m.membershipId === callerMembershipId);
   return {
@@ -293,10 +296,7 @@ export const groupsService = {
     ]);
 
     const subject = toSubject(group, context.membershipId);
-    groupAccessPolicy.assertCanArchive(
-      subject!,
-      hasPermission(authCtx.evaluation, 'group:delete'),
-    );
+    groupAccessPolicy.assertCanArchive(subject!, hasPermission(authCtx.evaluation, 'group:delete'));
 
     if (group!.status === 'archived') {
       throw new ConflictError('Group is already archived');
@@ -345,10 +345,7 @@ export const groupsService = {
     ]);
 
     const subject = toSubject(group, context.membershipId);
-    groupAccessPolicy.assertCanArchive(
-      subject!,
-      hasPermission(authCtx.evaluation, 'group:delete'),
-    );
+    groupAccessPolicy.assertCanArchive(subject!, hasPermission(authCtx.evaluation, 'group:delete'));
 
     if (group!.status === 'active') {
       throw new ConflictError('Group is already active');
@@ -487,7 +484,11 @@ export const groupsService = {
           scopeType: 'workspace',
           scopeId: context.workspaceId,
           outcome: 'mutated',
-          metadata: { groupId, membershipId: input.membershipId, role: input.role } as Prisma.InputJsonValue,
+          metadata: {
+            groupId,
+            membershipId: input.membershipId,
+            role: input.role,
+          } as Prisma.InputJsonValue,
           requestId: requestId ?? null,
         },
       });
@@ -570,7 +571,12 @@ export const groupsService = {
     }
 
     await prisma.$transaction(async (tx) => {
-      await assertNotLastLeaderInActiveGroup(tx, context.workspaceId, groupId, context.membershipId);
+      await assertNotLastLeaderInActiveGroup(
+        tx,
+        context.workspaceId,
+        groupId,
+        context.membershipId,
+      );
 
       await tx.groupMembership.delete({
         where: {
@@ -617,7 +623,12 @@ export const groupsService = {
 
     const updated = await prisma.$transaction(async (tx) => {
       if (input.role === 'member') {
-        await assertNotLastLeaderInActiveGroup(tx, context.workspaceId, groupId, targetMembershipId);
+        await assertNotLastLeaderInActiveGroup(
+          tx,
+          context.workspaceId,
+          groupId,
+          targetMembershipId,
+        );
       }
 
       const existing = await tx.groupMembership.findUnique({
@@ -654,7 +665,11 @@ export const groupsService = {
           scopeType: 'workspace',
           scopeId: context.workspaceId,
           outcome: 'mutated',
-          metadata: { groupId, membershipId: targetMembershipId, role: input.role } as Prisma.InputJsonValue,
+          metadata: {
+            groupId,
+            membershipId: targetMembershipId,
+            role: input.role,
+          } as Prisma.InputJsonValue,
           requestId: requestId ?? null,
         },
       });

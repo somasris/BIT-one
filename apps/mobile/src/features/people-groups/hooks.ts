@@ -109,7 +109,9 @@ export function useMobileUpdateGroupMutation(workspaceId: string, groupId: strin
       mobilePeopleGroupsApi.updateGroup(workspaceId, groupId, input),
     onSuccess: async () => {
       await Promise.all([
-        qc.invalidateQueries({ queryKey: mobilePeopleGroupsKeys.groupDetail(workspaceId, groupId) }),
+        qc.invalidateQueries({
+          queryKey: mobilePeopleGroupsKeys.groupDetail(workspaceId, groupId),
+        }),
         qc.invalidateQueries({ queryKey: mobilePeopleGroupsKeys.groupsRoot(workspaceId) }),
       ]);
     },
@@ -122,7 +124,9 @@ export function useMobileArchiveGroupMutation(workspaceId: string, groupId: stri
     mutationFn: () => mobilePeopleGroupsApi.archiveGroup(workspaceId, groupId),
     onSuccess: async () => {
       await Promise.all([
-        qc.invalidateQueries({ queryKey: mobilePeopleGroupsKeys.groupDetail(workspaceId, groupId) }),
+        qc.invalidateQueries({
+          queryKey: mobilePeopleGroupsKeys.groupDetail(workspaceId, groupId),
+        }),
         qc.invalidateQueries({ queryKey: mobilePeopleGroupsKeys.groupsRoot(workspaceId) }),
       ]);
     },
@@ -135,7 +139,9 @@ export function useMobileUnarchiveGroupMutation(workspaceId: string, groupId: st
     mutationFn: () => mobilePeopleGroupsApi.unarchiveGroup(workspaceId, groupId),
     onSuccess: async () => {
       await Promise.all([
-        qc.invalidateQueries({ queryKey: mobilePeopleGroupsKeys.groupDetail(workspaceId, groupId) }),
+        qc.invalidateQueries({
+          queryKey: mobilePeopleGroupsKeys.groupDetail(workspaceId, groupId),
+        }),
         qc.invalidateQueries({ queryKey: mobilePeopleGroupsKeys.groupsRoot(workspaceId) }),
       ]);
     },
@@ -148,7 +154,9 @@ export function useMobileJoinGroupMutation(workspaceId: string, groupId: string)
     mutationFn: () => mobilePeopleGroupsApi.joinGroup(workspaceId, groupId),
     onSuccess: async () => {
       await Promise.all([
-        qc.invalidateQueries({ queryKey: mobilePeopleGroupsKeys.groupDetail(workspaceId, groupId) }),
+        qc.invalidateQueries({
+          queryKey: mobilePeopleGroupsKeys.groupDetail(workspaceId, groupId),
+        }),
         qc.invalidateQueries({ queryKey: mobilePeopleGroupsKeys.groupsRoot(workspaceId) }),
         qc.invalidateQueries({ queryKey: mobilePeopleGroupsKeys.peopleRoot(workspaceId) }),
       ]);
@@ -162,7 +170,9 @@ export function useMobileLeaveGroupMutation(workspaceId: string, groupId: string
     mutationFn: () => mobilePeopleGroupsApi.leaveGroup(workspaceId, groupId),
     onSuccess: async () => {
       await Promise.all([
-        qc.invalidateQueries({ queryKey: mobilePeopleGroupsKeys.groupDetail(workspaceId, groupId) }),
+        qc.invalidateQueries({
+          queryKey: mobilePeopleGroupsKeys.groupDetail(workspaceId, groupId),
+        }),
         qc.invalidateQueries({ queryKey: mobilePeopleGroupsKeys.groupsRoot(workspaceId) }),
         qc.invalidateQueries({ queryKey: mobilePeopleGroupsKeys.peopleRoot(workspaceId) }),
       ]);
@@ -177,7 +187,9 @@ export function useMobileAddGroupMemberMutation(workspaceId: string, groupId: st
       mobilePeopleGroupsApi.addGroupMember(workspaceId, groupId, input),
     onSuccess: async () => {
       await Promise.all([
-        qc.invalidateQueries({ queryKey: mobilePeopleGroupsKeys.groupDetail(workspaceId, groupId) }),
+        qc.invalidateQueries({
+          queryKey: mobilePeopleGroupsKeys.groupDetail(workspaceId, groupId),
+        }),
         qc.invalidateQueries({ queryKey: mobilePeopleGroupsKeys.groupsRoot(workspaceId) }),
         qc.invalidateQueries({ queryKey: mobilePeopleGroupsKeys.peopleRoot(workspaceId) }),
       ]);
@@ -197,7 +209,9 @@ export function useMobileUpdateGroupMemberRoleMutation(workspaceId: string, grou
       ),
     onSuccess: async () => {
       await Promise.all([
-        qc.invalidateQueries({ queryKey: mobilePeopleGroupsKeys.groupDetail(workspaceId, groupId) }),
+        qc.invalidateQueries({
+          queryKey: mobilePeopleGroupsKeys.groupDetail(workspaceId, groupId),
+        }),
         qc.invalidateQueries({ queryKey: mobilePeopleGroupsKeys.groupsRoot(workspaceId) }),
       ]);
     },
@@ -211,7 +225,9 @@ export function useMobileRemoveGroupMemberMutation(workspaceId: string, groupId:
       mobilePeopleGroupsApi.removeGroupMember(workspaceId, groupId, membershipId),
     onSuccess: async () => {
       await Promise.all([
-        qc.invalidateQueries({ queryKey: mobilePeopleGroupsKeys.groupDetail(workspaceId, groupId) }),
+        qc.invalidateQueries({
+          queryKey: mobilePeopleGroupsKeys.groupDetail(workspaceId, groupId),
+        }),
         qc.invalidateQueries({ queryKey: mobilePeopleGroupsKeys.groupsRoot(workspaceId) }),
         qc.invalidateQueries({ queryKey: mobilePeopleGroupsKeys.peopleRoot(workspaceId) }),
       ]);

@@ -37,7 +37,8 @@ export function usePeopleDirectoryQuery(workspaceId: string, query: Partial<Peop
 export function usePersonProfileQuery(workspaceId: string, membershipId: string) {
   return useQuery({
     queryKey: peopleGroupsKeys.personProfile(workspaceId, membershipId),
-    queryFn: async () => (await peopleGroupsApi.getPersonProfile(workspaceId, membershipId)).profile,
+    queryFn: async () =>
+      (await peopleGroupsApi.getPersonProfile(workspaceId, membershipId)).profile,
     enabled: Boolean(workspaceId && membershipId),
   });
 }
@@ -49,7 +50,9 @@ export function useUpdatePersonProfileMutation(workspaceId: string, membershipId
       peopleGroupsApi.updatePersonProfile(workspaceId, membershipId, input),
     onSuccess: async () => {
       await Promise.all([
-        qc.invalidateQueries({ queryKey: peopleGroupsKeys.personProfile(workspaceId, membershipId) }),
+        qc.invalidateQueries({
+          queryKey: peopleGroupsKeys.personProfile(workspaceId, membershipId),
+        }),
         qc.invalidateQueries({ queryKey: peopleGroupsKeys.peopleRoot(workspaceId) }),
       ]);
     },
@@ -97,7 +100,8 @@ export function useCreateGroupMutation(workspaceId: string) {
 export function useUpdateGroupMutation(workspaceId: string, groupId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (input: UpdateGroupInput) => peopleGroupsApi.updateGroup(workspaceId, groupId, input),
+    mutationFn: (input: UpdateGroupInput) =>
+      peopleGroupsApi.updateGroup(workspaceId, groupId, input),
     onSuccess: async () => {
       await Promise.all([
         qc.invalidateQueries({ queryKey: peopleGroupsKeys.groupDetail(workspaceId, groupId) }),
@@ -180,7 +184,12 @@ export function useUpdateGroupMemberRoleMutation(workspaceId: string, groupId: s
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (params: { membershipId: string; input: UpdateGroupMemberRoleInput }) =>
-      peopleGroupsApi.updateGroupMemberRole(workspaceId, groupId, params.membershipId, params.input),
+      peopleGroupsApi.updateGroupMemberRole(
+        workspaceId,
+        groupId,
+        params.membershipId,
+        params.input,
+      ),
     onSuccess: async () => {
       await Promise.all([
         qc.invalidateQueries({ queryKey: peopleGroupsKeys.groupDetail(workspaceId, groupId) }),

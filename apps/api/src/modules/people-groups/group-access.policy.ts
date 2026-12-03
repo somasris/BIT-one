@@ -56,7 +56,9 @@ export const groupAccessPolicy = {
     this.assertCanView(group);
     if (!group) return;
     if (group.myGroupRole !== 'leader' && !hasWorkspaceGroupUpdate) {
-      throw new ForbiddenError('Only a group leader or workspace group editor can update this group');
+      throw new ForbiddenError(
+        'Only a group leader or workspace group editor can update this group',
+      );
     }
   },
 

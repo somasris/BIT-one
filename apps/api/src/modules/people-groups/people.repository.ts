@@ -137,11 +137,7 @@ export const peopleRepository = {
     return { total, rows, assignments };
   },
 
-  async findPersonProfile(
-    workspaceId: string,
-    membershipId: string,
-    callerMembershipId: string,
-  ) {
+  async findPersonProfile(workspaceId: string, membershipId: string, callerMembershipId: string) {
     const member = await prisma.workspaceMembership.findFirst({
       where: {
         id: membershipId,

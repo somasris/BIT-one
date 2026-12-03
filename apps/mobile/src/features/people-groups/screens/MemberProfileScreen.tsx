@@ -90,9 +90,7 @@ export function MemberProfileScreen({
         <View style={authStyles.card}>
           <Text style={styles.sectionTitle}>Edit Workspace Profile</Text>
           {updateMutation.isError ? (
-            <Text style={authStyles.fieldError}>
-              {getMobileErrorMessage(updateMutation.error)}
-            </Text>
+            <Text style={authStyles.fieldError}>{getMobileErrorMessage(updateMutation.error)}</Text>
           ) : null}
 
           <TextInput
@@ -147,7 +145,10 @@ export function MemberProfileScreen({
           {profile.bio ? <Text style={styles.row}>Bio: {profile.bio}</Text> : null}
 
           {canEdit ? (
-            <Pressable style={[authStyles.primaryButton, { marginTop: 12 }]} onPress={() => setIsEditing(true)}>
+            <Pressable
+              style={[authStyles.primaryButton, { marginTop: 12 }]}
+              onPress={() => setIsEditing(true)}
+            >
               <Text style={authStyles.primaryButtonText}>Edit Profile</Text>
             </Pressable>
           ) : null}
@@ -160,11 +161,7 @@ export function MemberProfileScreen({
           <Text style={styles.meta}>No visible group memberships.</Text>
         ) : (
           profile.groups.map((g) => (
-            <Pressable
-              key={g.id}
-              style={styles.groupRow}
-              onPress={() => onSelectGroup(g.id)}
-            >
+            <Pressable key={g.id} style={styles.groupRow} onPress={() => onSelectGroup(g.id)}>
               <Text style={styles.groupName}>{g.name}</Text>
               <Text style={styles.meta}>
                 {g.groupRole} · {g.visibility}

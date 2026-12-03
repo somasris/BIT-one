@@ -78,9 +78,7 @@ export function GroupsDirectoryScreen({
         >
           <Text
             style={
-              status === 'archived'
-                ? authStyles.primaryButtonText
-                : authStyles.secondaryButtonText
+              status === 'archived' ? authStyles.primaryButtonText : authStyles.secondaryButtonText
             }
           >
             {status === 'archived' ? 'Archived' : 'Active'}
@@ -112,11 +110,7 @@ export function GroupsDirectoryScreen({
         </View>
       ) : (
         groupsQuery.data.items.map((group) => (
-          <Pressable
-            key={group.id}
-            style={authStyles.card}
-            onPress={() => onSelectGroup(group.id)}
-          >
+          <Pressable key={group.id} style={authStyles.card} onPress={() => onSelectGroup(group.id)}>
             <Text style={styles.name}>{group.name}</Text>
             <Text style={styles.meta}>
               /{group.slug} · {group.visibility} · {group.status}

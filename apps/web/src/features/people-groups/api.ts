@@ -54,7 +54,10 @@ export const peopleGroupsApi = {
     return requestData(`/api/v1/workspaces/${workspaceId}/people${qs}`);
   },
 
-  getPersonProfile(workspaceId: string, membershipId: string): Promise<{ profile: PersonProfileDto }> {
+  getPersonProfile(
+    workspaceId: string,
+    membershipId: string,
+  ): Promise<{ profile: PersonProfileDto }> {
     return requestData(`/api/v1/workspaces/${workspaceId}/people/${membershipId}`);
   },
 

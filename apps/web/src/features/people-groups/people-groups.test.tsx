@@ -55,7 +55,9 @@ describe('@bitone/web people-groups UI', () => {
           jobTitle: 'Staff Engineer',
           department: 'Platform',
           location: 'Remote',
-          roles: [{ assignmentId: 'a-1', roleId: 'r-1', roleKey: 'workspace_member', roleName: 'Member' }],
+          roles: [
+            { assignmentId: 'a-1', roleId: 'r-1', roleKey: 'workspace_member', roleName: 'Member' },
+          ],
           groupCount: 2,
           joinedAt: new Date().toISOString(),
         },
@@ -113,10 +115,7 @@ describe('@bitone/web people-groups UI', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'My Groups' }));
     await waitFor(() => {
-      expect(listSpy).toHaveBeenCalledWith(
-        'ws-1',
-        expect.objectContaining({ membership: 'mine' }),
-      );
+      expect(listSpy).toHaveBeenCalledWith('ws-1', expect.objectContaining({ membership: 'mine' }));
     });
   });
 

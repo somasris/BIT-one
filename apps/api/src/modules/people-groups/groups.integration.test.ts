@@ -150,9 +150,9 @@ describe('@bitone/api groups & access control integration (PostgreSQL)', () => {
       .get(`/api/v1/workspaces/${wsId}/people/${memberMembershipId}`)
       .set('Authorization', `Bearer ${owner.accessToken}`);
     expect(ownerViewMemberProfile.status).toBe(200);
-    expect(ownerViewMemberProfile.body.data.profile.groups.map((g: { id: string }) => g.id)).toEqual([
-      pubGroupId,
-    ]);
+    expect(
+      ownerViewMemberProfile.body.data.profile.groups.map((g: { id: string }) => g.id),
+    ).toEqual([pubGroupId]);
 
     // Member (who IS in Secret Ops) sees both groups
     const memberList = await request(app)

@@ -56,10 +56,7 @@ export function GroupDetailScreen({
   const isArchived = group.status === 'archived';
   const canEdit = group.myGroupRole === 'leader' || hasGroupUpdate;
   const actionError =
-    joinMutation.error ??
-    leaveMutation.error ??
-    archiveMutation.error ??
-    unarchiveMutation.error;
+    joinMutation.error ?? leaveMutation.error ?? archiveMutation.error ?? unarchiveMutation.error;
 
   return (
     <ScrollView contentContainerStyle={styles.container}>

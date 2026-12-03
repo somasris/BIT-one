@@ -160,8 +160,9 @@ export function PeopleDirectoryPage({ workspaceId, onNavigate }: PeopleDirectory
 
           <div className="flex items-center justify-between text-sm text-slate-600">
             <span>
-              Page {directoryQuery.data.meta.page} of {Math.max(1, directoryQuery.data.meta.totalPages)} ·{' '}
-              {directoryQuery.data.meta.total} total
+              Page {directoryQuery.data.meta.page} of{' '}
+              {Math.max(1, directoryQuery.data.meta.totalPages)} · {directoryQuery.data.meta.total}{' '}
+              total
             </span>
             <div className="flex gap-2">
               <button

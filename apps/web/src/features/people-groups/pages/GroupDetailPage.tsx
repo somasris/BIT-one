@@ -60,9 +60,7 @@ export function GroupDetailPage({ workspaceId, groupId, onNavigate }: GroupDetai
       <main className="mx-auto max-w-4xl p-6">
         <ErrorState
           title="Group not found or access denied"
-          message={
-            groupQuery.isError ? getErrorMessage(groupQuery.error) : 'Group is unavailable.'
-          }
+          message={groupQuery.isError ? getErrorMessage(groupQuery.error) : 'Group is unavailable.'}
           onRetry={() => onNavigate(`/workspaces/${workspaceId}/groups`)}
         />
       </main>
@@ -258,9 +256,7 @@ export function GroupDetailPage({ workspaceId, groupId, onNavigate }: GroupDetai
           <ErrorState
             title="Unable to load group members"
             message={
-              membersQuery.isError
-                ? getErrorMessage(membersQuery.error)
-                : 'Unable to load members.'
+              membersQuery.isError ? getErrorMessage(membersQuery.error) : 'Unable to load members.'
             }
           />
         ) : membersQuery.data.items.length === 0 ? (
