@@ -3,7 +3,7 @@
 - **Project:** BITone — The People & Work Coordination Platform
 - **Repository:** `BIT-one`
 - **Initial Workspace:** `PS Core`
-- **Overall Project Status:** **Active — Module 1 Complete; Ready for Module 2 Planning**
+- **Overall Project Status:** **Active — Module 1 Complete; Module 2 Plan Ready for Approval**
 - **Development Mode:** Iterative, one module at a time (Web + Mobile + Backend together)
 - **Last Verified Code Commit (Module 1):** `ccf612d` (`feat(mobile): add api client, query defaults, error boundary, and navigation foundation`)
 
@@ -22,7 +22,7 @@
 ## Module Tracking
 
 ### Current Module
-- **Module 1 — Platform Foundation** (`COMPLETE`) — Ready to plan **Module 2 — Authentication & Identity**
+- **Module 2 — Authentication & Identity** (`PLANNING — PENDING APPROVAL`) — Plan: [MODULE_IMPLEMENTATION_PLAN.md](../modules/02-authentication-identity/MODULE_IMPLEMENTATION_PLAN.md)
 
 ### Completed Modules
 - **Module 0: Project Foundation** (`00-project-foundation`) — **COMPLETE**
@@ -34,12 +34,12 @@
   - Verified: Shared API contracts/schemas, Prisma + PostgreSQL lifecycle, API env/logger/errors/middleware/`/health/ready`/`/api/v1`/graceful shutdown, and Web & Mobile API clients, QueryClient defaults, ErrorBoundary, feedback states, and routing/navigation shells.
 
 ### In-Progress Modules
-- None (Module 1 has not started implementation yet).
+- **Module 2: Authentication & Identity** (`02-authentication-identity`) — **Planning Complete (Pending Approval; No Code Started)**
 
 ### Pending Modules
 | Module | Name | Status |
 |---|---|---|
-| 2 | Authentication & Identity | Pending (Next to Plan) |
+| 2 | Authentication & Identity | Planned (Pending Approval) |
 | 3 | Roles & Permissions | Pending |
 | 4 | Workspace Management | Pending |
 | 5 | People & Groups | Pending |
@@ -91,5 +91,5 @@ Tracked in [DATABASE_DECISIONS.md](../database/DATABASE_DECISIONS.md):
 
 ## Next Planned Activity
 
-1. Review open decision `DB-006` (Global identity and authentication lifecycle) in [DATABASE_DECISIONS.md](../database/DATABASE_DECISIONS.md).
-2. Create the detailed Module 2 plan using [MODULE_PLANNING_TEMPLATE.md](../roadmap/MODULE_PLANNING_TEMPLATE.md) before beginning **Module 2: Authentication & Identity** implementation.
+1. Review and approve the Module 2 implementation plan ([MODULE_IMPLEMENTATION_PLAN.md](../modules/02-authentication-identity/MODULE_IMPLEMENTATION_PLAN.md)) and `DB-006` open decisions.
+2. Begin **Module 2: Authentication & Identity** implementation upon explicit user approval.
