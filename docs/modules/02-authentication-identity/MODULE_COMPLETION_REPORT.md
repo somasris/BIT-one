@@ -155,3 +155,5 @@ Mounted under `/api/v1/auth`:
 ## 13. Final Verification Status
 
 **Module 2 — Authentication & Identity: COMPLETE** (awaiting user approval before starting Module 3).
+
+*(Follow-up 2026-12-03: Upgraded `SmtpEmailSender.sendPasswordResetEmail` in `apps/api/src/lib/email.ts` with branded HTML + plain-text `buildPasswordResetEmailContent`, verified `auth.integration.test.ts` uses `EMAIL_PROVIDER=test`, added unit/integration tests for SMTP password-reset delivery and expiry, and verified live SMTP delivery via configured Nodemailer transport.)*
