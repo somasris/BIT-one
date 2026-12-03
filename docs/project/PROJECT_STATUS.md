@@ -3,9 +3,9 @@
 - **Project:** BITone — The People & Work Coordination Platform
 - **Repository:** `BIT-one`
 - **Initial Workspace:** `PS Core`
-- **Overall Project Status:** **Active — Module 2 Complete; Module 3 In Progress**
+- **Overall Project Status:** **Active — Module 3 Complete; Ready for Module 4 Planning**
 - **Development Mode:** Iterative, one module at a time (Web + Mobile + Backend together)
-- **Last Verified Code Commit (Module 2):** `3dfc534` (`feat(mobile): implement auth screens, SecureStore, and token refresh`)
+- **Last Verified Code Commit (Module 3):** `800ffd6` (`style(rbac): format module 3 files with prettier`)
 
 ---
 
@@ -22,7 +22,7 @@
 ## Module Tracking
 
 ### Current Module
-- **Module 3 — Roles & Permissions** (`IN PROGRESS`) — Plan approved; implementing Database, Shared, Backend, Web, and Mobile
+- **Module 3 — Roles & Permissions** (`COMPLETE`) — Ready to plan **Module 4 — Workspace Management** upon approval
 
 ### Completed Modules
 - **Module 0: Project Foundation** (`00-project-foundation`) — **COMPLETE**
@@ -37,15 +37,18 @@
   - Plan: [MODULE_IMPLEMENTATION_PLAN.md](../modules/02-authentication-identity/MODULE_IMPLEMENTATION_PLAN.md)
   - Report: [MODULE_COMPLETION_REPORT.md](../modules/02-authentication-identity/MODULE_COMPLETION_REPORT.md)
   - Verified: Global `User`/`AuthSession`/`PasswordResetToken` schema & migration, `crypto.scrypt` hashing, JWT + rotating refresh tokens with reuse detection, `requireAuth`, CSRF/rate-limiting, forgot/reset password, and Web + Mobile auth UI & tests.
+- **Module 3: Roles & Permissions** (`03-roles-permissions`) — **COMPLETE**
+  - Plan: [MODULE_IMPLEMENTATION_PLAN.md](../modules/03-roles-permissions/MODULE_IMPLEMENTATION_PLAN.md)
+  - Report: [MODULE_COMPLETION_REPORT.md](../modules/03-roles-permissions/MODULE_COMPLETION_REPORT.md)
+  - Verified: Scope-typed `Permission`/`Role`/`RolePermission`/`UserRoleAssignment`/`AuthorizationAuditLog` schema & migration, shared permission registry (36 permissions), evaluation engine, `requirePermission` middleware, privilege-escalation & last-admin guards, Web & Mobile permission-aware UI & tests.
 
 ### In-Progress Modules
-- None (Module 3 has not started yet).
+- None (Module 4 has not started yet).
 
 ### Pending Modules
 | Module | Name | Status |
 |---|---|---|
-| 3 | Roles & Permissions | Pending (Next to Plan) |
-| 4 | Workspace Management | Pending |
+| 4 | Workspace Management | Pending (Next to Plan) |
 | 5 | People & Groups | Pending |
 | 6 | Responsibility Management | Pending |
 | 7 | Project Management | Pending |
