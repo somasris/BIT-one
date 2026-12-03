@@ -26,11 +26,15 @@ tmp/
 temp/
 *.tmp
 
-# Build & Dependencies (generic placeholders until stack is finalized)
+# Build & Dependencies
 dist/
+dist-ssr/
 build/
 out/
 coverage/
+.turbo/
+.expo/
+*.tsbuildinfo
 node_modules/
 __pycache__/
 *.pyc

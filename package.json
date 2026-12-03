@@ -1,0 +1,19 @@
+{
+  "name": "bitone",
+  "version": "0.0.0",
+  "private": true,
+  "description": "BITone — The People & Work Coordination Platform",
+  "packageManager": "pnpm@10.32.1",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "clean": "turbo run clean"
+  }
+}
