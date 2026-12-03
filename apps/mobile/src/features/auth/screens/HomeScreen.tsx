@@ -27,7 +27,11 @@ export type AuthRoute =
   | 'group-create'
   | 'group-detail'
   | 'group-members'
-  | 'group-edit';
+  | 'group-edit'
+  | 'responsibilities-directory'
+  | 'responsibility-create'
+  | 'responsibility-detail'
+  | 'responsibility-edit';
 
 export interface HomeScreenProps {
   onNavigate: (route: AuthRoute) => void;

@@ -15,6 +15,10 @@ import { GroupMembersScreen } from '../features/people-groups/screens/GroupMembe
 import { GroupsDirectoryScreen } from '../features/people-groups/screens/GroupsDirectoryScreen';
 import { MemberProfileScreen } from '../features/people-groups/screens/MemberProfileScreen';
 import { PeopleDirectoryScreen } from '../features/people-groups/screens/PeopleDirectoryScreen';
+import { CreateResponsibilityScreen } from '../features/responsibilities/screens/CreateResponsibilityScreen';
+import { EditResponsibilityScreen } from '../features/responsibilities/screens/EditResponsibilityScreen';
+import { ResponsibilitiesDirectoryScreen } from '../features/responsibilities/screens/ResponsibilitiesDirectoryScreen';
+import { ResponsibilityDetailScreen } from '../features/responsibilities/screens/ResponsibilityDetailScreen';
 import { AssignmentsScreen } from '../features/rbac/screens/AssignmentsScreen';
 import { PermissionsScreen } from '../features/rbac/screens/PermissionsScreen';
 import { RoleDetailScreen } from '../features/rbac/screens/RoleDetailScreen';
@@ -42,6 +46,7 @@ export function AppNavigator() {
   const [selectedWorkspaceId, setSelectedWorkspaceId] = useState<string>('');
   const [selectedMembershipId, setSelectedMembershipId] = useState<string>('');
   const [selectedGroupId, setSelectedGroupId] = useState<string>('');
+  const [selectedResponsibilityId, setSelectedResponsibilityId] = useState<string>('');
 
   useEffect(() => {
     void hydrateWorkspaceId();
@@ -114,6 +119,7 @@ export function AppNavigator() {
           onBack={() => setAuthRoute('workspaces')}
           onPeople={() => setAuthRoute('people-directory')}
           onGroups={() => setAuthRoute('groups-directory')}
+          onResponsibilities={() => setAuthRoute('responsibilities-directory')}
           onMembers={() => setAuthRoute('workspace-members')}
           onInvitations={() => setAuthRoute('workspace-invitations')}
           onSettings={() => setAuthRoute('workspace-settings')}
@@ -221,6 +227,46 @@ export function AppNavigator() {
           workspaceId={currentWorkspaceId}
           groupId={selectedGroupId}
           onBack={() => setAuthRoute('group-detail')}
+        />
+      )}
+      {authRoute === 'responsibilities-directory' && (
+        <ResponsibilitiesDirectoryScreen
+          workspaceId={currentWorkspaceId}
+          onBack={() => setAuthRoute('workspace-overview')}
+          onCreateResponsibility={() => setAuthRoute('responsibility-create')}
+          onSelectResponsibility={(respId) => {
+            setSelectedResponsibilityId(respId);
+            setAuthRoute('responsibility-detail');
+          }}
+        />
+      )}
+      {authRoute === 'responsibility-create' && (
+        <CreateResponsibilityScreen
+          workspaceId={currentWorkspaceId}
+          onBack={() => setAuthRoute('responsibilities-directory')}
+          onCreated={(respId) => {
+            setSelectedResponsibilityId(respId);
+            setAuthRoute('responsibility-detail');
+          }}
+        />
+      )}
+      {authRoute === 'responsibility-detail' && (
+        <ResponsibilityDetailScreen
+          workspaceId={currentWorkspaceId}
+          responsibilityId={selectedResponsibilityId}
+          onBack={() => setAuthRoute('responsibilities-directory')}
+          onEdit={() => setAuthRoute('responsibility-edit')}
+          onSelectPerson={(membershipId) => {
+            setSelectedMembershipId(membershipId);
+            setAuthRoute('member-profile');
+          }}
+        />
+      )}
+      {authRoute === 'responsibility-edit' && (
+        <EditResponsibilityScreen
+          workspaceId={currentWorkspaceId}
+          responsibilityId={selectedResponsibilityId}
+          onBack={() => setAuthRoute('responsibility-detail')}
         />
       )}
       <StatusBar style="auto" />
