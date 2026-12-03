@@ -858,6 +858,7 @@ export const workspaceService = {
       workspaceName: workspace.name,
       roleName: role.name,
       inviterName: inviter?.displayName ?? 'A workspace administrator',
+      token: rawToken,
       acceptUrl: buildInvitationAcceptUrl(rawToken),
       expiresAt: expiresAt.toISOString(),
     });
@@ -962,6 +963,7 @@ export const workspaceService = {
       workspaceName: invitation.workspace.name,
       roleName: invitation.role.name,
       inviterName: inviter?.displayName ?? 'A workspace administrator',
+      token: rawToken,
       acceptUrl: buildInvitationAcceptUrl(rawToken),
       expiresAt: expiresAt.toISOString(),
     });

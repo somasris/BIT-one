@@ -12,6 +12,22 @@ const envSchema = z.object({
   PASSWORD_RESET_TTL_MINUTES: z.coerce.number().int().min(5).max(60).default(15),
   WEB_APP_URL: z.string().url().default('http://localhost:5173'),
   EMAIL_PROVIDER: z.enum(['dev', 'test', 'smtp']).default('dev'),
+  SMTP_HOST: z.string().trim().min(1).optional(),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
+  SMTP_SECURE: z
+    .preprocess((val) => {
+      if (typeof val === 'boolean') return val;
+      if (typeof val === 'string') {
+        const normalized = val.trim().toLowerCase();
+        if (normalized === 'true' || normalized === '1') return true;
+        if (normalized === 'false' || normalized === '0' || normalized === '') return false;
+      }
+      return val;
+    }, z.boolean())
+    .default(false),
+  SMTP_USER: z.string().trim().min(1).optional(),
+  SMTP_PASSWORD: z.string().min(1).optional(),
+  SMTP_FROM: z.string().trim().min(1).optional(),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;
