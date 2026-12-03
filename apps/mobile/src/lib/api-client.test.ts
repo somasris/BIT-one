@@ -7,10 +7,22 @@ describe('@bitone/mobile env and apiRequest', () => {
     vi.restoreAllMocks();
   });
 
-  it('parses EXPO_PUBLIC_API_URL with localhost fallback', () => {
+  it('parses EXPO_PUBLIC_API_URL with localhost fallback and device host resolution', () => {
     expect(parseMobileEnv({}).EXPO_PUBLIC_API_URL).toBe('http://localhost:4000');
+    expect(parseMobileEnv({}, { devHostUri: '192.168.1.42:8081' }).EXPO_PUBLIC_API_URL).toBe(
+      'http://192.168.1.42:4000',
+    );
     expect(
-      parseMobileEnv({ EXPO_PUBLIC_API_URL: 'http://10.0.2.2:4000' }).EXPO_PUBLIC_API_URL,
+      parseMobileEnv(
+        { EXPO_PUBLIC_API_URL: 'http://localhost:4000' },
+        { devHostUri: '192.168.1.42:8081' },
+      ).EXPO_PUBLIC_API_URL,
+    ).toBe('http://192.168.1.42:4000');
+    expect(
+      parseMobileEnv(
+        { EXPO_PUBLIC_API_URL: 'http://10.0.2.2:4000' },
+        { devHostUri: '192.168.1.42:8081' },
+      ).EXPO_PUBLIC_API_URL,
     ).toBe('http://10.0.2.2:4000');
   });
 
