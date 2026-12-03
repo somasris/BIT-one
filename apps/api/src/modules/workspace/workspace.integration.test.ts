@@ -168,7 +168,8 @@ describe('@bitone/api workspace module integration (PostgreSQL)', () => {
 
     const captured = getCapturedInvitationEmails();
     expect(captured).toHaveLength(1);
-    const token = extractTokenFromAcceptUrl(captured[0]!.acceptUrl);
+    const token = extractTokenFromAcceptUrl(captured[0]!.acceptUrl ?? '');
+    expect(captured[0]!.token).toBe(token);
     expect(token.length).toBeGreaterThan(16);
 
     // Intruder (wrong email) cannot accept

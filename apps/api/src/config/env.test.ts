@@ -21,4 +21,32 @@ describe('@bitone/api env validation', () => {
     const parsed = parseEnv({ NODE_ENV: 'test' });
     expect(parsed.DATABASE_URL).toContain('bitone_test');
   });
+
+  it('parses SMTP configuration with safe boolean handling', () => {
+    const parsed = parseEnv({
+      NODE_ENV: 'production',
+      DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/bitone',
+      JWT_ACCESS_SECRET: 'a-very-long-production-secret-at-least-32-chars',
+      EMAIL_PROVIDER: 'smtp',
+      SMTP_HOST: 'smtp.example.com',
+      SMTP_PORT: '465',
+      SMTP_SECURE: 'true',
+      SMTP_USER: 'mailer@example.com',
+      SMTP_PASSWORD: 'secret-password',
+      SMTP_FROM: 'BITone <noreply@example.com>',
+    });
+
+    expect(parsed.EMAIL_PROVIDER).toBe('smtp');
+    expect(parsed.SMTP_HOST).toBe('smtp.example.com');
+    expect(parsed.SMTP_PORT).toBe(465);
+    expect(parsed.SMTP_SECURE).toBe(true);
+    expect(parsed.SMTP_FROM).toBe('BITone <noreply@example.com>');
+
+    const falseSecure = parseEnv({
+      NODE_ENV: 'development',
+      DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/bitone',
+      SMTP_SECURE: 'false',
+    });
+    expect(falseSecure.SMTP_SECURE).toBe(false);
+  });
 });
