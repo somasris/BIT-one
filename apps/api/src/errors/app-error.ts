@@ -31,6 +31,26 @@ export class BadRequestError extends AppError {
   }
 }
 
+export class UnauthorizedError extends AppError {
+  constructor(message = 'Authentication required', details?: unknown) {
+    super(message, {
+      statusCode: 401,
+      code: ERROR_CODES.UNAUTHORIZED,
+      details,
+    });
+  }
+}
+
+export class ForbiddenError extends AppError {
+  constructor(message = 'Access denied', details?: unknown) {
+    super(message, {
+      statusCode: 403,
+      code: ERROR_CODES.FORBIDDEN,
+      details,
+    });
+  }
+}
+
 export class NotFoundError extends AppError {
   constructor(message = 'Resource not found', details?: unknown) {
     super(message, {
@@ -46,6 +66,16 @@ export class ConflictError extends AppError {
     super(message, {
       statusCode: 409,
       code: ERROR_CODES.CONFLICT,
+      details,
+    });
+  }
+}
+
+export class TooManyRequestsError extends AppError {
+  constructor(message = 'Too many requests, please try again later', details?: unknown) {
+    super(message, {
+      statusCode: 429,
+      code: ERROR_CODES.RATE_LIMITED,
       details,
     });
   }

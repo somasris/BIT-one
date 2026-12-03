@@ -6,6 +6,12 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
   CORS_ORIGIN: z.string().min(1).default('http://localhost:5173'),
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
+  JWT_ACCESS_SECRET: z.string().min(32, 'JWT_ACCESS_SECRET must be at least 32 characters'),
+  JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().min(60).max(3600).default(900),
+  REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(30),
+  PASSWORD_RESET_TTL_MINUTES: z.coerce.number().int().min(5).max(60).default(15),
+  WEB_APP_URL: z.string().url().default('http://localhost:5173'),
+  EMAIL_PROVIDER: z.enum(['dev', 'test', 'smtp']).default('dev'),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;
@@ -20,6 +26,12 @@ export function parseEnv(rawEnv: Record<string, string | undefined>): AppEnv {
       (nodeEnv === 'test'
         ? 'postgresql://postgres:postgres@localhost:5432/bitone_test?schema=public'
         : undefined),
+    JWT_ACCESS_SECRET:
+      rawEnv.JWT_ACCESS_SECRET ??
+      (nodeEnv !== 'production' ? 'bitone-dev-test-jwt-access-secret-min-32-chars' : undefined),
+    EMAIL_PROVIDER:
+      rawEnv.EMAIL_PROVIDER ??
+      (nodeEnv === 'test' ? 'test' : nodeEnv === 'production' ? 'smtp' : 'dev'),
   };
 
   return envSchema.parse(normalizedEnv);
