@@ -22,7 +22,8 @@
 ## Module Tracking
 
 ### Current Module
-- **Module 0 — Project Foundation** (`COMPLETE`) — Ready to plan **Module 1 — Platform Foundation**
+- **Module 0 — Project Foundation** (`COMPLETE`)
+- **Module 1 — Platform Foundation** (`PLANNED — Awaiting Approval`): [MODULE_IMPLEMENTATION_PLAN.md](../modules/01-platform-foundation/MODULE_IMPLEMENTATION_PLAN.md)
 
 ### Completed Modules
 - **Module 0: Project Foundation** (`00-project-foundation`) — **COMPLETE**
@@ -88,5 +89,5 @@ Tracked in [DATABASE_DECISIONS.md](../database/DATABASE_DECISIONS.md):
 
 ## Next Planned Activity
 
-1. Resolve any required technical/database decisions for the platform foundation (including `DB-003` evaluation planning).
-2. Create the detailed Module 1 plan using [MODULE_PLANNING_TEMPLATE.md](../roadmap/MODULE_PLANNING_TEMPLATE.md) before beginning **Module 1: Platform Foundation** implementation.
+1. Review and approve [Module 1 Implementation Plan](../modules/01-platform-foundation/MODULE_IMPLEMENTATION_PLAN.md) and its open questions (Web/Mobile routing library choice and local PostgreSQL provisioning).
+2. Begin **Module 1: Platform Foundation** implementation only after explicit approval.
