@@ -1,5 +1,7 @@
 import { APP_NAME, INITIAL_WORKSPACE_NAME } from '@bitone/types';
 import { useAuthStore } from '../../../stores/auth.store';
+import { Can } from '../../rbac/components/Can';
+import { useEffectivePermissionsQuery } from '../../rbac/hooks';
 import { useLogoutMutation } from '../hooks';
 
 export interface HomePageProps {
@@ -9,11 +11,14 @@ export interface HomePageProps {
 export function HomePage({ onNavigate }: HomePageProps) {
   const user = useAuthStore((s) => s.user);
   const logoutMutation = useLogoutMutation();
+  const effectiveQuery = useEffectivePermissionsQuery();
 
   const handleLogout = async () => {
     await logoutMutation.mutateAsync();
     onNavigate('/login');
   };
+
+  const permissionCount = effectiveQuery.data?.permissions.length ?? 0;
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-slate-50 p-6 text-slate-900">
@@ -34,7 +39,8 @@ export function HomePage({ onNavigate }: HomePageProps) {
           Signed in as <span className="font-semibold">{user?.displayName}</span> ({user?.email}).
         </p>
         <p className="mt-1 text-xs text-slate-500">
-          Global User Identity active. Workspace roles and memberships will be added in Modules 3–4.
+          Active platform permissions: <span className="font-semibold">{permissionCount}</span>.
+          Workspace memberships will be added in Module 4.
         </p>
 
         <div className="mt-6 flex flex-wrap gap-3">
@@ -45,6 +51,24 @@ export function HomePage({ onNavigate }: HomePageProps) {
           >
             Account &amp; Sessions
           </button>
+          <Can anyOf={['role:read', 'permission:read']}>
+            <button
+              type="button"
+              onClick={() => onNavigate('/roles')}
+              className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            >
+              Roles &amp; Permissions
+            </button>
+          </Can>
+          <Can permission="role:assign">
+            <button
+              type="button"
+              onClick={() => onNavigate('/access/assignments')}
+              className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            >
+              Role Assignments
+            </button>
+          </Can>
           <button
             type="button"
             onClick={handleLogout}

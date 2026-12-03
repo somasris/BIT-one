@@ -7,6 +7,9 @@ import { HomePage } from '../features/auth/pages/HomePage';
 import { LoginPage } from '../features/auth/pages/LoginPage';
 import { RegisterPage } from '../features/auth/pages/RegisterPage';
 import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage';
+import { AssignmentsPage } from '../features/rbac/pages/AssignmentsPage';
+import { RoleDetailPage } from '../features/rbac/pages/RoleDetailPage';
+import { RolesPage } from '../features/rbac/pages/RolesPage';
 import { useAuthStore } from '../stores/auth.store';
 
 function ProtectedRoute({
@@ -148,6 +151,33 @@ export function AppRouter() {
     return (
       <ProtectedRoute onNavigate={navigate}>
         <AccountPage onNavigate={navigate} />
+      </ProtectedRoute>
+    );
+  }
+
+  if (pathname === '/roles') {
+    return (
+      <ProtectedRoute onNavigate={navigate}>
+        <RolesPage onNavigate={navigate} />
+      </ProtectedRoute>
+    );
+  }
+
+  if (pathname.startsWith('/roles/')) {
+    const roleId = pathname.slice('/roles/'.length).trim();
+    if (roleId) {
+      return (
+        <ProtectedRoute onNavigate={navigate}>
+          <RoleDetailPage roleId={roleId} onNavigate={navigate} />
+        </ProtectedRoute>
+      );
+    }
+  }
+
+  if (pathname === '/access/assignments') {
+    return (
+      <ProtectedRoute onNavigate={navigate}>
+        <AssignmentsPage onNavigate={navigate} />
       </ProtectedRoute>
     );
   }
