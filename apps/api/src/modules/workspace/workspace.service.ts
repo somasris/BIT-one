@@ -715,6 +715,13 @@ export const workspaceService = {
         data: { revokedAt: new Date() },
       });
 
+      await tx.groupMembership.deleteMany({
+        where: {
+          workspaceId: context.workspaceId,
+          membershipId: target.id,
+        },
+      });
+
       await recordAudit(tx, {
         actorUserId: context.userId,
         action: 'workspace.member_removed',
@@ -747,6 +754,13 @@ export const workspaceService = {
           revokedAt: null,
         },
         data: { revokedAt: new Date() },
+      });
+
+      await tx.groupMembership.deleteMany({
+        where: {
+          workspaceId: context.workspaceId,
+          membershipId: context.membershipId,
+        },
       });
 
       await recordAudit(tx, {

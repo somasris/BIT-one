@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { authRouter } from '../../modules/auth/auth.routes.js';
+import { peopleGroupsRouter } from '../../modules/people-groups/people-groups.routes.js';
 import { rbacRouter } from '../../modules/rbac/rbac.routes.js';
 import { workspaceRouter } from '../../modules/workspace/workspace.routes.js';
 import { healthRouter } from '../health.routes.js';
@@ -10,3 +11,4 @@ v1Router.use(healthRouter);
 v1Router.use('/auth', authRouter);
 v1Router.use(rbacRouter);
 v1Router.use(workspaceRouter);
+v1Router.use(peopleGroupsRouter);
