@@ -28,8 +28,11 @@ model User {
   workspaceMemberships   WorkspaceMembership[]
   sentInvitations        WorkspaceInvitation[]   @relation("WorkspaceInvitationInvitedBy")
   acceptedInvitations    WorkspaceInvitation[]   @relation("WorkspaceInvitationAcceptedBy")
-  createdGroups          Group[]                 @relation("GroupCreatedBy")
-  addedGroupMemberships  GroupMembership[]       @relation("GroupMembershipAddedBy")
+  createdGroups              Group[]                    @relation("GroupCreatedBy")
+  addedGroupMemberships      GroupMembership[]          @relation("GroupMembershipAddedBy")
+  createdResponsibilities    Responsibility[]           @relation("ResponsibilityCreatedBy")
+  assignedResponsibilities   ResponsibilityAssignment[] @relation("ResponsibilityAssignedBy")
+  endedResponsibilities      ResponsibilityAssignment[] @relation("ResponsibilityEndedBy")
 
   @@map("users")
 }
@@ -188,8 +191,9 @@ model Workspace {
   createdBy   User?                 @relation("WorkspaceCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
   settings    WorkspaceSettings?
   memberships WorkspaceMembership[]
-  invitations WorkspaceInvitation[]
-  groups      Group[]
+  invitations      WorkspaceInvitation[]
+  groups           Group[]
+  responsibilities Responsibility[]
 
   @@index([status])
   @@index([createdAt])
@@ -225,9 +229,10 @@ model WorkspaceMembership {
   createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz
   updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz
 
-  workspace        Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  groupMemberships GroupMembership[]
+  workspace                Workspace                  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user                     User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  groupMemberships         GroupMembership[]
+  responsibilityAssignments ResponsibilityAssignment[]
 
   @@unique([workspaceId, userId])
   @@unique([workspaceId, id])
@@ -307,4 +312,66 @@ model GroupMembership {
   @@index([workspaceId, membershipId])
   @@index([workspaceId, groupId, role])
   @@map("group_memberships")
+}
+
+// Module 6: Responsibility Management
+
+model Responsibility {
+  id                     String    @id @default(uuid()) @db.Uuid
+  workspaceId            String    @map("workspace_id") @db.Uuid
+  name                   String
+  slug                   String
+  description            String?
+  category               String    @default("operational")
+  typeLabel              String?   @map("type_label")
+  scopeType              String    @default("workspace") @map("scope_type")
+  scopeId                String?   @map("scope_id") @db.Uuid
+  status                 String    @default("active")
+  allowMultipleAssignees Boolean   @default(true) @map("allow_multiple_assignees")
+  createdByUserId        String?   @map("created_by_user_id") @db.Uuid
+  archivedAt             DateTime? @map("archived_at") @db.Timestamptz
+  createdAt              DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt              DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  workspace   Workspace                  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdBy   User?                      @relation("ResponsibilityCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  assignments ResponsibilityAssignment[]
+
+  @@unique([workspaceId, slug])
+  @@unique([workspaceId, id])
+  @@index([workspaceId, status])
+  @@index([workspaceId, scopeType, scopeId])
+  @@index([workspaceId, category])
+  @@map("responsibilities")
+}
+
+model ResponsibilityAssignment {
+  id                          String    @id @default(uuid()) @db.Uuid
+  workspaceId                 String    @map("workspace_id") @db.Uuid
+  responsibilityId            String    @map("responsibility_id") @db.Uuid
+  membershipId                String    @map("membership_id") @db.Uuid
+  isInCharge                  Boolean   @default(false) @map("is_in_charge")
+  status                      String    @default("active")
+  startsAt                    DateTime  @default(now()) @map("starts_at") @db.Timestamptz
+  endsAt                      DateTime? @map("ends_at") @db.Timestamptz
+  endedAt                     DateTime? @map("ended_at") @db.Timestamptz
+  endReason                   String?   @map("end_reason")
+  notes                       String?
+  assignedByUserId            String?   @map("assigned_by_user_id") @db.Uuid
+  endedByUserId               String?   @map("ended_by_user_id") @db.Uuid
+  transferredFromAssignmentId String?   @map("transferred_from_assignment_id") @db.Uuid
+  createdAt                   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt                   DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  responsibility      Responsibility             @relation(fields: [workspaceId, responsibilityId], references: [workspaceId, id], onDelete: Cascade)
+  workspaceMembership WorkspaceMembership        @relation(fields: [workspaceId, membershipId], references: [workspaceId, id], onDelete: Cascade)
+  assignedBy          User?                      @relation("ResponsibilityAssignedBy", fields: [assignedByUserId], references: [id], onDelete: SetNull)
+  endedBy             User?                      @relation("ResponsibilityEndedBy", fields: [endedByUserId], references: [id], onDelete: SetNull)
+  transferredFrom     ResponsibilityAssignment?  @relation("ResponsibilityTransferChain", fields: [transferredFromAssignmentId], references: [id], onDelete: SetNull)
+  transferredTo       ResponsibilityAssignment[] @relation("ResponsibilityTransferChain")
+
+  @@index([workspaceId, responsibilityId, status])
+  @@index([workspaceId, membershipId, status])
+  @@index([workspaceId, isInCharge, status])
+  @@map("responsibility_assignments")
 }
