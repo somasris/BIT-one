@@ -1,6 +1,19 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('expo-secure-store', () => ({
+  getItemAsync: vi.fn().mockResolvedValue(null),
+  setItemAsync: vi.fn().mockResolvedValue(undefined),
+  deleteItemAsync: vi.fn().mockResolvedValue(undefined),
+}));
+
 import { parseMobileEnv } from '../config/env';
-import { ApiClientError, apiRequest } from './api-client';
+import {
+  ApiClientError,
+  apiRequest,
+  getMobileAccessToken,
+  setMobileAccessToken,
+} from './api-client';
+import type { SecureTokenStorage } from './token-storage';
 
 describe('@bitone/mobile env and apiRequest', () => {
   afterEach(() => {
@@ -66,5 +79,70 @@ describe('@bitone/mobile env and apiRequest', () => {
     await expect(
       apiRequest('/health', { baseUrl: 'http://localhost:4000' }),
     ).rejects.toBeInstanceOf(ApiClientError);
+  });
+
+  it('performs single-flight refresh with SecureTokenStorage and rotates tokens', async () => {
+    let storedRefresh: string | null = 'old-refresh-token';
+    const mockStorage: SecureTokenStorage = {
+      getRefreshToken: async () => storedRefresh,
+      setRefreshToken: async (token) => {
+        storedRefresh = token;
+      },
+      clearRefreshToken: async () => {
+        storedRefresh = null;
+      },
+    };
+
+    setMobileAccessToken('expired-access');
+    let refreshCalls = 0;
+    let meCalls = 0;
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.endsWith('/api/v1/auth/refresh')) {
+        refreshCalls += 1;
+        return new Response(
+          JSON.stringify({
+            data: {
+              tokens: {
+                accessToken: 'new-access',
+                refreshToken: 'new-refresh-token',
+              },
+            },
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        );
+      }
+
+      meCalls += 1;
+      if (meCalls <= 2) {
+        return new Response(JSON.stringify({ code: 'UNAUTHORIZED', message: 'Expired' }), {
+          status: 401,
+          headers: { 'content-type': 'application/json' },
+        });
+      }
+
+      return new Response(JSON.stringify({ data: { user: { id: 'm1' } } }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    });
+
+    const [r1, r2] = await Promise.all([
+      apiRequest<{ data: { user: { id: string } } }>('/api/v1/auth/me', {
+        baseUrl: 'http://localhost:4000',
+        tokenStorage: mockStorage,
+      }),
+      apiRequest<{ data: { user: { id: string } } }>('/api/v1/auth/me', {
+        baseUrl: 'http://localhost:4000',
+        tokenStorage: mockStorage,
+      }),
+    ]);
+
+    expect(refreshCalls).toBe(1);
+    expect(storedRefresh).toBe('new-refresh-token');
+    expect(getMobileAccessToken()).toBe('new-access');
+    expect(r1.data.user.id).toBe('m1');
+    expect(r2.data.user.id).toBe('m1');
   });
 });

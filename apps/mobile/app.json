@@ -12,6 +12,9 @@
     },
     "android": {
       "package": "com.bitone.app"
-    }
+    },
+    "plugins": [
+      "expo-secure-store"
+    ]
   }
 }

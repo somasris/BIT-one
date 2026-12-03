@@ -1,44 +1,49 @@
+import { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
-import { getMobileFoundationInfo } from '../foundation';
+import { LoadingState } from '../components/FeedbackStates';
+import { useMobileAuthHydration } from '../features/auth/hooks';
+import { AccountScreen } from '../features/auth/screens/AccountScreen';
+import { ForgotPasswordScreen } from '../features/auth/screens/ForgotPasswordScreen';
+import { HomeScreen, type AuthRoute } from '../features/auth/screens/HomeScreen';
+import { LoginScreen, type UnauthRoute } from '../features/auth/screens/LoginScreen';
+import { RegisterScreen } from '../features/auth/screens/RegisterScreen';
+import { ResetPasswordScreen } from '../features/auth/screens/ResetPasswordScreen';
+import { useMobileAuthStore } from '../stores/auth.store';
 
 export function AppNavigator() {
-  const info = getMobileFoundationInfo();
+  useMobileAuthHydration();
+
+  const user = useMobileAuthStore((s) => s.user);
+  const isHydrated = useMobileAuthStore((s) => s.isHydrated);
+  const [unauthRoute, setUnauthRoute] = useState<UnauthRoute>('login');
+  const [authRoute, setAuthRoute] = useState<AuthRoute>('home');
+
+  if (!isHydrated) {
+    return (
+      <>
+        <LoadingState label="Checking session..." />
+        <StatusBar style="auto" />
+      </>
+    );
+  }
+
+  if (!user) {
+    return (
+      <>
+        {unauthRoute === 'login' && <LoginScreen onNavigate={setUnauthRoute} />}
+        {unauthRoute === 'register' && <RegisterScreen onNavigate={setUnauthRoute} />}
+        {unauthRoute === 'forgot-password' && <ForgotPasswordScreen onNavigate={setUnauthRoute} />}
+        {unauthRoute === 'reset-password' && <ResetPasswordScreen onNavigate={setUnauthRoute} />}
+        <StatusBar style="auto" />
+      </>
+    );
+  }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.workspace}>{info.workspace}</Text>
-      <Text style={styles.title}>{info.appName}</Text>
-      <Text style={styles.subtitle}>{info.status}</Text>
+    <>
+      {authRoute === 'home' && <HomeScreen onNavigate={setAuthRoute} />}
+      {authRoute === 'account' && <AccountScreen onNavigate={setAuthRoute} />}
       <StatusBar style="auto" />
-    </View>
+    </>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f8fafc',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
-  },
-  workspace: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#64748b',
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-  },
-  title: {
-    marginTop: 8,
-    fontSize: 28,
-    fontWeight: '700',
-    color: '#0f172a',
-  },
-  subtitle: {
-    marginTop: 8,
-    fontSize: 14,
-    color: '#475569',
-  },
-});
