@@ -10,6 +10,7 @@ import {
 } from '../../../components/ui';
 import { getErrorMessage } from '../../../lib/api-client';
 import { useGroupsDirectoryQuery } from '../../people-groups/hooks';
+import { useProjectsQuery } from '../../projects/hooks';
 import { useWorkspaceDetailQuery } from '../../workspace/hooks';
 import { useCreateResponsibilityMutation } from '../hooks';
 
@@ -22,18 +23,26 @@ export function CreateResponsibilityPage({
   workspaceId,
   onNavigate,
 }: CreateResponsibilityPageProps) {
+  const initialParams =
+    typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+  const initialScope = initialParams?.get('scopeType');
+  const initialScopeId = initialParams?.get('scopeId') ?? '';
+
   const [name, setName] = useState('');
   const [category, setCategory] = useState<
     'functional' | 'operational' | 'coordination' | 'governance' | 'other'
   >('operational');
   const [typeLabel, setTypeLabel] = useState('');
-  const [scopeType, setScopeType] = useState<'workspace' | 'group'>('workspace');
-  const [scopeId, setScopeId] = useState('');
+  const [scopeType, setScopeType] = useState<'workspace' | 'group' | 'project'>(
+    initialScope === 'group' || initialScope === 'project' ? initialScope : 'workspace',
+  );
+  const [scopeId, setScopeId] = useState(initialScopeId);
   const [allowMultipleAssignees, setAllowMultipleAssignees] = useState(true);
   const [description, setDescription] = useState('');
 
   const wsQuery = useWorkspaceDetailQuery(workspaceId);
   const groupsQuery = useGroupsDirectoryQuery(workspaceId, { status: 'active', limit: 100 });
+  const projectsQuery = useProjectsQuery(workspaceId, { archived: 'active', limit: 100 });
   const createMutation = useCreateResponsibilityMutation(workspaceId);
 
   const handleSubmit = async (e: FormEvent) => {
@@ -43,7 +52,7 @@ export function CreateResponsibilityPage({
       category,
       typeLabel: typeLabel.trim() || null,
       scopeType,
-      scopeId: scopeType === 'group' ? scopeId : null,
+      scopeId: scopeType === 'group' || scopeType === 'project' ? scopeId : null,
       allowMultipleAssignees,
       description: description.trim() || null,
     });
@@ -127,11 +136,15 @@ export function CreateResponsibilityPage({
               <Select
                 id="resp-scope"
                 value={scopeType}
-                onChange={(e) => setScopeType(e.target.value as 'workspace' | 'group')}
+                onChange={(e) => {
+                  setScopeType(e.target.value as 'workspace' | 'group' | 'project');
+                  setScopeId('');
+                }}
                 className="mt-1.5"
               >
                 <option value="workspace">Workspace-wide</option>
                 <option value="group">Group-scoped</option>
+                <option value="project">Project-scoped</option>
               </Select>
             </div>
             {scopeType === 'group' && (
@@ -150,6 +163,27 @@ export function CreateResponsibilityPage({
                   {(groupsQuery.data?.items ?? []).map((g) => (
                     <option key={g.id} value={g.id}>
                       {g.name} ({g.visibility})
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            )}
+            {scopeType === 'project' && (
+              <div>
+                <FieldLabel htmlFor="resp-project" required>
+                  Target Project
+                </FieldLabel>
+                <Select
+                  id="resp-project"
+                  required
+                  value={scopeId}
+                  onChange={(e) => setScopeId(e.target.value)}
+                  className="mt-1.5"
+                >
+                  <option value="">Select a project...</option>
+                  {(projectsQuery.data?.items ?? []).map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} ({p.visibility})
                     </option>
                   ))}
                 </Select>

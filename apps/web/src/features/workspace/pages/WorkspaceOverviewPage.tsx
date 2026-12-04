@@ -3,6 +3,7 @@ import {
   Briefcase,
   FolderKanban,
   Globe,
+  Layers,
   Lock,
   Mail,
   Plus,
@@ -445,6 +446,22 @@ export function WorkspaceOverviewPage({ workspaceId, onNavigate }: WorkspaceOver
                 <p className="text-xs font-semibold text-[var(--text-primary)]">People Directory</p>
                 <p className="text-[11px] text-[var(--text-muted)] truncate">
                   Browse members &amp; profiles
+                </p>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate(`/workspaces/${workspaceId}/projects`)}
+              className="flex items-center gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]/40 p-3 text-left transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] cursor-pointer"
+            >
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[var(--brand-soft)] text-[var(--brand-soft-fg)]">
+                <Layers className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-[var(--text-primary)]">Projects</p>
+                <p className="text-[11px] text-[var(--text-muted)] truncate">
+                  View &amp; manage workspace projects
                 </p>
               </div>
             </button>

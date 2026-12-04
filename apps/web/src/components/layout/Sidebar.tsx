@@ -6,6 +6,7 @@ import {
   ChevronRight,
   FolderKanban,
   KeyRound,
+  Layers,
   LayoutDashboard,
   LogOut,
   Mail,
@@ -111,6 +112,9 @@ export function Sidebar({
   const isGroups = workspaceId
     ? currentPath.startsWith(`/workspaces/${workspaceId}/groups`)
     : false;
+  const isProjects = workspaceId
+    ? currentPath.startsWith(`/workspaces/${workspaceId}/projects`)
+    : false;
   const isResponsibilities = workspaceId
     ? currentPath.startsWith(`/workspaces/${workspaceId}/responsibilities`)
     : false;
@@ -211,6 +215,13 @@ export function Sidebar({
                 active={isGroups}
                 collapsed={isCompact}
                 onClick={() => handleNav(`/workspaces/${workspaceId}/groups`)}
+              />
+              <NavItem
+                label="Projects"
+                icon={<Layers className="h-4 w-4" />}
+                active={isProjects}
+                collapsed={isCompact}
+                onClick={() => handleNav(`/workspaces/${workspaceId}/projects`)}
               />
               <NavItem
                 label="Responsibilities"

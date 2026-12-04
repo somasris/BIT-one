@@ -15,6 +15,12 @@ import { GroupDetailPage } from '../features/people-groups/pages/GroupDetailPage
 import { GroupsDirectoryPage } from '../features/people-groups/pages/GroupsDirectoryPage';
 import { MemberProfilePage } from '../features/people-groups/pages/MemberProfilePage';
 import { PeopleDirectoryPage } from '../features/people-groups/pages/PeopleDirectoryPage';
+import { CreateProjectPage } from '../features/projects/pages/CreateProjectPage';
+import { EditProjectPage } from '../features/projects/pages/EditProjectPage';
+import { ProjectMembersPage } from '../features/projects/pages/ProjectMembersPage';
+import { ProjectOverviewPage } from '../features/projects/pages/ProjectOverviewPage';
+import { ProjectResponsibilitiesPage } from '../features/projects/pages/ProjectResponsibilitiesPage';
+import { ProjectsDirectoryPage } from '../features/projects/pages/ProjectsDirectoryPage';
 import { AssignmentsPage } from '../features/rbac/pages/AssignmentsPage';
 import { PermissionsPage } from '../features/rbac/pages/PermissionsPage';
 import { RoleDetailPage } from '../features/rbac/pages/RoleDetailPage';
@@ -282,6 +288,49 @@ export function AppRouter() {
         );
       }
       return wrapProtected(<GroupsDirectoryPage workspaceId={workspaceId} onNavigate={navigate} />);
+    }
+
+    if (workspaceId && subRoute === 'projects') {
+      const projectId = parts[2];
+      const action = parts[3];
+      if (projectId === 'new') {
+        return wrapProtected(<CreateProjectPage workspaceId={workspaceId} onNavigate={navigate} />);
+      }
+      if (projectId && action === 'edit') {
+        return wrapProtected(
+          <EditProjectPage workspaceId={workspaceId} projectId={projectId} onNavigate={navigate} />,
+        );
+      }
+      if (projectId && action === 'members') {
+        return wrapProtected(
+          <ProjectMembersPage
+            workspaceId={workspaceId}
+            projectId={projectId}
+            onNavigate={navigate}
+          />,
+        );
+      }
+      if (projectId && action === 'responsibilities') {
+        return wrapProtected(
+          <ProjectResponsibilitiesPage
+            workspaceId={workspaceId}
+            projectId={projectId}
+            onNavigate={navigate}
+          />,
+        );
+      }
+      if (projectId) {
+        return wrapProtected(
+          <ProjectOverviewPage
+            workspaceId={workspaceId}
+            projectId={projectId}
+            onNavigate={navigate}
+          />,
+        );
+      }
+      return wrapProtected(
+        <ProjectsDirectoryPage workspaceId={workspaceId} onNavigate={navigate} />,
+      );
     }
 
     if (workspaceId && subRoute === 'responsibilities') {

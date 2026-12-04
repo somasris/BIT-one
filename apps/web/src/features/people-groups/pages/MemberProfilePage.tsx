@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { updateMemberProfileSchema, type UpdateMemberProfileInput } from '@bitone/shared';
-import { Briefcase, Building2, Calendar, FolderKanban, MapPin, Pencil } from 'lucide-react';
+import { Briefcase, Building2, Calendar, FolderKanban, Layers, MapPin, Pencil } from 'lucide-react';
 import {
   Badge,
   Button,
@@ -23,6 +23,7 @@ import {
 import { getErrorMessage } from '../../../lib/api-client';
 import { useAuthStore } from '../../../stores/auth.store';
 import { useHasPermission } from '../../rbac/hooks';
+import { useMemberProjectsQuery } from '../../projects/hooks';
 import { useMemberResponsibilitiesQuery } from '../../responsibilities/hooks';
 import { useWorkspaceDetailQuery } from '../../workspace/hooks';
 import { usePersonProfileQuery, useUpdatePersonProfileMutation } from '../hooks';
@@ -43,6 +44,7 @@ export function MemberProfilePage({
 
   const wsQuery = useWorkspaceDetailQuery(workspaceId);
   const profileQuery = usePersonProfileQuery(workspaceId, membershipId);
+  const memberProjectsQuery = useMemberProjectsQuery(workspaceId, membershipId);
   const responsibilitiesQuery = useMemberResponsibilitiesQuery(workspaceId, membershipId);
   const updateMutation = useUpdatePersonProfileMutation(workspaceId, membershipId);
 
@@ -236,6 +238,41 @@ export function MemberProfilePage({
                     <div className="flex items-center gap-1.5 shrink-0">
                       <StatusBadge status={g.groupRole} />
                       <StatusBadge status={g.visibility} />
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Layers className="h-4 w-4 text-[var(--text-muted)]" />
+              Projects ({memberProjectsQuery.data?.items.length ?? 0})
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {memberProjectsQuery.isLoading ? (
+              <p className="text-xs text-[var(--text-muted)]">Loading projects...</p>
+            ) : !memberProjectsQuery.data || memberProjectsQuery.data.items.length === 0 ? (
+              <p className="text-xs text-[var(--text-muted)]">No active projects.</p>
+            ) : (
+              <div className="space-y-2">
+                {memberProjectsQuery.data.items.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => onNavigate(`/workspaces/${workspaceId}/projects/${p.id}`)}
+                    className="flex w-full items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]/40 px-3 py-2 text-left transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] cursor-pointer"
+                  >
+                    <span className="truncate text-xs font-semibold text-[var(--text-primary)]">
+                      {p.name}
+                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <StatusBadge status={p.status} />
+                      <StatusBadge status={p.visibility} />
                     </div>
                   </button>
                 ))}
