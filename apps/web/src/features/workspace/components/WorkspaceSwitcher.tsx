@@ -1,11 +1,13 @@
+import { Building2, Plus } from 'lucide-react';
 import { useWorkspaceStore } from '../../../stores/workspace.store';
 import { useSwitchWorkspaceMutation, useWorkspacesQuery } from '../hooks';
 
 export interface WorkspaceSwitcherProps {
   onNavigate: (path: string) => void;
+  compact?: boolean;
 }
 
-export function WorkspaceSwitcher({ onNavigate }: WorkspaceSwitcherProps) {
+export function WorkspaceSwitcher({ onNavigate, compact = false }: WorkspaceSwitcherProps) {
   const { data: workspaces = [], isLoading } = useWorkspacesQuery();
   const activeWorkspaceId = useWorkspaceStore((s) => s.activeWorkspaceId);
   const switchMutation = useSwitchWorkspaceMutation();
@@ -17,7 +19,9 @@ export function WorkspaceSwitcher({ onNavigate }: WorkspaceSwitcherProps) {
   };
 
   if (isLoading) {
-    return <span className="text-xs text-slate-500">Loading workspaces...</span>;
+    return (
+      <div className="h-9 w-full animate-pulse rounded-lg bg-[var(--bg-surface-muted)]" />
+    );
   }
 
   if (workspaces.length === 0) {
@@ -25,9 +29,10 @@ export function WorkspaceSwitcher({ onNavigate }: WorkspaceSwitcherProps) {
       <button
         type="button"
         onClick={() => onNavigate('/workspaces/new')}
-        className="rounded-md border border-dashed border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+        className="flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-[var(--border-strong)] px-3 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] cursor-pointer"
       >
-        + Create Workspace
+        <Plus className="h-3.5 w-3.5" />
+        {!compact ? <span>Create Workspace</span> : null}
       </button>
     );
   }
@@ -38,7 +43,11 @@ export function WorkspaceSwitcher({ onNavigate }: WorkspaceSwitcherProps) {
       : workspaces[0]!.id;
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="relative flex items-center">
+      <Building2
+        aria-hidden="true"
+        className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[var(--text-muted)]"
+      />
       <label htmlFor="workspace-switcher" className="sr-only">
         Active Workspace
       </label>
@@ -48,7 +57,7 @@ export function WorkspaceSwitcher({ onNavigate }: WorkspaceSwitcherProps) {
         value={currentId}
         disabled={switchMutation.isPending}
         onChange={(e) => void handleSelect(e.target.value)}
-        className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 shadow-sm focus:border-slate-500 focus:outline-none"
+        className="h-9 w-full appearance-none rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]/70 pl-8 pr-7 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] focus:border-[var(--brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/20 cursor-pointer truncate"
       >
         {workspaces.map((ws) => (
           <option key={ws.id} value={ws.id}>
@@ -56,6 +65,12 @@ export function WorkspaceSwitcher({ onNavigate }: WorkspaceSwitcherProps) {
           </option>
         ))}
       </select>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute right-2.5 text-[10px] text-[var(--text-muted)]"
+      >
+        ▾
+      </span>
     </div>
   );
 }

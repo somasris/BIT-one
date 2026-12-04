@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { AppShell } from '../components/layout/AppShell';
+import { Button } from '../components/ui/Button';
 import { LoadingState } from '../components/ui/FeedbackStates';
 import { useAuthHydration } from '../features/auth/hooks';
 import { AccountPage } from '../features/auth/pages/AccountPage';
@@ -13,14 +15,14 @@ import { GroupDetailPage } from '../features/people-groups/pages/GroupDetailPage
 import { GroupsDirectoryPage } from '../features/people-groups/pages/GroupsDirectoryPage';
 import { MemberProfilePage } from '../features/people-groups/pages/MemberProfilePage';
 import { PeopleDirectoryPage } from '../features/people-groups/pages/PeopleDirectoryPage';
-import { CreateResponsibilityPage } from '../features/responsibilities/pages/CreateResponsibilityPage';
-import { EditResponsibilityPage } from '../features/responsibilities/pages/EditResponsibilityPage';
-import { ResponsibilitiesDirectoryPage } from '../features/responsibilities/pages/ResponsibilitiesDirectoryPage';
-import { ResponsibilityDetailPage } from '../features/responsibilities/pages/ResponsibilityDetailPage';
 import { AssignmentsPage } from '../features/rbac/pages/AssignmentsPage';
 import { PermissionsPage } from '../features/rbac/pages/PermissionsPage';
 import { RoleDetailPage } from '../features/rbac/pages/RoleDetailPage';
 import { RolesPage } from '../features/rbac/pages/RolesPage';
+import { CreateResponsibilityPage } from '../features/responsibilities/pages/CreateResponsibilityPage';
+import { EditResponsibilityPage } from '../features/responsibilities/pages/EditResponsibilityPage';
+import { ResponsibilitiesDirectoryPage } from '../features/responsibilities/pages/ResponsibilitiesDirectoryPage';
+import { ResponsibilityDetailPage } from '../features/responsibilities/pages/ResponsibilityDetailPage';
 import { AcceptInvitationPage } from '../features/workspace/pages/AcceptInvitationPage';
 import { CreateWorkspacePage } from '../features/workspace/pages/CreateWorkspacePage';
 import { WorkspaceInvitationsPage } from '../features/workspace/pages/WorkspaceInvitationsPage';
@@ -29,11 +31,16 @@ import { WorkspaceOverviewPage } from '../features/workspace/pages/WorkspaceOver
 import { WorkspaceSettingsPage } from '../features/workspace/pages/WorkspaceSettingsPage';
 import { WorkspacesPage } from '../features/workspace/pages/WorkspacesPage';
 import { useAuthStore } from '../stores/auth.store';
+import { useWorkspaceStore } from '../stores/workspace.store';
 
 function ProtectedRoute({
+  currentPath,
+  workspaceId,
   onNavigate,
   children,
 }: {
+  currentPath: string;
+  workspaceId: string | null;
   onNavigate: (path: string) => void;
   children: ReactNode;
 }) {
@@ -48,13 +55,17 @@ function ProtectedRoute({
 
   if (!isHydrated || !user) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50">
+      <main className="flex min-h-screen items-center justify-center bg-[var(--bg-app)] p-6">
         <LoadingState label="Checking session..." />
       </main>
     );
   }
 
-  return <>{children}</>;
+  return (
+    <AppShell currentPath={currentPath} workspaceId={workspaceId} onNavigate={onNavigate}>
+      {children}
+    </AppShell>
+  );
 }
 
 function PublicOnlyRoute({
@@ -75,7 +86,7 @@ function PublicOnlyRoute({
 
   if (!isHydrated) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50">
+      <main className="flex min-h-screen items-center justify-center bg-[var(--bg-app)] p-6">
         <LoadingState label="Loading..." />
       </main>
     );
@@ -90,17 +101,18 @@ function PublicOnlyRoute({
 
 function NotFoundView({ onNavigateHome }: { onNavigateHome: () => void }) {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-slate-50 p-6 text-slate-900">
-      <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
-        <h1 className="text-xl font-bold">Page Not Found</h1>
-        <p className="mt-2 text-sm text-slate-600">The requested route does not exist.</p>
-        <button
-          type="button"
-          onClick={onNavigateHome}
-          className="mt-4 rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800"
-        >
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[var(--bg-app)] p-6 text-[var(--text-primary)]">
+      <div className="w-full max-w-md rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 shadow-sm">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+          404
+        </p>
+        <h1 className="mt-1 text-xl font-semibold">Page Not Found</h1>
+        <p className="mt-2 text-sm text-[var(--text-secondary)]">
+          The requested route does not exist.
+        </p>
+        <Button size="sm" onClick={onNavigateHome} className="mt-5">
           Return Home
-        </button>
+        </Button>
       </div>
     </main>
   );
@@ -110,6 +122,7 @@ export function AppRouter() {
   useAuthHydration();
 
   const [pathname, setPathname] = useState(() => window.location.pathname || '/');
+  const storedWorkspaceId = useWorkspaceStore((s) => s.activeWorkspaceId);
 
   useEffect(() => {
     const handlePopState = () => setPathname(window.location.pathname || '/');
@@ -157,79 +170,57 @@ export function AppRouter() {
     );
   }
 
+  const routeWorkspaceMatch = pathname.startsWith('/workspaces/')
+    ? pathname.slice('/workspaces/'.length).split('/').filter(Boolean)[0]
+    : null;
+  const shellWorkspaceId =
+    routeWorkspaceMatch && routeWorkspaceMatch !== 'new'
+      ? routeWorkspaceMatch
+      : storedWorkspaceId;
+
+  const wrapProtected = (node: ReactNode) => (
+    <ProtectedRoute currentPath={pathname} workspaceId={shellWorkspaceId} onNavigate={navigate}>
+      {node}
+    </ProtectedRoute>
+  );
+
   if (pathname === '/' || pathname === '') {
-    return (
-      <ProtectedRoute onNavigate={navigate}>
-        <HomePage onNavigate={navigate} />
-      </ProtectedRoute>
-    );
+    return wrapProtected(<HomePage onNavigate={navigate} />);
   }
 
   if (pathname === '/account') {
-    return (
-      <ProtectedRoute onNavigate={navigate}>
-        <AccountPage onNavigate={navigate} />
-      </ProtectedRoute>
-    );
+    return wrapProtected(<AccountPage onNavigate={navigate} />);
   }
 
   if (pathname === '/roles') {
-    return (
-      <ProtectedRoute onNavigate={navigate}>
-        <RolesPage onNavigate={navigate} />
-      </ProtectedRoute>
-    );
+    return wrapProtected(<RolesPage onNavigate={navigate} />);
   }
 
   if (pathname === '/permissions') {
-    return (
-      <ProtectedRoute onNavigate={navigate}>
-        <PermissionsPage onNavigate={navigate} />
-      </ProtectedRoute>
-    );
+    return wrapProtected(<PermissionsPage onNavigate={navigate} />);
   }
 
   if (pathname.startsWith('/roles/')) {
     const roleId = pathname.slice('/roles/'.length).trim();
     if (roleId) {
-      return (
-        <ProtectedRoute onNavigate={navigate}>
-          <RoleDetailPage roleId={roleId} onNavigate={navigate} />
-        </ProtectedRoute>
-      );
+      return wrapProtected(<RoleDetailPage roleId={roleId} onNavigate={navigate} />);
     }
   }
 
   if (pathname === '/access/assignments') {
-    return (
-      <ProtectedRoute onNavigate={navigate}>
-        <AssignmentsPage onNavigate={navigate} />
-      </ProtectedRoute>
-    );
+    return wrapProtected(<AssignmentsPage onNavigate={navigate} />);
   }
 
   if (pathname === '/workspaces') {
-    return (
-      <ProtectedRoute onNavigate={navigate}>
-        <WorkspacesPage onNavigate={navigate} />
-      </ProtectedRoute>
-    );
+    return wrapProtected(<WorkspacesPage onNavigate={navigate} />);
   }
 
   if (pathname === '/workspaces/new') {
-    return (
-      <ProtectedRoute onNavigate={navigate}>
-        <CreateWorkspacePage onNavigate={navigate} />
-      </ProtectedRoute>
-    );
+    return wrapProtected(<CreateWorkspacePage onNavigate={navigate} />);
   }
 
   if (pathname === '/invitations/accept') {
-    return (
-      <ProtectedRoute onNavigate={navigate}>
-        <AcceptInvitationPage onNavigate={navigate} />
-      </ProtectedRoute>
-    );
+    return wrapProtected(<AcceptInvitationPage onNavigate={navigate} />);
   }
 
   if (pathname.startsWith('/workspaces/')) {
@@ -239,124 +230,84 @@ export function AppRouter() {
     const subRoute = parts[1];
 
     if (workspaceId && !subRoute) {
-      return (
-        <ProtectedRoute onNavigate={navigate}>
-          <WorkspaceOverviewPage workspaceId={workspaceId} onNavigate={navigate} />
-        </ProtectedRoute>
-      );
+      return wrapProtected(<WorkspaceOverviewPage workspaceId={workspaceId} onNavigate={navigate} />);
     }
 
     if (workspaceId && subRoute === 'settings') {
-      return (
-        <ProtectedRoute onNavigate={navigate}>
-          <WorkspaceSettingsPage workspaceId={workspaceId} onNavigate={navigate} />
-        </ProtectedRoute>
-      );
+      return wrapProtected(<WorkspaceSettingsPage workspaceId={workspaceId} onNavigate={navigate} />);
     }
 
     if (workspaceId && subRoute === 'members') {
-      return (
-        <ProtectedRoute onNavigate={navigate}>
-          <WorkspaceMembersPage workspaceId={workspaceId} onNavigate={navigate} />
-        </ProtectedRoute>
-      );
+      return wrapProtected(<WorkspaceMembersPage workspaceId={workspaceId} onNavigate={navigate} />);
     }
 
     if (workspaceId && subRoute === 'invitations') {
-      return (
-        <ProtectedRoute onNavigate={navigate}>
-          <WorkspaceInvitationsPage workspaceId={workspaceId} onNavigate={navigate} />
-        </ProtectedRoute>
+      return wrapProtected(
+        <WorkspaceInvitationsPage workspaceId={workspaceId} onNavigate={navigate} />,
       );
     }
 
     if (workspaceId && subRoute === 'people') {
       const membershipId = parts[2];
       if (membershipId) {
-        return (
-          <ProtectedRoute onNavigate={navigate}>
-            <MemberProfilePage
-              workspaceId={workspaceId}
-              membershipId={membershipId}
-              onNavigate={navigate}
-            />
-          </ProtectedRoute>
+        return wrapProtected(
+          <MemberProfilePage
+            workspaceId={workspaceId}
+            membershipId={membershipId}
+            onNavigate={navigate}
+          />,
         );
       }
-      return (
-        <ProtectedRoute onNavigate={navigate}>
-          <PeopleDirectoryPage workspaceId={workspaceId} onNavigate={navigate} />
-        </ProtectedRoute>
-      );
+      return wrapProtected(<PeopleDirectoryPage workspaceId={workspaceId} onNavigate={navigate} />);
     }
 
     if (workspaceId && subRoute === 'groups') {
       const groupId = parts[2];
       const action = parts[3];
       if (groupId === 'new') {
-        return (
-          <ProtectedRoute onNavigate={navigate}>
-            <CreateGroupPage workspaceId={workspaceId} onNavigate={navigate} />
-          </ProtectedRoute>
-        );
+        return wrapProtected(<CreateGroupPage workspaceId={workspaceId} onNavigate={navigate} />);
       }
       if (groupId && action === 'edit') {
-        return (
-          <ProtectedRoute onNavigate={navigate}>
-            <EditGroupPage workspaceId={workspaceId} groupId={groupId} onNavigate={navigate} />
-          </ProtectedRoute>
+        return wrapProtected(
+          <EditGroupPage workspaceId={workspaceId} groupId={groupId} onNavigate={navigate} />,
         );
       }
       if (groupId) {
-        return (
-          <ProtectedRoute onNavigate={navigate}>
-            <GroupDetailPage workspaceId={workspaceId} groupId={groupId} onNavigate={navigate} />
-          </ProtectedRoute>
+        return wrapProtected(
+          <GroupDetailPage workspaceId={workspaceId} groupId={groupId} onNavigate={navigate} />,
         );
       }
-      return (
-        <ProtectedRoute onNavigate={navigate}>
-          <GroupsDirectoryPage workspaceId={workspaceId} onNavigate={navigate} />
-        </ProtectedRoute>
-      );
+      return wrapProtected(<GroupsDirectoryPage workspaceId={workspaceId} onNavigate={navigate} />);
     }
 
     if (workspaceId && subRoute === 'responsibilities') {
       const responsibilityId = parts[2];
       const action = parts[3];
       if (responsibilityId === 'new') {
-        return (
-          <ProtectedRoute onNavigate={navigate}>
-            <CreateResponsibilityPage workspaceId={workspaceId} onNavigate={navigate} />
-          </ProtectedRoute>
+        return wrapProtected(
+          <CreateResponsibilityPage workspaceId={workspaceId} onNavigate={navigate} />,
         );
       }
       if (responsibilityId && action === 'edit') {
-        return (
-          <ProtectedRoute onNavigate={navigate}>
-            <EditResponsibilityPage
-              workspaceId={workspaceId}
-              responsibilityId={responsibilityId}
-              onNavigate={navigate}
-            />
-          </ProtectedRoute>
+        return wrapProtected(
+          <EditResponsibilityPage
+            workspaceId={workspaceId}
+            responsibilityId={responsibilityId}
+            onNavigate={navigate}
+          />,
         );
       }
       if (responsibilityId) {
-        return (
-          <ProtectedRoute onNavigate={navigate}>
-            <ResponsibilityDetailPage
-              workspaceId={workspaceId}
-              responsibilityId={responsibilityId}
-              onNavigate={navigate}
-            />
-          </ProtectedRoute>
+        return wrapProtected(
+          <ResponsibilityDetailPage
+            workspaceId={workspaceId}
+            responsibilityId={responsibilityId}
+            onNavigate={navigate}
+          />,
         );
       }
-      return (
-        <ProtectedRoute onNavigate={navigate}>
-          <ResponsibilitiesDirectoryPage workspaceId={workspaceId} onNavigate={navigate} />
-        </ProtectedRoute>
+      return wrapProtected(
+        <ResponsibilitiesDirectoryPage workspaceId={workspaceId} onNavigate={navigate} />,
       );
     }
   }
