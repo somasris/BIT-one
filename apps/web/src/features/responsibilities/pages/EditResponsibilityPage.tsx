@@ -1,6 +1,17 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { ErrorState, LoadingState } from '../../../components/ui/FeedbackStates';
+import {
+  Button,
+  ErrorState,
+  FieldLabel,
+  FormSection,
+  Input,
+  LoadingState,
+  PageHeader,
+  Select,
+  Textarea,
+} from '../../../components/ui';
 import { getErrorMessage } from '../../../lib/api-client';
+import { useWorkspaceDetailQuery } from '../../workspace/hooks';
 import { useResponsibilityDetailQuery, useUpdateResponsibilityMutation } from '../hooks';
 
 export interface EditResponsibilityPageProps {
@@ -14,6 +25,7 @@ export function EditResponsibilityPage({
   responsibilityId,
   onNavigate,
 }: EditResponsibilityPageProps) {
+  const wsQuery = useWorkspaceDetailQuery(workspaceId);
   const detailQuery = useResponsibilityDetailQuery(workspaceId, responsibilityId);
   const updateMutation = useUpdateResponsibilityMutation(workspaceId, responsibilityId);
 
@@ -41,21 +53,15 @@ export function EditResponsibilityPage({
   }, [detailQuery.data]);
 
   if (detailQuery.isLoading) {
-    return (
-      <main className="mx-auto max-w-2xl p-6">
-        <LoadingState label="Loading responsibility..." />
-      </main>
-    );
+    return <LoadingState label="Loading responsibility..." />;
   }
 
   if (detailQuery.isError || !detailQuery.data) {
     return (
-      <main className="mx-auto max-w-2xl p-6">
-        <ErrorState
-          title="Could not load responsibility"
-          message={getErrorMessage(detailQuery.error)}
-        />
-      </main>
+      <ErrorState
+        title="Could not load responsibility"
+        message={getErrorMessage(detailQuery.error)}
+      />
     );
   }
 
@@ -72,115 +78,139 @@ export function EditResponsibilityPage({
     onNavigate(`/workspaces/${workspaceId}/responsibilities/${responsibilityId}`);
   };
 
+  const workspaceName = wsQuery.data?.name ?? 'Workspace';
+
   return (
-    <main className="mx-auto max-w-2xl space-y-6 p-6 text-slate-900">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Edit Responsibility</h1>
-        <button
-          type="button"
-          onClick={() =>
-            onNavigate(`/workspaces/${workspaceId}/responsibilities/${responsibilityId}`)
-          }
-          className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-        >
-          Cancel
-        </button>
-      </div>
+    <div className="mx-auto max-w-2xl space-y-6">
+      <PageHeader
+        title="Edit Responsibility"
+        description={`Update configuration for ${detailQuery.data.responsibility.name}.`}
+        breadcrumbs={[
+          { label: workspaceName, onClick: () => onNavigate(`/workspaces/${workspaceId}`) },
+          {
+            label: 'Responsibilities',
+            onClick: () => onNavigate(`/workspaces/${workspaceId}/responsibilities`),
+          },
+          {
+            label: detailQuery.data.responsibility.name,
+            onClick: () =>
+              onNavigate(`/workspaces/${workspaceId}/responsibilities/${responsibilityId}`),
+          },
+          { label: 'Edit' },
+        ]}
+      />
 
-      <form
-        onSubmit={(e) => void handleSubmit(e)}
-        className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
-      >
-        <div>
-          <label className="block text-xs font-medium text-slate-700">Name</label>
-          <input
-            type="text"
-            required
-            minLength={2}
-            maxLength={100}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-          />
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-3">
+      <FormSection title="Responsibility Settings">
+        <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-slate-700">Category</label>
-            <select
-              value={category}
-              onChange={(e) =>
-                setCategory(
-                  e.target.value as
-                    'functional' | 'operational' | 'coordination' | 'governance' | 'other',
-                )
-              }
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-            >
-              <option value="functional">Functional</option>
-              <option value="operational">Operational</option>
-              <option value="coordination">Coordination</option>
-              <option value="governance">Governance</option>
-              <option value="other">Other</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-700">Type Label</label>
-            <input
+            <FieldLabel htmlFor="edit-resp-name" required>
+              Name
+            </FieldLabel>
+            <Input
+              id="edit-resp-name"
               type="text"
-              maxLength={60}
-              value={typeLabel}
-              onChange={(e) => setTypeLabel(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+              required
+              minLength={2}
+              maxLength={100}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="mt-1.5"
             />
           </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-700">Status</label>
-            <select
-              value={status}
-              onChange={(e) => setStatus(e.target.value as 'active' | 'inactive')}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-            >
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
-            </select>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div>
+              <FieldLabel htmlFor="edit-resp-category">Category</FieldLabel>
+              <Select
+                id="edit-resp-category"
+                value={category}
+                onChange={(e) =>
+                  setCategory(
+                    e.target.value as
+                      | 'functional'
+                      | 'operational'
+                      | 'coordination'
+                      | 'governance'
+                      | 'other',
+                  )
+                }
+                className="mt-1.5"
+              >
+                <option value="functional">Functional</option>
+                <option value="operational">Operational</option>
+                <option value="coordination">Coordination</option>
+                <option value="governance">Governance</option>
+                <option value="other">Other</option>
+              </Select>
+            </div>
+            <div>
+              <FieldLabel htmlFor="edit-resp-type">Type Label</FieldLabel>
+              <Input
+                id="edit-resp-type"
+                type="text"
+                maxLength={60}
+                value={typeLabel}
+                onChange={(e) => setTypeLabel(e.target.value)}
+                className="mt-1.5"
+              />
+            </div>
+            <div>
+              <FieldLabel htmlFor="edit-resp-status">Status</FieldLabel>
+              <Select
+                id="edit-resp-status"
+                value={status}
+                onChange={(e) => setStatus(e.target.value as 'active' | 'inactive')}
+                className="mt-1.5"
+              >
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </Select>
+            </div>
           </div>
-        </div>
 
-        <label className="flex items-center gap-2 text-sm text-slate-700">
-          <input
-            type="checkbox"
-            checked={allowMultipleAssignees}
-            onChange={(e) => setAllowMultipleAssignees(e.target.checked)}
-          />
-          Allow multiple assignees
-        </label>
+          <label className="flex items-center gap-2.5 text-sm text-[var(--text-primary)] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={allowMultipleAssignees}
+              onChange={(e) => setAllowMultipleAssignees(e.target.checked)}
+              className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--brand-primary)]"
+            />
+            <span>Allow multiple assignees</span>
+          </label>
 
-        <div>
-          <label className="block text-xs font-medium text-slate-700">Description</label>
-          <textarea
-            rows={3}
-            maxLength={500}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-          />
-        </div>
+          <div>
+            <FieldLabel htmlFor="edit-resp-description">Description</FieldLabel>
+            <Textarea
+              id="edit-resp-description"
+              rows={3}
+              maxLength={500}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="mt-1.5"
+            />
+          </div>
 
-        {updateMutation.isError && (
-          <p className="rounded-md bg-red-50 p-2 text-xs text-red-700">
-            {getErrorMessage(updateMutation.error)}
-          </p>
-        )}
+          {updateMutation.isError && (
+            <p className="text-sm text-[var(--status-danger-fg)]" role="alert">
+              {getErrorMessage(updateMutation.error)}
+            </p>
+          )}
 
-        <button
-          type="submit"
-          disabled={updateMutation.isPending}
-          className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
-        >
-          {updateMutation.isPending ? 'Saving...' : 'Save Changes'}
-        </button>
-      </form>
-    </main>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button
+              variant="outline"
+              onClick={() =>
+                onNavigate(`/workspaces/${workspaceId}/responsibilities/${responsibilityId}`)
+              }
+            >
+              Cancel
+            </Button>
+            <Button type="submit" loading={updateMutation.isPending}>
+              {updateMutation.isPending ? 'Saving...' : 'Save Changes'}
+            </Button>
+          </div>
+        </form>
+      </FormSection>
+    </div>
   );
 }

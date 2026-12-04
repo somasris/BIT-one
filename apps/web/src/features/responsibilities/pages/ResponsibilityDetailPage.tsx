@@ -1,8 +1,29 @@
 import { useState, type FormEvent } from 'react';
-import { EmptyState, ErrorState, LoadingState } from '../../../components/ui/FeedbackStates';
+import { Archive, ArchiveRestore, ArrowRightLeft, Info, Pencil, UserPlus } from 'lucide-react';
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  ConfirmDialog,
+  EmptyState,
+  ErrorState,
+  FieldLabel,
+  FormSection,
+  Input,
+  LoadingState,
+  PageHeader,
+  Select,
+  StatusBadge,
+  UserAvatar,
+} from '../../../components/ui';
 import { getErrorMessage } from '../../../lib/api-client';
 import { usePeopleDirectoryQuery } from '../../people-groups/hooks';
 import { Can } from '../../rbac/components/Can';
+import { useWorkspaceDetailQuery } from '../../workspace/hooks';
 import {
   useArchiveResponsibilityMutation,
   useAssignResponsibilityMutation,
@@ -31,7 +52,10 @@ export function ResponsibilityDetailPage({
 
   const [transferringAssignmentId, setTransferringAssignmentId] = useState<string | null>(null);
   const [transferTargetId, setTransferTargetId] = useState('');
+  const [confirmArchive, setConfirmArchive] = useState(false);
+  const [assignmentToEnd, setAssignmentToEnd] = useState<{ id: string; name: string } | null>(null);
 
+  const wsQuery = useWorkspaceDetailQuery(workspaceId);
   const detailQuery = useResponsibilityDetailQuery(workspaceId, responsibilityId);
   const assignmentsQuery = useResponsibilityAssignmentsQuery(
     workspaceId,
@@ -47,27 +71,22 @@ export function ResponsibilityDetailPage({
   const endMutation = useEndResponsibilityAssignmentMutation(workspaceId, responsibilityId);
 
   if (detailQuery.isLoading) {
-    return (
-      <main className="mx-auto max-w-4xl p-6">
-        <LoadingState label="Loading responsibility..." />
-      </main>
-    );
+    return <LoadingState label="Loading responsibility..." />;
   }
 
   if (detailQuery.isError || !detailQuery.data) {
     return (
-      <main className="mx-auto max-w-4xl p-6">
-        <ErrorState
-          title="Could not load responsibility"
-          message={getErrorMessage(detailQuery.error)}
-          onRetry={() => void detailQuery.refetch()}
-        />
-      </main>
+      <ErrorState
+        title="Could not load responsibility"
+        message={getErrorMessage(detailQuery.error)}
+        onRetry={() => void detailQuery.refetch()}
+      />
     );
   }
 
   const resp = detailQuery.data.responsibility;
   const members = peopleQuery.data?.items ?? [];
+  const workspaceName = wsQuery.data?.name ?? 'Workspace';
 
   const handleAssign = async (e: FormEvent) => {
     e.preventDefault();
@@ -94,254 +113,309 @@ export function ResponsibilityDetailPage({
   };
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 p-6 text-slate-900">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold">{resp.name}</h1>
-            <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
-              {resp.category}
-            </span>
-            <span className="rounded bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700">
+    <div className="space-y-6">
+      <PageHeader
+        title={resp.name}
+        description={resp.description ?? undefined}
+        breadcrumbs={[
+          { label: workspaceName, onClick: () => onNavigate(`/workspaces/${workspaceId}`) },
+          {
+            label: 'Responsibilities',
+            onClick: () => onNavigate(`/workspaces/${workspaceId}/responsibilities`),
+          },
+          { label: 'Details' },
+        ]}
+        badges={
+          <>
+            <Badge variant="neutral">{resp.category}</Badge>
+            <Badge variant={resp.scopeType === 'group' ? 'brand' : 'neutral'}>
               {resp.scopeType === 'group' && resp.scopeName
                 ? `Group: ${resp.scopeName}`
                 : 'Workspace'}
-            </span>
-            <span className="rounded bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">
-              {resp.status}
-            </span>
-          </div>
-          {resp.description && <p className="text-sm text-slate-600">{resp.description}</p>}
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => onNavigate(`/workspaces/${workspaceId}/responsibilities`)}
-            className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-          >
-            Back
-          </button>
+            </Badge>
+            <StatusBadge status={resp.status} />
+          </>
+        }
+        actions={
           <Can permission="responsibility:assign" scopeType="workspace" scopeId={workspaceId}>
             {resp.status !== 'archived' ? (
               <>
-                <button
-                  type="button"
+                <Button
+                  variant="outline"
+                  size="sm"
+                  leftIcon={<Pencil className="h-3.5 w-3.5" />}
                   onClick={() =>
                     onNavigate(`/workspaces/${workspaceId}/responsibilities/${resp.id}/edit`)
                   }
-                  className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
                 >
                   Edit
-                </button>
-                <button
-                  type="button"
-                  disabled={archiveMutation.isPending}
-                  onClick={() => void archiveMutation.mutateAsync()}
-                  className="rounded-md border border-red-300 bg-white px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50"
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  leftIcon={<Archive className="h-3.5 w-3.5" />}
+                  className="text-[var(--status-danger-fg)] border-[var(--status-danger-border)] hover:bg-[var(--status-danger-bg)]"
+                  loading={archiveMutation.isPending}
+                  onClick={() => setConfirmArchive(true)}
                 >
                   Archive
-                </button>
+                </Button>
               </>
             ) : (
-              <button
-                type="button"
-                disabled={unarchiveMutation.isPending}
+              <Button
+                size="sm"
+                leftIcon={<ArchiveRestore className="h-3.5 w-3.5" />}
+                loading={unarchiveMutation.isPending}
                 onClick={() => void unarchiveMutation.mutateAsync()}
-                className="rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800"
               >
                 Unarchive
-              </button>
+              </Button>
             )}
           </Can>
-        </div>
+        }
+      />
+
+      {/* In-Charge Clarification Banner */}
+      <div className="flex items-start gap-2.5 rounded-xl border border-[var(--status-info-border)] bg-[var(--status-info-bg)]/60 px-4 py-3 text-xs text-[var(--status-info-fg)]">
+        <Info className="mt-0.5 h-4 w-4 shrink-0" />
+        <p>
+          <strong>Operational Accountability:</strong> The In-Charge designation identifies the
+          primary operational lead for this responsibility and does not grant workspace Admin or
+          RBAC privileges.
+        </p>
       </div>
 
       <Can permission="responsibility:assign" scopeType="workspace" scopeId={workspaceId}>
         {resp.status === 'active' && (
-          <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <h2 className="text-sm font-semibold text-slate-900">Assign Member</h2>
-            <form onSubmit={(e) => void handleAssign(e)} className="mt-3 grid gap-3 sm:grid-cols-4">
-              <select
-                required
-                value={selectedMembershipId}
-                onChange={(e) => setSelectedMembershipId(e.target.value)}
-                className="rounded-md border border-slate-300 px-3 py-1.5 text-sm sm:col-span-2"
-              >
-                <option value="">Select workspace member...</option>
-                {members.map((m) => (
-                  <option key={m.membershipId} value={m.membershipId}>
-                    {m.displayName} ({m.email})
-                  </option>
-                ))}
-              </select>
-              <label className="flex items-center gap-2 text-xs text-slate-700">
-                <input
-                  type="checkbox"
-                  checked={isInCharge}
-                  onChange={(e) => setIsInCharge(e.target.checked)}
+          <FormSection
+            title="Assign Member"
+            description="Assign a workspace member to this responsibility and optionally mark them In-Charge."
+          >
+            <form onSubmit={(e) => void handleAssign(e)} className="grid gap-3 sm:grid-cols-4">
+              <div className="sm:col-span-2">
+                <FieldLabel htmlFor="assign-member-select">Member</FieldLabel>
+                <Select
+                  id="assign-member-select"
+                  required
+                  value={selectedMembershipId}
+                  onChange={(e) => setSelectedMembershipId(e.target.value)}
+                  className="mt-1.5"
+                >
+                  <option value="">Select workspace member...</option>
+                  {members.map((m) => (
+                    <option key={m.membershipId} value={m.membershipId}>
+                      {m.displayName} ({m.email})
+                    </option>
+                  ))}
+                </Select>
+              </div>
+              <div className="flex items-end pb-2">
+                <label className="flex items-center gap-2 text-xs font-medium text-[var(--text-primary)] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={isInCharge}
+                    onChange={(e) => setIsInCharge(e.target.checked)}
+                    className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--brand-primary)]"
+                  />
+                  <span>Mark as In-Charge</span>
+                </label>
+              </div>
+              <div className="flex items-end">
+                <Button
+                  type="submit"
+                  leftIcon={<UserPlus className="h-3.5 w-3.5" />}
+                  loading={assignMutation.isPending}
+                  className="w-full"
+                >
+                  {assignMutation.isPending ? 'Assigning...' : 'Assign'}
+                </Button>
+              </div>
+              <div className="sm:col-span-4">
+                <Input
+                  type="text"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Optional assignment notes..."
                 />
-                Mark as In-Charge
-              </label>
-              <button
-                type="submit"
-                disabled={assignMutation.isPending}
-                className="rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50"
-              >
-                {assignMutation.isPending ? 'Assigning...' : 'Assign'}
-              </button>
-              <input
-                type="text"
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder="Optional assignment notes..."
-                className="rounded-md border border-slate-300 px-3 py-1.5 text-sm sm:col-span-4"
-              />
+              </div>
             </form>
             {assignMutation.isError && (
-              <p className="mt-2 text-xs text-red-700">{getErrorMessage(assignMutation.error)}</p>
+              <p className="text-xs text-[var(--status-danger-fg)]" role="alert">
+                {getErrorMessage(assignMutation.error)}
+              </p>
             )}
-          </section>
+          </FormSection>
         )}
       </Can>
 
-      <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-slate-900">Assignments</h2>
-          <label className="flex items-center gap-2 text-xs text-slate-600">
+      <Card>
+        <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0">
+          <div>
+            <CardTitle>Assignments</CardTitle>
+            <CardDescription>
+              {resp.activeAssigneeCount} active{' '}
+              {resp.activeAssigneeCount === 1 ? 'assignee' : 'assignees'}
+            </CardDescription>
+          </div>
+          <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)] cursor-pointer">
             <input
               type="checkbox"
               checked={includeHistory}
               onChange={(e) => setIncludeHistory(e.target.checked)}
+              className="h-3.5 w-3.5 rounded border-[var(--border-strong)] accent-[var(--brand-primary)]"
             />
-            Include ended &amp; transferred history
+            <span>Include ended &amp; transferred history</span>
           </label>
-        </div>
+        </CardHeader>
 
-        {assignmentsQuery.isLoading && <LoadingState label="Loading assignments..." />}
+        <CardContent>
+          {assignmentsQuery.isLoading ? (
+            <LoadingState label="Loading assignments..." />
+          ) : assignmentsQuery.data && assignmentsQuery.data.items.length === 0 ? (
+            <EmptyState
+              title="No assignments"
+              description="No members are currently assigned to this responsibility."
+            />
+          ) : assignmentsQuery.data && assignmentsQuery.data.items.length > 0 ? (
+            <ul className="divide-y divide-[var(--border-subtle)]">
+              {assignmentsQuery.data.items.map((a) => (
+                <li key={a.id} className="space-y-2 py-3.5 first:pt-0 last:pb-0">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <UserAvatar name={a.displayName} size="sm" />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onNavigate(`/workspaces/${workspaceId}/people/${a.membershipId}`)
+                        }
+                        className="text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--brand-primary)] hover:underline cursor-pointer"
+                      >
+                        {a.displayName}
+                      </button>
+                      {a.isInCharge ? <Badge variant="info">In-Charge</Badge> : null}
+                      <StatusBadge status={a.status} />
+                      {a.membershipStatus === 'suspended' ? (
+                        <Badge variant="danger">Member Suspended</Badge>
+                      ) : null}
+                    </div>
 
-        {assignmentsQuery.data && assignmentsQuery.data.items.length === 0 && (
-          <EmptyState
-            title="No assignments"
-            description="No members are currently assigned to this responsibility."
-          />
-        )}
-
-        {assignmentsQuery.data && assignmentsQuery.data.items.length > 0 && (
-          <ul className="divide-y divide-slate-100">
-            {assignmentsQuery.data.items.map((a) => (
-              <li key={a.id} className="space-y-2 py-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onNavigate(`/workspaces/${workspaceId}/people/${a.membershipId}`)
-                      }
-                      className="text-sm font-semibold text-slate-900 hover:underline"
+                    <Can
+                      permission="responsibility:assign"
+                      scopeType="workspace"
+                      scopeId={workspaceId}
                     >
-                      {a.displayName}
-                    </button>
-                    {a.isInCharge && (
-                      <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">
-                        In-Charge
-                      </span>
-                    )}
-                    <span className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-700">
-                      {a.status}
-                    </span>
-                    {a.membershipStatus === 'suspended' && (
-                      <span className="rounded bg-red-100 px-2 py-0.5 text-xs text-red-700">
-                        Member Suspended
-                      </span>
-                    )}
+                      {(a.status === 'active' || a.status === 'scheduled') &&
+                        resp.status === 'active' && (
+                          <div className="flex items-center gap-1.5">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              leftIcon={<ArrowRightLeft className="h-3 w-3" />}
+                              onClick={() => {
+                                setTransferringAssignmentId(a.id);
+                                setTransferTargetId('');
+                              }}
+                            >
+                              Transfer
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="text-[var(--status-danger-fg)] hover:bg-[var(--status-danger-bg)]"
+                              disabled={endMutation.isPending}
+                              onClick={() =>
+                                setAssignmentToEnd({ id: a.id, name: a.displayName })
+                              }
+                            >
+                              End
+                            </Button>
+                          </div>
+                        )}
+                    </Can>
                   </div>
 
-                  <Can
-                    permission="responsibility:assign"
-                    scopeType="workspace"
-                    scopeId={workspaceId}
-                  >
-                    {(a.status === 'active' || a.status === 'scheduled') &&
-                      resp.status === 'active' && (
-                        <div className="flex gap-2">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setTransferringAssignmentId(a.id);
-                              setTransferTargetId('');
-                            }}
-                            className="rounded border border-slate-300 px-2 py-1 text-xs text-slate-700 hover:bg-slate-50"
-                          >
-                            Transfer
-                          </button>
-                          <button
-                            type="button"
-                            disabled={endMutation.isPending}
-                            onClick={() =>
-                              void endMutation.mutateAsync({
-                                assignmentId: a.id,
-                                body: { reason: 'manual_end' },
-                              })
-                            }
-                            className="rounded border border-red-300 px-2 py-1 text-xs text-red-700 hover:bg-red-50"
-                          >
-                            End
-                          </button>
-                        </div>
+                  {a.notes ? (
+                    <p className="pl-9 text-xs text-[var(--text-secondary)]">{a.notes}</p>
+                  ) : null}
+                  {a.endReason ? (
+                    <p className="pl-9 text-xs text-[var(--text-muted)]">
+                      End reason: {a.endReason}
+                    </p>
+                  ) : null}
+
+                  {transferringAssignmentId === a.id && (
+                    <form
+                      onSubmit={(e) => void handleTransfer(e)}
+                      className="ml-9 mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]/60 p-2.5"
+                    >
+                      <Select
+                        required
+                        value={transferTargetId}
+                        onChange={(e) => setTransferTargetId(e.target.value)}
+                        className="h-8 w-auto min-w-[200px] text-xs"
+                      >
+                        <option value="">Transfer to member...</option>
+                        {members
+                          .filter((m) => m.membershipId !== a.membershipId)
+                          .map((m) => (
+                            <option key={m.membershipId} value={m.membershipId}>
+                              {m.displayName}
+                            </option>
+                          ))}
+                      </Select>
+                      <Button type="submit" size="sm" loading={transferMutation.isPending}>
+                        Confirm Transfer
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setTransferringAssignmentId(null)}
+                      >
+                        Cancel
+                      </Button>
+                      {transferMutation.isError && (
+                        <span className="text-xs text-[var(--status-danger-fg)]">
+                          {getErrorMessage(transferMutation.error)}
+                        </span>
                       )}
-                  </Can>
-                </div>
+                    </form>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </CardContent>
+      </Card>
 
-                {a.notes && <p className="text-xs text-slate-600">{a.notes}</p>}
-                {a.endReason && <p className="text-xs text-slate-500">End reason: {a.endReason}</p>}
+      <ConfirmDialog
+        open={confirmArchive}
+        title="Archive Responsibility"
+        description={`Archive "${resp.name}"? Active assignments will be preserved as read-only until unarchived.`}
+        confirmLabel="Archive Responsibility"
+        loading={archiveMutation.isPending}
+        onCancel={() => setConfirmArchive(false)}
+        onConfirm={() => {
+          void archiveMutation.mutateAsync().then(() => setConfirmArchive(false));
+        }}
+      />
 
-                {transferringAssignmentId === a.id && (
-                  <form
-                    onSubmit={(e) => void handleTransfer(e)}
-                    className="mt-2 flex flex-wrap items-center gap-2 rounded-md bg-slate-50 p-2"
-                  >
-                    <select
-                      required
-                      value={transferTargetId}
-                      onChange={(e) => setTransferTargetId(e.target.value)}
-                      className="rounded border border-slate-300 bg-white px-2 py-1 text-xs"
-                    >
-                      <option value="">Transfer to member...</option>
-                      {members
-                        .filter((m) => m.membershipId !== a.membershipId)
-                        .map((m) => (
-                          <option key={m.membershipId} value={m.membershipId}>
-                            {m.displayName}
-                          </option>
-                        ))}
-                    </select>
-                    <button
-                      type="submit"
-                      disabled={transferMutation.isPending}
-                      className="rounded bg-slate-900 px-2 py-1 text-xs font-medium text-white"
-                    >
-                      Confirm Transfer
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setTransferringAssignmentId(null)}
-                      className="rounded border border-slate-300 px-2 py-1 text-xs"
-                    >
-                      Cancel
-                    </button>
-                    {transferMutation.isError && (
-                      <span className="text-xs text-red-700">
-                        {getErrorMessage(transferMutation.error)}
-                      </span>
-                    )}
-                  </form>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    </main>
+      <ConfirmDialog
+        open={Boolean(assignmentToEnd)}
+        title="End Assignment"
+        description={`End ${assignmentToEnd?.name ?? 'this member'}'s active assignment to "${resp.name}"?`}
+        confirmLabel="End Assignment"
+        loading={endMutation.isPending}
+        onCancel={() => setAssignmentToEnd(null)}
+        onConfirm={() => {
+          if (!assignmentToEnd) return;
+          void endMutation
+            .mutateAsync({
+              assignmentId: assignmentToEnd.id,
+              body: { reason: 'manual_end' },
+            })
+            .then(() => setAssignmentToEnd(null));
+        }}
+      />
+    </div>
   );
 }
