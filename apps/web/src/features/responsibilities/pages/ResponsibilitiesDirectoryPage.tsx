@@ -40,12 +40,7 @@ export function ResponsibilitiesDirectoryPage({
   const query = useResponsibilitiesQuery(workspaceId, {
     q: q.trim() || undefined,
     category: (category || undefined) as
-      | 'functional'
-      | 'operational'
-      | 'coordination'
-      | 'governance'
-      | 'other'
-      | undefined,
+      'functional' | 'operational' | 'coordination' | 'governance' | 'other' | undefined,
     scopeType: scopeType || undefined,
     status,
     unassignedOnly: unassignedOnly || undefined,
@@ -216,7 +211,9 @@ export function ResponsibilitiesDirectoryPage({
                     {item.inCharge ? (
                       <Badge variant="info">In-Charge: {item.inCharge.displayName}</Badge>
                     ) : (
-                      <span className="text-xs text-[var(--text-muted)]">No In-Charge assigned</span>
+                      <span className="text-xs text-[var(--text-muted)]">
+                        No In-Charge assigned
+                      </span>
                     )}
                   </div>
                   <span className="inline-flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">

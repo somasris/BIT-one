@@ -300,7 +300,10 @@ export function GroupDetailPage({ workspaceId, groupId, onNavigate }: GroupDetai
           title="Add Member"
           description="Assign an active workspace member to this group as a member or leader."
         >
-          <form onSubmit={(e) => void handleAddMember(e)} className="flex flex-wrap items-end gap-3">
+          <form
+            onSubmit={(e) => void handleAddMember(e)}
+            className="flex flex-wrap items-end gap-3"
+          >
             <div className="min-w-[220px] flex-1">
               <FieldLabel htmlFor="add-member-select">Workspace Member</FieldLabel>
               <Select
@@ -404,9 +407,7 @@ export function GroupDetailPage({ workspaceId, groupId, onNavigate }: GroupDetai
                 <button
                   key={r.id}
                   type="button"
-                  onClick={() =>
-                    onNavigate(`/workspaces/${workspaceId}/responsibilities/${r.id}`)
-                  }
+                  onClick={() => onNavigate(`/workspaces/${workspaceId}/responsibilities/${r.id}`)}
                   className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]/40 px-3 py-2.5 text-left transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] cursor-pointer"
                 >
                   <span className="truncate text-xs font-semibold text-[var(--text-primary)]">

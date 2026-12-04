@@ -1,12 +1,4 @@
-import {
-  ArrowRight,
-  Building2,
-  KeyRound,
-  LogOut,
-  Plus,
-  ShieldCheck,
-  UserCog,
-} from 'lucide-react';
+import { ArrowRight, Building2, KeyRound, LogOut, Plus, ShieldCheck, UserCog } from 'lucide-react';
 import {
   Badge,
   Button,
@@ -50,16 +42,14 @@ export function HomePage({ onNavigate }: HomePageProps) {
   const targetWorkspaceId =
     activeWorkspaceId && workspaces.some((w) => w.id === activeWorkspaceId)
       ? activeWorkspaceId
-      : workspaces[0]?.id ?? null;
+      : (workspaces[0]?.id ?? null);
 
   return (
     <div className="space-y-6">
       <PageHeader
         title={`Welcome, ${user?.displayName ?? 'there'}`}
         description="Select a workspace to coordinate people, groups, and operational responsibilities."
-        badges={
-          <StatusBadge status="active" label="Authenticated" />
-        }
+        badges={<StatusBadge status="active" label="Authenticated" />}
         actions={
           <>
             {targetWorkspaceId ? (
@@ -114,9 +104,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
 
             <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]/50 px-3 py-2.5 text-xs text-[var(--text-secondary)]">
               {effectiveQuery.isError ? (
-                <span className="text-[var(--status-danger-fg)]">
-                  Unable to load permissions.
-                </span>
+                <span className="text-[var(--status-danger-fg)]">Unable to load permissions.</span>
               ) : (
                 <>
                   Active platform permissions:{' '}
@@ -148,11 +136,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
               <CardTitle>Your Workspaces</CardTitle>
               <CardDescription>Jump into any workspace you belong to</CardDescription>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onNavigate('/workspaces')}
-            >
+            <Button variant="outline" size="sm" onClick={() => onNavigate('/workspaces')}>
               Workspaces
             </Button>
           </CardHeader>
@@ -202,7 +186,9 @@ export function HomePage({ onNavigate }: HomePageProps) {
         <Card>
           <CardHeader>
             <CardTitle>Platform Administration</CardTitle>
-            <CardDescription>RBAC roles, permission registry, and access assignments</CardDescription>
+            <CardDescription>
+              RBAC roles, permission registry, and access assignments
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex flex-wrap gap-2.5">

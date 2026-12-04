@@ -85,16 +85,12 @@ export function WorkspaceInvitationsPage({
     {
       key: 'email',
       header: 'Email',
-      render: (inv) => (
-        <span className="font-medium text-[var(--text-primary)]">{inv.email}</span>
-      ),
+      render: (inv) => <span className="font-medium text-[var(--text-primary)]">{inv.email}</span>,
     },
     {
       key: 'role',
       header: 'Role',
-      render: (inv) => (
-        <span className="text-xs text-[var(--text-secondary)]">{inv.roleName}</span>
-      ),
+      render: (inv) => <span className="text-xs text-[var(--text-secondary)]">{inv.roleName}</span>,
     },
     {
       key: 'status',
@@ -142,7 +138,10 @@ export function WorkspaceInvitationsPage({
         ]}
       />
 
-      <FormSection title="Send Invitation" description="New collaborators receive an email link to join this workspace.">
+      <FormSection
+        title="Send Invitation"
+        description="New collaborators receive an email link to join this workspace."
+      >
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-wrap items-end gap-3">
           <div className="min-w-[240px] flex-1">
             <FieldLabel htmlFor="invite-email" required>

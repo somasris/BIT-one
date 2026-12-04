@@ -30,10 +30,7 @@ import {
 } from '../../../components/ui';
 import { getErrorMessage } from '../../../lib/api-client';
 import { useAuthStore } from '../../../stores/auth.store';
-import {
-  useGroupsDirectoryQuery,
-  usePeopleDirectoryQuery,
-} from '../../people-groups/hooks';
+import { useGroupsDirectoryQuery, usePeopleDirectoryQuery } from '../../people-groups/hooks';
 import { Can } from '../../rbac/components/Can';
 import { useHasPermission } from '../../rbac/hooks';
 import { useResponsibilitiesQuery } from '../../responsibilities/hooks';
@@ -175,7 +172,10 @@ export function WorkspaceOverviewPage({ workspaceId, onNavigate }: WorkspaceOver
       />
 
       {/* B. Overview Statistics (real API data only) */}
-      <section aria-label="Workspace statistics" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section
+        aria-label="Workspace statistics"
+        className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+      >
         <StatCard
           label="Active Members"
           value={activeMembersTotal}

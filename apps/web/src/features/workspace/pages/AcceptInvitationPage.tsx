@@ -1,11 +1,5 @@
 import { useState } from 'react';
-import {
-  Button,
-  FieldLabel,
-  FormSection,
-  Input,
-  PageHeader,
-} from '../../../components/ui';
+import { Button, FieldLabel, FormSection, Input, PageHeader } from '../../../components/ui';
 import { getErrorMessage } from '../../../lib/api-client';
 import { useAcceptInvitationMutation, useRejectInvitationMutation } from '../hooks';
 
@@ -79,11 +73,7 @@ export function AcceptInvitationPage({ onNavigate }: AcceptInvitationPageProps) 
           )}
 
           <div className="flex flex-wrap items-center gap-2 pt-1">
-            <Button
-              type="submit"
-              disabled={!token.trim()}
-              loading={acceptMutation.isPending}
-            >
+            <Button type="submit" disabled={!token.trim()} loading={acceptMutation.isPending}>
               {acceptMutation.isPending ? 'Accepting...' : 'Accept Invitation'}
             </Button>
             <Button

@@ -45,13 +45,7 @@ export function SearchInput({
   );
 }
 
-export function FilterBar({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+export function FilterBar({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div
       className={cn(

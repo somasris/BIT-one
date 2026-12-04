@@ -68,10 +68,7 @@ export function WorkspacesPage({ onNavigate }: WorkspacesPageProps) {
       <PageHeader
         title="Workspaces"
         description="Select an active workspace or create a new coordination space."
-        breadcrumbs={[
-          { label: 'Home', onClick: () => onNavigate('/') },
-          { label: 'Workspaces' },
-        ]}
+        breadcrumbs={[{ label: 'Home', onClick: () => onNavigate('/') }, { label: 'Workspaces' }]}
         actions={
           <>
             <Button

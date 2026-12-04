@@ -127,11 +127,7 @@ export function EditResponsibilityPage({
                 onChange={(e) =>
                   setCategory(
                     e.target.value as
-                      | 'functional'
-                      | 'operational'
-                      | 'coordination'
-                      | 'governance'
-                      | 'other',
+                      'functional' | 'operational' | 'coordination' | 'governance' | 'other',
                   )
                 }
                 className="mt-1.5"

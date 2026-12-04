@@ -19,9 +19,7 @@ export function WorkspaceSwitcher({ onNavigate, compact = false }: WorkspaceSwit
   };
 
   if (isLoading) {
-    return (
-      <div className="h-9 w-full animate-pulse rounded-lg bg-[var(--bg-surface-muted)]" />
-    );
+    return <div className="h-9 w-full animate-pulse rounded-lg bg-[var(--bg-surface-muted)]" />;
   }
 
   if (workspaces.length === 0) {

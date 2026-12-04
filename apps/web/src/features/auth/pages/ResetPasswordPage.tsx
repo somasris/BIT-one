@@ -103,11 +103,7 @@ export function ResetPasswordPage({ onNavigate }: ResetPasswordPageProps) {
           <FieldError message={errors.confirmPassword?.message} />
         </div>
 
-        <Button
-          type="submit"
-          loading={isSubmitting || resetMutation.isPending}
-          className="w-full"
-        >
+        <Button type="submit" loading={isSubmitting || resetMutation.isPending} className="w-full">
           {resetMutation.isPending ? 'Resetting...' : 'Reset password'}
         </Button>
 

@@ -98,11 +98,7 @@ export function LoginPage({ onNavigate }: LoginPageProps) {
           <FieldError message={errors.password?.message} />
         </div>
 
-        <Button
-          type="submit"
-          loading={isSubmitting || loginMutation.isPending}
-          className="w-full"
-        >
+        <Button type="submit" loading={isSubmitting || loginMutation.isPending} className="w-full">
           {loginMutation.isPending ? 'Signing in...' : 'Sign in'}
         </Button>
 

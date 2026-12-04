@@ -323,9 +323,7 @@ export function ResponsibilityDetailPage({
                               size="sm"
                               className="text-[var(--status-danger-fg)] hover:bg-[var(--status-danger-bg)]"
                               disabled={endMutation.isPending}
-                              onClick={() =>
-                                setAssignmentToEnd({ id: a.id, name: a.displayName })
-                              }
+                              onClick={() => setAssignmentToEnd({ id: a.id, name: a.displayName })}
                             >
                               End
                             </Button>

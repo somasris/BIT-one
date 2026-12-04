@@ -8,12 +8,7 @@ export interface DropdownMenuProps {
   className?: string;
 }
 
-export function DropdownMenu({
-  trigger,
-  children,
-  align = 'right',
-  className,
-}: DropdownMenuProps) {
+export function DropdownMenu({ trigger, children, align = 'right', className }: DropdownMenuProps) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 

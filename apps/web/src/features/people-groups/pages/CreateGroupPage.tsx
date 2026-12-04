@@ -55,7 +55,10 @@ export function CreateGroupPage({ workspaceId, onNavigate }: CreateGroupPageProp
         ]}
       />
 
-      <FormSection title="Group Details" description="Set group name, description, and visibility policy.">
+      <FormSection
+        title="Group Details"
+        description="Set group name, description, and visibility policy."
+      >
         <form onSubmit={(e) => void onSubmit(e)} className="space-y-4">
           {createMutation.isError && (
             <p className="text-sm text-[var(--status-danger-fg)]" role="alert">

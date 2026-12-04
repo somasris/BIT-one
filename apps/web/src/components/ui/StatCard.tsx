@@ -33,9 +33,7 @@ export function StatCard({
         <p className="mt-1.5 text-2xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">
           {value}
         </p>
-        {helper ? (
-          <p className="mt-1 text-xs text-[var(--text-muted)] truncate">{helper}</p>
-        ) : null}
+        {helper ? <p className="mt-1 text-xs text-[var(--text-muted)] truncate">{helper}</p> : null}
       </div>
       {icon ? (
         <div

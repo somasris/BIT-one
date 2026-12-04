@@ -166,7 +166,10 @@ export function MemberProfilePage({
       </Card>
 
       {isEditing ? (
-        <FormSection title="Edit Workspace Profile" description="Update job title, department, location, and bio.">
+        <FormSection
+          title="Edit Workspace Profile"
+          description="Update job title, department, location, and bio."
+        >
           <form onSubmit={(e) => void onSubmit(e)} className="space-y-4">
             {updateMutation.isError && (
               <p className="text-sm text-[var(--status-danger-fg)]" role="alert">
@@ -252,7 +255,9 @@ export function MemberProfilePage({
             {responsibilitiesQuery.isLoading ? (
               <p className="text-xs text-[var(--text-muted)]">Loading responsibilities...</p>
             ) : !responsibilitiesQuery.data || responsibilitiesQuery.data.items.length === 0 ? (
-              <p className="text-xs text-[var(--text-muted)]">No active responsibilities assigned.</p>
+              <p className="text-xs text-[var(--text-muted)]">
+                No active responsibilities assigned.
+              </p>
             ) : (
               <div className="space-y-2">
                 {responsibilitiesQuery.data.items.map((r) => (
@@ -260,7 +265,9 @@ export function MemberProfilePage({
                     key={r.id}
                     type="button"
                     onClick={() =>
-                      onNavigate(`/workspaces/${workspaceId}/responsibilities/${r.responsibilityId}`)
+                      onNavigate(
+                        `/workspaces/${workspaceId}/responsibilities/${r.responsibilityId}`,
+                      )
                     }
                     className="flex w-full items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]/40 px-3 py-2 text-left transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] cursor-pointer"
                   >

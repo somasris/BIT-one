@@ -174,9 +174,7 @@ export function AppRouter() {
     ? pathname.slice('/workspaces/'.length).split('/').filter(Boolean)[0]
     : null;
   const shellWorkspaceId =
-    routeWorkspaceMatch && routeWorkspaceMatch !== 'new'
-      ? routeWorkspaceMatch
-      : storedWorkspaceId;
+    routeWorkspaceMatch && routeWorkspaceMatch !== 'new' ? routeWorkspaceMatch : storedWorkspaceId;
 
   const wrapProtected = (node: ReactNode) => (
     <ProtectedRoute currentPath={pathname} workspaceId={shellWorkspaceId} onNavigate={navigate}>
@@ -230,15 +228,21 @@ export function AppRouter() {
     const subRoute = parts[1];
 
     if (workspaceId && !subRoute) {
-      return wrapProtected(<WorkspaceOverviewPage workspaceId={workspaceId} onNavigate={navigate} />);
+      return wrapProtected(
+        <WorkspaceOverviewPage workspaceId={workspaceId} onNavigate={navigate} />,
+      );
     }
 
     if (workspaceId && subRoute === 'settings') {
-      return wrapProtected(<WorkspaceSettingsPage workspaceId={workspaceId} onNavigate={navigate} />);
+      return wrapProtected(
+        <WorkspaceSettingsPage workspaceId={workspaceId} onNavigate={navigate} />,
+      );
     }
 
     if (workspaceId && subRoute === 'members') {
-      return wrapProtected(<WorkspaceMembersPage workspaceId={workspaceId} onNavigate={navigate} />);
+      return wrapProtected(
+        <WorkspaceMembersPage workspaceId={workspaceId} onNavigate={navigate} />,
+      );
     }
 
     if (workspaceId && subRoute === 'invitations') {

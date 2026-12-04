@@ -118,11 +118,7 @@ export function EditGroupPage({ workspaceId, groupId, onNavigate }: EditGroupPag
 
           <div>
             <FieldLabel htmlFor="edit-group-visibility">Visibility</FieldLabel>
-            <Select
-              id="edit-group-visibility"
-              {...form.register('visibility')}
-              className="mt-1.5"
-            >
+            <Select id="edit-group-visibility" {...form.register('visibility')} className="mt-1.5">
               <option value="public">Public</option>
               <option value="private">Private</option>
             </Select>

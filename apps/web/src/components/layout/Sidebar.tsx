@@ -104,9 +104,7 @@ export function Sidebar({
     onNavigate('/login');
   };
 
-  const isWorkspaceOverview = workspaceId
-    ? currentPath === `/workspaces/${workspaceId}`
-    : false;
+  const isWorkspaceOverview = workspaceId ? currentPath === `/workspaces/${workspaceId}` : false;
   const isPeople = workspaceId
     ? currentPath.startsWith(`/workspaces/${workspaceId}/people`)
     : false;
@@ -182,7 +180,10 @@ export function Sidebar({
         ) : null}
 
         {/* Navigation Sections */}
-        <nav aria-label="Main navigation" className="flex-1 overflow-y-auto px-2.5 py-3 space-y-0.5">
+        <nav
+          aria-label="Main navigation"
+          className="flex-1 overflow-y-auto px-2.5 py-3 space-y-0.5"
+        >
           {workspaceId ? (
             <>
               {!isCompact ? (
@@ -307,11 +308,7 @@ export function Sidebar({
           <NavItem
             label={resolvedTheme === 'dark' ? 'Light Mode' : 'Dark Mode'}
             icon={
-              resolvedTheme === 'dark' ? (
-                <Sun className="h-4 w-4" />
-              ) : (
-                <Moon className="h-4 w-4" />
-              )
+              resolvedTheme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />
             }
             active={false}
             collapsed={isCompact}

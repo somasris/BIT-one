@@ -99,7 +99,10 @@ export function AccountPage({ onNavigate }: AccountPageProps) {
         ]}
       />
 
-      <FormSection title="Global Profile" description="Your display name across all BITone workspaces.">
+      <FormSection
+        title="Global Profile"
+        description="Your display name across all BITone workspaces."
+      >
         <form
           onSubmit={profileForm.handleSubmit(handleProfileSubmit)}
           className="space-y-4"

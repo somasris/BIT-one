@@ -34,12 +34,7 @@ function getRouteSectionTitle(path: string): string {
   return 'BITone';
 }
 
-export function Topbar({
-  currentPath,
-  workspaceId,
-  onOpenMobileMenu,
-  onNavigate,
-}: TopbarProps) {
+export function Topbar({ currentPath, workspaceId, onOpenMobileMenu, onNavigate }: TopbarProps) {
   const user = useAuthStore((s) => s.user);
   const clearWorkspaceContext = useWorkspaceStore((s) => s.clearWorkspaceContext);
   const activeWorkspace = useWorkspaceStore((s) => s.activeWorkspace);
@@ -96,11 +91,7 @@ export function Topbar({
           onClick={toggleTheme}
           className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] cursor-pointer"
         >
-          {resolvedTheme === 'dark' ? (
-            <Sun className="h-4 w-4" />
-          ) : (
-            <Moon className="h-4 w-4" />
-          )}
+          {resolvedTheme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </button>
 
         {user ? (

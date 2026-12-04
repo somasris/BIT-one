@@ -77,11 +77,7 @@ export function ForgotPasswordPage({ onNavigate }: ForgotPasswordPageProps) {
           <FieldError message={errors.email?.message} />
         </div>
 
-        <Button
-          type="submit"
-          loading={isSubmitting || forgotMutation.isPending}
-          className="w-full"
-        >
+        <Button type="submit" loading={isSubmitting || forgotMutation.isPending} className="w-full">
           {forgotMutation.isPending ? 'Sending...' : 'Send reset link'}
         </Button>
 

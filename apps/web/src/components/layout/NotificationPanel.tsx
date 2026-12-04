@@ -65,9 +65,7 @@ export function NotificationPanel({ onNavigate }: { onNavigate: (path: string) =
             ) : count === 0 ? (
               <div className="py-6 text-center">
                 <MailCheck className="mx-auto h-6 w-6 text-[var(--text-muted)]" />
-                <p className="mt-2 text-xs font-medium text-[var(--text-primary)]">
-                  All caught up
-                </p>
+                <p className="mt-2 text-xs font-medium text-[var(--text-primary)]">All caught up</p>
                 <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
                   No pending workspace invitations.
                 </p>
