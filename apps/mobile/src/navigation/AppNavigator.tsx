@@ -15,6 +15,12 @@ import { GroupMembersScreen } from '../features/people-groups/screens/GroupMembe
 import { GroupsDirectoryScreen } from '../features/people-groups/screens/GroupsDirectoryScreen';
 import { MemberProfileScreen } from '../features/people-groups/screens/MemberProfileScreen';
 import { PeopleDirectoryScreen } from '../features/people-groups/screens/PeopleDirectoryScreen';
+import { CreateProjectScreen } from '../features/projects/screens/CreateProjectScreen';
+import { EditProjectScreen } from '../features/projects/screens/EditProjectScreen';
+import { ProjectMembersScreen } from '../features/projects/screens/ProjectMembersScreen';
+import { ProjectOverviewScreen } from '../features/projects/screens/ProjectOverviewScreen';
+import { ProjectResponsibilitiesScreen } from '../features/projects/screens/ProjectResponsibilitiesScreen';
+import { ProjectsDirectoryScreen } from '../features/projects/screens/ProjectsDirectoryScreen';
 import { CreateResponsibilityScreen } from '../features/responsibilities/screens/CreateResponsibilityScreen';
 import { EditResponsibilityScreen } from '../features/responsibilities/screens/EditResponsibilityScreen';
 import { ResponsibilitiesDirectoryScreen } from '../features/responsibilities/screens/ResponsibilitiesDirectoryScreen';
@@ -46,6 +52,7 @@ export function AppNavigator() {
   const [selectedWorkspaceId, setSelectedWorkspaceId] = useState<string>('');
   const [selectedMembershipId, setSelectedMembershipId] = useState<string>('');
   const [selectedGroupId, setSelectedGroupId] = useState<string>('');
+  const [selectedProjectId, setSelectedProjectId] = useState<string>('');
   const [selectedResponsibilityId, setSelectedResponsibilityId] = useState<string>('');
 
   useEffect(() => {
@@ -119,6 +126,7 @@ export function AppNavigator() {
           onBack={() => setAuthRoute('workspaces')}
           onPeople={() => setAuthRoute('people-directory')}
           onGroups={() => setAuthRoute('groups-directory')}
+          onProjects={() => setAuthRoute('projects-directory')}
           onResponsibilities={() => setAuthRoute('responsibilities-directory')}
           onMembers={() => setAuthRoute('workspace-members')}
           onInvitations={() => setAuthRoute('workspace-invitations')}
@@ -227,6 +235,67 @@ export function AppNavigator() {
           workspaceId={currentWorkspaceId}
           groupId={selectedGroupId}
           onBack={() => setAuthRoute('group-detail')}
+        />
+      )}
+      {authRoute === 'projects-directory' && (
+        <ProjectsDirectoryScreen
+          workspaceId={currentWorkspaceId}
+          onBack={() => setAuthRoute('workspace-overview')}
+          onCreateProject={() => setAuthRoute('project-create')}
+          onSelectProject={(projectId) => {
+            setSelectedProjectId(projectId);
+            setAuthRoute('project-overview');
+          }}
+        />
+      )}
+      {authRoute === 'project-create' && (
+        <CreateProjectScreen
+          workspaceId={currentWorkspaceId}
+          onBack={() => setAuthRoute('projects-directory')}
+          onCreated={(projectId) => {
+            setSelectedProjectId(projectId);
+            setAuthRoute('project-overview');
+          }}
+        />
+      )}
+      {authRoute === 'project-overview' && (
+        <ProjectOverviewScreen
+          workspaceId={currentWorkspaceId}
+          projectId={selectedProjectId}
+          onBack={() => setAuthRoute('projects-directory')}
+          onMembers={() => setAuthRoute('project-members')}
+          onResponsibilities={() => setAuthRoute('project-responsibilities')}
+          onEdit={() => setAuthRoute('project-edit')}
+        />
+      )}
+      {authRoute === 'project-edit' && (
+        <EditProjectScreen
+          workspaceId={currentWorkspaceId}
+          projectId={selectedProjectId}
+          onBack={() => setAuthRoute('project-overview')}
+        />
+      )}
+      {authRoute === 'project-members' && (
+        <ProjectMembersScreen
+          workspaceId={currentWorkspaceId}
+          projectId={selectedProjectId}
+          onBack={() => setAuthRoute('project-overview')}
+          onSelectPerson={(membershipId) => {
+            setSelectedMembershipId(membershipId);
+            setAuthRoute('member-profile');
+          }}
+          onLeftProject={() => setAuthRoute('projects-directory')}
+        />
+      )}
+      {authRoute === 'project-responsibilities' && (
+        <ProjectResponsibilitiesScreen
+          workspaceId={currentWorkspaceId}
+          projectId={selectedProjectId}
+          onBack={() => setAuthRoute('project-overview')}
+          onSelectResponsibility={(respId) => {
+            setSelectedResponsibilityId(respId);
+            setAuthRoute('responsibility-detail');
+          }}
         />
       )}
       {authRoute === 'responsibilities-directory' && (
