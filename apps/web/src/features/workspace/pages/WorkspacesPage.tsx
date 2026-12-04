@@ -1,4 +1,17 @@
-import { EmptyState, ErrorState, LoadingState } from '../../../components/ui/FeedbackStates';
+import { ArrowRight, Building2, Mail, Plus, Users } from 'lucide-react';
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardFooter,
+  EmptyState,
+  ErrorState,
+  LoadingSkeleton,
+  LoadingState,
+  PageHeader,
+  StatusBadge,
+} from '../../../components/ui';
 import { getErrorMessage } from '../../../lib/api-client';
 import { useWorkspaceStore } from '../../../stores/workspace.store';
 import {
@@ -30,21 +43,20 @@ export function WorkspacesPage({ onNavigate }: WorkspacesPageProps) {
 
   if (workspacesQuery.isLoading) {
     return (
-      <main className="mx-auto max-w-4xl p-6">
+      <div className="space-y-4">
         <LoadingState label="Loading workspaces..." />
-      </main>
+        <LoadingSkeleton rows={4} />
+      </div>
     );
   }
 
   if (workspacesQuery.isError) {
     return (
-      <main className="mx-auto max-w-4xl p-6">
-        <ErrorState
-          title="Unable to load workspaces"
-          message={getErrorMessage(workspacesQuery.error)}
-          onRetry={() => void workspacesQuery.refetch()}
-        />
-      </main>
+      <ErrorState
+        title="Unable to load workspaces"
+        message={getErrorMessage(workspacesQuery.error)}
+        onRetry={() => void workspacesQuery.refetch()}
+      />
     );
   }
 
@@ -52,57 +64,59 @@ export function WorkspacesPage({ onNavigate }: WorkspacesPageProps) {
   const pendingInvitations = myInvitationsQuery.data ?? [];
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 p-6 text-slate-900">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Workspaces</h1>
-          <p className="text-sm text-slate-600">
-            Select an active workspace or create a new coordination space.
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => onNavigate('/')}
-            className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-          >
-            Home
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('/workspaces/new')}
-            className="rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800"
-          >
-            New Workspace
-          </button>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Workspaces"
+        description="Select an active workspace or create a new coordination space."
+        breadcrumbs={[
+          { label: 'Home', onClick: () => onNavigate('/') },
+          { label: 'Workspaces' },
+        ]}
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              leftIcon={<Mail className="h-3.5 w-3.5" />}
+              onClick={() => onNavigate('/invitations/accept')}
+            >
+              Accept Invitation
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              leftIcon={<Plus className="h-3.5 w-3.5" />}
+              onClick={() => onNavigate('/workspaces/new')}
+            >
+              New Workspace
+            </Button>
+          </>
+        }
+      />
 
       {pendingInvitations.length > 0 && (
-        <section className="rounded-xl border border-amber-200 bg-amber-50 p-4">
-          <h2 className="text-sm font-semibold text-amber-900">
+        <section className="rounded-xl border border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] p-4">
+          <h2 className="text-sm font-semibold text-[var(--status-warning-fg)]">
             Pending Workspace Invitations ({pendingInvitations.length})
           </h2>
-          <p className="mt-1 text-xs text-amber-800">
+          <p className="mt-0.5 text-xs text-[var(--status-warning-fg)]/90">
             Check your invitation email link or open the invitation acceptance page to join.
           </p>
           <ul className="mt-3 space-y-2">
             {pendingInvitations.map((inv) => (
               <li
                 key={inv.id}
-                className="flex items-center justify-between rounded-md border border-amber-200 bg-white px-3 py-2 text-sm"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-sm"
               >
                 <div>
-                  <span className="font-medium">{inv.workspaceName}</span>{' '}
-                  <span className="text-xs text-slate-500">({inv.roleName})</span>
+                  <span className="font-medium text-[var(--text-primary)]">
+                    {inv.workspaceName}
+                  </span>{' '}
+                  <span className="text-xs text-[var(--text-secondary)]">({inv.roleName})</span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('/invitations/accept')}
-                  className="rounded bg-slate-900 px-2.5 py-1 text-xs font-medium text-white hover:bg-slate-800"
-                >
+                <Button size="sm" onClick={() => onNavigate('/invitations/accept')}>
                   Enter Token
-                </button>
+                </Button>
               </li>
             ))}
           </ul>
@@ -110,84 +124,81 @@ export function WorkspacesPage({ onNavigate }: WorkspacesPageProps) {
       )}
 
       {acceptMutation.isError && (
-        <p className="text-sm text-rose-600">{getErrorMessage(acceptMutation.error)}</p>
+        <ErrorState title="Invitation error" message={getErrorMessage(acceptMutation.error)} />
       )}
       {switchMutation.isError && (
-        <p className="text-sm text-rose-600">{getErrorMessage(switchMutation.error)}</p>
+        <ErrorState title="Switch failed" message={getErrorMessage(switchMutation.error)} />
       )}
 
       {workspaces.length === 0 ? (
         <EmptyState
+          icon={<Building2 className="h-5 w-5" />}
           title="No workspaces yet"
           description="You are not a member of any workspace yet. Create a workspace or accept an invitation to get started."
           action={
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => onNavigate('/workspaces/new')}
-                className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
-              >
-                Create Workspace
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('/invitations/accept')}
-                className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-              >
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button onClick={() => onNavigate('/workspaces/new')}>Create Workspace</Button>
+              <Button variant="outline" onClick={() => onNavigate('/invitations/accept')}>
                 Accept Invitation
-              </button>
+              </Button>
             </div>
           }
         />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {workspaces.map((ws) => {
             const isActive = ws.id === activeWorkspaceId;
             return (
-              <div
+              <Card
                 key={ws.id}
-                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+                className={`flex flex-col justify-between transition-colors ${
+                  isActive ? 'ring-1 ring-[var(--brand-primary)] border-[var(--brand-primary)]' : ''
+                }`}
               >
-                <div>
+                <CardContent className="pt-5">
                   <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h2 className="text-lg font-semibold">{ws.name}</h2>
-                      <p className="text-xs text-slate-500">/{ws.slug}</p>
+                    <div className="min-w-0">
+                      <h2 className="truncate text-base font-semibold text-[var(--text-primary)]">
+                        {ws.name}
+                      </h2>
+                      <p className="text-xs text-[var(--text-muted)]">/{ws.slug}</p>
                     </div>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                        ws.status === 'active'
-                          ? 'bg-emerald-50 text-emerald-700'
-                          : 'bg-slate-100 text-slate-600'
-                      }`}
-                    >
-                      {ws.status}
-                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {isActive ? <Badge variant="brand">Active</Badge> : null}
+                      <StatusBadge status={ws.status} />
+                    </div>
                   </div>
-                  {ws.description && (
-                    <p className="mt-2 text-sm text-slate-600">{ws.description}</p>
+                  {ws.description ? (
+                    <p className="mt-2.5 line-clamp-2 text-xs text-[var(--text-secondary)]">
+                      {ws.description}
+                    </p>
+                  ) : (
+                    <p className="mt-2.5 text-xs italic text-[var(--text-muted)]">
+                      No description provided
+                    </p>
                   )}
-                  <p className="mt-3 text-xs text-slate-500">{ws.memberCount} active members</p>
-                </div>
+                </CardContent>
 
-                <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
-                  <span className="text-xs font-medium text-slate-500">
-                    {isActive ? 'Current workspace' : 'Available'}
+                <CardFooter>
+                  <span className="inline-flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
+                    <Users className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                    {ws.memberCount} {ws.memberCount === 1 ? 'member' : 'members'}
                   </span>
-                  <button
-                    type="button"
-                    disabled={switchMutation.isPending || ws.status !== 'active'}
+                  <Button
+                    size="sm"
+                    variant={isActive ? 'primary' : 'outline'}
+                    loading={switchMutation.isPending}
+                    rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
                     onClick={() => void handleOpenWorkspace(ws.id)}
-                    className="rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50"
                   >
-                    {isActive ? 'Open Overview' : 'Switch & Open'}
-                  </button>
-                </div>
-              </div>
+                    Open
+                  </Button>
+                </CardFooter>
+              </Card>
             );
           })}
         </div>
       )}
-    </main>
+    </div>
   );
 }

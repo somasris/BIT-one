@@ -1,6 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { createWorkspaceSchema, type CreateWorkspaceInput } from '@bitone/shared';
+import {
+  Button,
+  FieldError,
+  FieldLabel,
+  FormSection,
+  Input,
+  PageHeader,
+  Textarea,
+} from '../../../components/ui';
 import { getErrorMessage } from '../../../lib/api-client';
 import { useCreateWorkspaceMutation } from '../hooks';
 
@@ -40,81 +49,77 @@ export function CreateWorkspacePage({ onNavigate }: CreateWorkspacePageProps) {
   };
 
   return (
-    <main className="mx-auto max-w-lg p-6 text-slate-900">
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h1 className="text-xl font-bold">Create Workspace</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          You will be assigned as the initial Workspace Owner.
-        </p>
+    <div className="mx-auto max-w-xl space-y-6">
+      <PageHeader
+        title="Create Workspace"
+        description="You will be assigned as the initial Workspace Owner."
+        breadcrumbs={[
+          { label: 'Workspaces', onClick: () => onNavigate('/workspaces') },
+          { label: 'New Workspace' },
+        ]}
+      />
 
-        <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-4">
+      <FormSection
+        title="Workspace Details"
+        description="Configure the name, URL slug, and optional description for your organization."
+      >
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
-            <label htmlFor="ws-name" className="block text-sm font-medium text-slate-700">
+            <FieldLabel htmlFor="ws-name" required>
               Workspace Name
-            </label>
-            <input
+            </FieldLabel>
+            <Input
               id="ws-name"
               type="text"
               {...register('name')}
               placeholder="e.g. Engineering Ops"
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1.5"
             />
-            {errors.name && <p className="mt-1 text-xs text-rose-600">{errors.name.message}</p>}
+            <FieldError message={errors.name?.message} />
           </div>
 
           <div>
-            <label htmlFor="ws-slug" className="block text-sm font-medium text-slate-700">
-              Slug (optional)
-            </label>
-            <input
+            <FieldLabel htmlFor="ws-slug">Slug (optional)</FieldLabel>
+            <Input
               id="ws-slug"
               type="text"
               {...register('slug', {
                 setValueAs: (v: string) => (v.trim() === '' ? undefined : v),
               })}
               placeholder="engineering-ops"
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1.5"
             />
-            {errors.slug && <p className="mt-1 text-xs text-rose-600">{errors.slug.message}</p>}
+            <FieldError message={errors.slug?.message} />
           </div>
 
           <div>
-            <label htmlFor="ws-description" className="block text-sm font-medium text-slate-700">
-              Description (optional)
-            </label>
-            <textarea
+            <FieldLabel htmlFor="ws-description">Description (optional)</FieldLabel>
+            <Textarea
               id="ws-description"
               rows={3}
               {...register('description')}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+              placeholder="Describe what this workspace coordinates..."
+              className="mt-1.5"
             />
-            {errors.description && (
-              <p className="mt-1 text-xs text-rose-600">{errors.description.message}</p>
-            )}
+            <FieldError message={errors.description?.message} />
           </div>
 
           {createMutation.isError && (
-            <p className="text-sm text-rose-600">{getErrorMessage(createMutation.error)}</p>
+            <p className="text-sm text-[var(--status-danger-fg)]" role="alert">
+              {getErrorMessage(createMutation.error)}
+            </p>
           )}
 
           <div className="flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={() => onNavigate('/workspaces')}
-              className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
+            <Button variant="outline" onClick={() => onNavigate('/workspaces')}>
               Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={createMutation.isPending}
-              className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-60"
-            >
+            </Button>
+            <Button type="submit" loading={createMutation.isPending}>
               {createMutation.isPending ? 'Creating...' : 'Create Workspace'}
-            </button>
+            </Button>
           </div>
         </form>
-      </div>
-    </main>
+      </FormSection>
+    </div>
   );
 }

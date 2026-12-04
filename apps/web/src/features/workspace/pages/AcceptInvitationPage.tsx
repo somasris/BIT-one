@@ -1,4 +1,11 @@
 import { useState } from 'react';
+import {
+  Button,
+  FieldLabel,
+  FormSection,
+  Input,
+  PageHeader,
+} from '../../../components/ui';
 import { getErrorMessage } from '../../../lib/api-client';
 import { useAcceptInvitationMutation, useRejectInvitationMutation } from '../hooks';
 
@@ -39,60 +46,61 @@ export function AcceptInvitationPage({ onNavigate }: AcceptInvitationPageProps) 
   };
 
   return (
-    <main className="mx-auto max-w-md p-6 text-slate-900">
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h1 className="text-xl font-bold">Workspace Invitation</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Accept or reject an invitation issued to your account email address.
-        </p>
+    <div className="mx-auto max-w-lg space-y-6">
+      <PageHeader
+        title="Workspace Invitation"
+        description="Accept or reject an invitation issued to your account email address."
+        breadcrumbs={[
+          { label: 'Workspaces', onClick: () => onNavigate('/workspaces') },
+          { label: 'Accept Invitation' },
+        ]}
+      />
 
-        <form onSubmit={(e) => void handleAccept(e)} className="mt-4 space-y-4">
+      <FormSection title="Invitation Token">
+        <form onSubmit={(e) => void handleAccept(e)} className="space-y-4">
           <div>
-            <label htmlFor="invite-token" className="block text-sm font-medium text-slate-700">
+            <FieldLabel htmlFor="invite-token" required>
               Invitation Token
-            </label>
-            <input
+            </FieldLabel>
+            <Input
               id="invite-token"
               type="text"
               value={token}
               onChange={(e) => setToken(e.target.value)}
               placeholder="Paste invitation token"
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1.5"
             />
           </div>
 
           {(acceptMutation.isError || rejectMutation.isError) && (
-            <p className="text-sm text-rose-600">
+            <p className="text-sm text-[var(--status-danger-fg)]" role="alert">
               {getErrorMessage(acceptMutation.error ?? rejectMutation.error)}
             </p>
           )}
 
-          <div className="flex flex-wrap gap-2">
-            <button
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <Button
               type="submit"
-              disabled={!token.trim() || acceptMutation.isPending}
-              className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-60"
+              disabled={!token.trim()}
+              loading={acceptMutation.isPending}
             >
               {acceptMutation.isPending ? 'Accepting...' : 'Accept Invitation'}
-            </button>
-            <button
-              type="button"
-              disabled={!token.trim() || rejectMutation.isPending}
+            </Button>
+            <Button
+              variant="outline"
+              disabled={!token.trim()}
+              loading={rejectMutation.isPending}
               onClick={() => void handleReject()}
-              className="rounded-md border border-rose-300 bg-white px-4 py-2 text-sm font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-60"
+              className="text-[var(--status-danger-fg)] border-[var(--status-danger-border)] hover:bg-[var(--status-danger-bg)]"
             >
               Reject
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('/workspaces')}
-              className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
+            </Button>
+            <Button variant="ghost" onClick={() => onNavigate('/workspaces')}>
               Cancel
-            </button>
+            </Button>
           </div>
         </form>
-      </div>
-    </main>
+      </FormSection>
+    </div>
   );
 }
