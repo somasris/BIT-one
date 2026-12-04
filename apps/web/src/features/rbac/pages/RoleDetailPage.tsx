@@ -73,9 +73,9 @@ export function RoleDetailPage({ roleId, onNavigate }: RoleDetailPageProps) {
 
   if (effectiveQuery.isLoading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50">
+      <div className="flex min-h-[50vh] items-center justify-center">
         <LoadingState label="Checking permissions..." />
-      </main>
+      </div>
     );
   }
 
@@ -91,9 +91,9 @@ export function RoleDetailPage({ roleId, onNavigate }: RoleDetailPageProps) {
 
   if (roleQuery.isLoading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50">
+      <div className="flex min-h-[50vh] items-center justify-center">
         <LoadingState label="Loading role details..." />
-      </main>
+      </div>
     );
   }
 
@@ -168,7 +168,7 @@ export function RoleDetailPage({ roleId, onNavigate }: RoleDetailPageProps) {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 p-6 text-slate-900">
+    <div className="space-y-6 text-[var(--text-primary)]">
       <div className="mx-auto max-w-4xl space-y-6">
         <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
           <button
@@ -343,6 +343,6 @@ export function RoleDetailPage({ roleId, onNavigate }: RoleDetailPageProps) {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

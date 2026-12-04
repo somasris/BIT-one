@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import type { PermissionKey, PermissionScopeType } from '@bitone/types';
+import { ShieldAlert } from 'lucide-react';
+import { Button } from '../../../components/ui/Button';
 import { useHasAnyPermission, useHasPermission } from '../hooks';
 
 export interface CanProps {
@@ -36,26 +38,27 @@ export function ForbiddenState({
   onBack?: () => void;
 }) {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-slate-50 p-6 text-slate-900">
+    <div className="flex min-h-[60vh] flex-col items-center justify-center p-6 text-[var(--text-primary)]">
       <div
         role="alert"
-        className="w-full max-w-md rounded-xl border border-rose-200 bg-white p-8 shadow-sm"
+        className="w-full max-w-md rounded-xl border border-[var(--status-danger-border)] bg-[var(--bg-surface)] p-7 shadow-sm"
       >
-        <span className="inline-block rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700">
-          403 Forbidden
-        </span>
-        <h1 className="mt-3 text-xl font-bold">{title}</h1>
-        <p className="mt-2 text-sm text-slate-600">{description}</p>
+        <div className="flex items-center gap-2">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--status-danger-bg)] text-[var(--status-danger-fg)]">
+            <ShieldAlert className="h-4 w-4" />
+          </div>
+          <span className="inline-block rounded-md bg-[var(--status-danger-bg)] px-2.5 py-0.5 text-xs font-semibold text-[var(--status-danger-fg)]">
+            403 Forbidden
+          </span>
+        </div>
+        <h1 className="mt-4 text-lg font-semibold text-[var(--text-primary)]">{title}</h1>
+        <p className="mt-1.5 text-sm text-[var(--text-secondary)]">{description}</p>
         {onBack && (
-          <button
-            type="button"
-            onClick={onBack}
-            className="mt-5 rounded-md bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800"
-          >
+          <Button size="sm" onClick={onBack} className="mt-5">
             Return Home
-          </button>
+          </Button>
         )}
       </div>
-    </main>
+    </div>
   );
 }

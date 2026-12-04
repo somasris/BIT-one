@@ -39,9 +39,9 @@ export function PermissionsPage({ onNavigate }: PermissionsPageProps) {
 
   if (effectiveQuery.isLoading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50">
+      <div className="flex min-h-[50vh] items-center justify-center">
         <LoadingState label="Checking permissions..." />
-      </main>
+      </div>
     );
   }
 
@@ -56,9 +56,9 @@ export function PermissionsPage({ onNavigate }: PermissionsPageProps) {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 p-6 text-slate-900">
+    <div className="space-y-6 text-[var(--text-primary)]">
       <div className="mx-auto max-w-4xl space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs">
           <div>
             <button
               type="button"
@@ -148,6 +148,6 @@ export function PermissionsPage({ onNavigate }: PermissionsPageProps) {
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 }

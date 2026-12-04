@@ -33,9 +33,9 @@ export function AssignmentsPage({ onNavigate }: AssignmentsPageProps) {
 
   if (effectiveQuery.isLoading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50">
+      <div className="flex min-h-[50vh] items-center justify-center">
         <LoadingState label="Checking permissions..." />
-      </main>
+      </div>
     );
   }
 
@@ -67,9 +67,9 @@ export function AssignmentsPage({ onNavigate }: AssignmentsPageProps) {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 p-6 text-slate-900">
+    <div className="space-y-6 text-[var(--text-primary)]">
       <div className="mx-auto max-w-3xl space-y-6">
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs">
           <button
             type="button"
             onClick={() => onNavigate('/roles')}
@@ -164,6 +164,6 @@ export function AssignmentsPage({ onNavigate }: AssignmentsPageProps) {
           )}
         </div>
       </div>
-    </main>
+    </div>
   );
 }

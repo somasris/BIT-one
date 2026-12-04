@@ -3,6 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema, type LoginInput } from '@bitone/shared';
 import { Eye, EyeOff } from 'lucide-react';
 import { useForm } from 'react-hook-form';
+import { Button, FieldError, FieldLabel, Input } from '../../../components/ui';
 import { ApiClientError } from '../../../lib/api-client';
 import { AuthLayout } from '../components/AuthLayout';
 import { useLoginMutation } from '../hooks';
@@ -45,80 +46,72 @@ export function LoginPage({ onNavigate }: LoginPageProps) {
         {serverError ? (
           <div
             role="alert"
-            className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+            className="rounded-lg border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-3 py-2 text-sm text-[var(--status-danger-fg)]"
           >
             {serverError}
           </div>
         ) : null}
 
         <div>
-          <label htmlFor="login-email" className="block text-sm font-medium text-slate-700">
-            Email
-          </label>
-          <input
+          <FieldLabel htmlFor="login-email">Email</FieldLabel>
+          <Input
             id="login-email"
             type="email"
             autoComplete="email"
             {...register('email')}
             aria-invalid={Boolean(errors.email)}
-            className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm shadow-xs focus:border-slate-900 focus:outline-none"
+            className="mt-1.5"
           />
-          {errors.email ? (
-            <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>
-          ) : null}
+          <FieldError message={errors.email?.message} />
         </div>
 
         <div>
           <div className="flex items-center justify-between">
-            <label htmlFor="login-password" className="block text-sm font-medium text-slate-700">
-              Password
-            </label>
+            <FieldLabel htmlFor="login-password">Password</FieldLabel>
             <button
               type="button"
               onClick={() => onNavigate('/forgot-password')}
-              className="text-xs font-medium text-slate-600 hover:text-slate-900 hover:underline"
+              className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--brand-primary)] hover:underline cursor-pointer"
             >
               Forgot password?
             </button>
           </div>
-          <div className="relative mt-1">
-            <input
+          <div className="relative mt-1.5">
+            <Input
               id="login-password"
               type={showPassword ? 'text' : 'password'}
               autoComplete="current-password"
               {...register('password')}
               aria-invalid={Boolean(errors.password)}
-              className="block w-full rounded-md border border-slate-300 py-2 pr-10 pl-3 text-sm shadow-xs focus:border-slate-900 focus:outline-none"
+              className="pr-10"
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
               aria-pressed={showPassword}
-              className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-slate-800"
+              className="absolute inset-y-0 right-0 flex items-center px-3 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
-          {errors.password ? (
-            <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>
-          ) : null}
+          <FieldError message={errors.password?.message} />
         </div>
 
-        <button
+        <Button
           type="submit"
-          disabled={isSubmitting || loginMutation.isPending}
-          className="w-full rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-60"
+          loading={isSubmitting || loginMutation.isPending}
+          className="w-full"
         >
           {loginMutation.isPending ? 'Signing in...' : 'Sign in'}
-        </button>
+        </Button>
 
-        <p className="text-center text-sm text-slate-600">
+        <p className="text-center text-sm text-[var(--text-secondary)]">
           Don&apos;t have an account?{' '}
           <button
             type="button"
             onClick={() => onNavigate('/register')}
-            className="font-medium text-slate-900 hover:underline"
+            className="font-medium text-[var(--brand-primary)] hover:underline cursor-pointer"
           >
             Create account
           </button>
