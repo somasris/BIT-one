@@ -1,9 +1,41 @@
 import { useState } from 'react';
-import { EmptyState, ErrorState, LoadingState } from '../../../components/ui/FeedbackStates';
+import {
+  Archive,
+  ArchiveRestore,
+  ArrowRight,
+  Briefcase,
+  Globe,
+  Lock,
+  LogOut,
+  Pencil,
+  UserPlus,
+} from 'lucide-react';
+import type { GroupMembershipDto } from '@bitone/types';
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  ConfirmDialog,
+  DataTable,
+  ErrorState,
+  FieldLabel,
+  FormSection,
+  PageHeader,
+  SearchInput,
+  Select,
+  StatusBadge,
+  UserAvatar,
+  LoadingState,
+  type DataTableColumn,
+} from '../../../components/ui';
 import { getErrorMessage } from '../../../lib/api-client';
 import { Can } from '../../rbac/components/Can';
 import { useHasPermission } from '../../rbac/hooks';
 import { useResponsibilitiesQuery } from '../../responsibilities/hooks';
+import { useWorkspaceDetailQuery } from '../../workspace/hooks';
 import {
   useAddGroupMemberMutation,
   useArchiveGroupMutation,
@@ -27,7 +59,11 @@ export function GroupDetailPage({ workspaceId, groupId, onNavigate }: GroupDetai
   const [selectedMembershipId, setSelectedMembershipId] = useState('');
   const [selectedRole, setSelectedRole] = useState<'member' | 'leader'>('member');
   const [memberSearch, setMemberSearch] = useState('');
+  const [memberToRemove, setMemberToRemove] = useState<GroupMembershipDto | null>(null);
+  const [confirmArchive, setConfirmArchive] = useState(false);
+  const [confirmLeave, setConfirmLeave] = useState(false);
 
+  const wsQuery = useWorkspaceDetailQuery(workspaceId);
   const groupQuery = useGroupDetailQuery(workspaceId, groupId);
   const groupResponsibilitiesQuery = useResponsibilitiesQuery(workspaceId, {
     scopeType: 'group',
@@ -55,22 +91,16 @@ export function GroupDetailPage({ workspaceId, groupId, onNavigate }: GroupDetai
   const canSelfJoinByRole = useHasPermission('task:create', 'workspace', workspaceId);
 
   if (groupQuery.isLoading) {
-    return (
-      <main className="mx-auto max-w-4xl p-6">
-        <LoadingState label="Loading group..." />
-      </main>
-    );
+    return <LoadingState label="Loading group..." />;
   }
 
   if (groupQuery.isError || !groupQuery.data) {
     return (
-      <main className="mx-auto max-w-4xl p-6">
-        <ErrorState
-          title="Group not found or access denied"
-          message={groupQuery.isError ? getErrorMessage(groupQuery.error) : 'Group is unavailable.'}
-          onRetry={() => onNavigate(`/workspaces/${workspaceId}/groups`)}
-        />
-      </main>
+      <ErrorState
+        title="Group not found or access denied"
+        message={groupQuery.isError ? getErrorMessage(groupQuery.error) : 'Group is unavailable.'}
+        onRetry={() => onNavigate(`/workspaces/${workspaceId}/groups`)}
+      />
     );
   }
 
@@ -104,265 +134,332 @@ export function GroupDetailPage({ workspaceId, groupId, onNavigate }: GroupDetai
     setSelectedMembershipId('');
   };
 
+  const memberColumns: DataTableColumn<GroupMembershipDto>[] = [
+    {
+      key: 'member',
+      header: 'Member',
+      render: (m) => (
+        <div className="flex items-center gap-3">
+          <UserAvatar name={m.displayName} size="sm" />
+          <div className="min-w-0">
+            <button
+              type="button"
+              onClick={() => onNavigate(`/workspaces/${workspaceId}/people/${m.membershipId}`)}
+              className="font-medium text-[var(--text-primary)] hover:text-[var(--brand-primary)] hover:underline cursor-pointer text-left"
+            >
+              {m.displayName}
+            </button>
+            <p className="text-xs text-[var(--text-muted)] truncate">
+              {m.email}
+              {m.jobTitle ? ` · ${m.jobTitle}` : ''}
+            </p>
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: 'role',
+      header: 'Group Role',
+      render: (m) => <StatusBadge status={m.role} />,
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      align: 'right',
+      render: (m) =>
+        canManageMembers ? (
+          <div className="inline-flex items-center justify-end gap-1.5">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={roleMutation.isPending}
+              onClick={() =>
+                void roleMutation.mutateAsync({
+                  membershipId: m.membershipId,
+                  input: { role: m.role === 'leader' ? 'member' : 'leader' },
+                })
+              }
+            >
+              {m.role === 'leader' ? 'Demote' : 'Make Leader'}
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-[var(--status-danger-fg)] hover:bg-[var(--status-danger-bg)]"
+              onClick={() => setMemberToRemove(m)}
+            >
+              Remove
+            </Button>
+          </div>
+        ) : null,
+    },
+  ];
+
+  const workspaceName = wsQuery.data?.name ?? 'Workspace';
+
   return (
-    <main className="mx-auto max-w-4xl space-y-6 p-6 text-slate-900">
-      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-slate-500 uppercase">/{group.slug}</span>
-            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700">
+    <div className="space-y-6">
+      <PageHeader
+        title={group.name}
+        description={
+          group.description ||
+          `${group.memberCount} members · ${group.leaderCount} leaders${
+            group.myGroupRole ? ` · Your role: ${group.myGroupRole}` : ''
+          }`
+        }
+        breadcrumbs={[
+          { label: workspaceName, onClick: () => onNavigate(`/workspaces/${workspaceId}`) },
+          { label: 'Groups', onClick: () => onNavigate(`/workspaces/${workspaceId}/groups`) },
+          { label: 'Details' },
+        ]}
+        badges={
+          <>
+            <Badge variant="neutral">/{group.slug}</Badge>
+            <Badge variant={group.visibility === 'public' ? 'info' : 'warning'}>
+              {group.visibility === 'public' ? (
+                <Globe className="h-3 w-3" />
+              ) : (
+                <Lock className="h-3 w-3" />
+              )}
               {group.visibility}
-            </span>
-            {isArchived && (
-              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">
-                archived (read-only)
-              </span>
-            )}
-          </div>
-          <h1 className="mt-1 text-2xl font-bold">{group.name}</h1>
-          {group.description && <p className="mt-1 text-sm text-slate-600">{group.description}</p>}
-          <p className="mt-2 text-xs text-slate-500">
-            {group.memberCount} members · {group.leaderCount} leaders
-            {group.myGroupRole ? ` · Your role: ${group.myGroupRole}` : ''}
-          </p>
-        </div>
+            </Badge>
+            {isArchived ? <StatusBadge status="archived" label="Archived (Read-only)" /> : null}
+          </>
+        }
+        actions={
+          <>
+            {!isArchived &&
+              group.visibility === 'public' &&
+              group.myGroupRole === null &&
+              canSelfJoinByRole && (
+                <Button
+                  size="sm"
+                  loading={joinMutation.isPending}
+                  onClick={() => void joinMutation.mutateAsync()}
+                >
+                  Join Group
+                </Button>
+              )}
 
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => onNavigate(`/workspaces/${workspaceId}/groups`)}
-            className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-          >
-            All Groups
-          </button>
-
-          {!isArchived &&
-            group.visibility === 'public' &&
-            group.myGroupRole === null &&
-            canSelfJoinByRole && (
-              <button
-                type="button"
-                disabled={joinMutation.isPending}
-                onClick={() => void joinMutation.mutateAsync()}
-                className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-800"
+            {!isArchived && group.myGroupRole !== null && (
+              <Button
+                variant="outline"
+                size="sm"
+                leftIcon={<LogOut className="h-3.5 w-3.5" />}
+                className="text-[var(--status-danger-fg)] border-[var(--status-danger-border)] hover:bg-[var(--status-danger-bg)]"
+                onClick={() => setConfirmLeave(true)}
               >
-                Join Group
-              </button>
+                Leave Group
+              </Button>
             )}
 
-          {!isArchived && group.myGroupRole !== null && (
-            <button
-              type="button"
-              disabled={leaveMutation.isPending}
-              onClick={() => void leaveMutation.mutateAsync()}
-              className="rounded-md border border-rose-300 bg-white px-3 py-1.5 text-sm font-medium text-rose-700 hover:bg-rose-50"
-            >
-              Leave Group
-            </button>
-          )}
-
-          {canEditGroup && (
-            <button
-              type="button"
-              onClick={() => onNavigate(`/workspaces/${workspaceId}/groups/${groupId}/edit`)}
-              className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
-              Edit Group
-            </button>
-          )}
-
-          <Can permission="group:delete" scopeType="workspace" scopeId={workspaceId}>
-            {isArchived ? (
-              <button
-                type="button"
-                disabled={unarchiveMutation.isPending}
-                onClick={() => void unarchiveMutation.mutateAsync()}
-                className="rounded-md border border-emerald-300 bg-white px-3 py-1.5 text-sm font-medium text-emerald-700 hover:bg-emerald-50"
+            {canEditGroup && (
+              <Button
+                variant="outline"
+                size="sm"
+                leftIcon={<Pencil className="h-3.5 w-3.5" />}
+                onClick={() => onNavigate(`/workspaces/${workspaceId}/groups/${groupId}/edit`)}
               >
-                Unarchive
-              </button>
-            ) : (
-              <button
-                type="button"
-                disabled={archiveMutation.isPending}
-                onClick={() => void archiveMutation.mutateAsync()}
-                className="rounded-md border border-amber-300 bg-white px-3 py-1.5 text-sm font-medium text-amber-800 hover:bg-amber-50"
-              >
-                Archive Group
-              </button>
+                Edit Group
+              </Button>
             )}
-          </Can>
-        </div>
-      </div>
 
-      {mutationError && <p className="text-sm text-rose-600">{getErrorMessage(mutationError)}</p>}
+            <Can permission="group:delete" scopeType="workspace" scopeId={workspaceId}>
+              {isArchived ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  leftIcon={<ArchiveRestore className="h-3.5 w-3.5" />}
+                  loading={unarchiveMutation.isPending}
+                  onClick={() => void unarchiveMutation.mutateAsync()}
+                >
+                  Unarchive
+                </Button>
+              ) : (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  leftIcon={<Archive className="h-3.5 w-3.5" />}
+                  loading={archiveMutation.isPending}
+                  onClick={() => setConfirmArchive(true)}
+                >
+                  Archive Group
+                </Button>
+              )}
+            </Can>
+          </>
+        }
+      />
 
-      {canManageMembers && (
-        <form
-          onSubmit={(e) => void handleAddMember(e)}
-          className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+      {mutationError ? (
+        <ErrorState title="Action failed" message={getErrorMessage(mutationError)} />
+      ) : null}
+
+      {canManageMembers ? (
+        <FormSection
+          title="Add Member"
+          description="Assign an active workspace member to this group as a member or leader."
         >
-          <div className="min-w-56 flex-1">
-            <label className="block text-xs font-medium text-slate-600" htmlFor="add-member-select">
-              Add Workspace Member
-            </label>
-            <select
-              id="add-member-select"
-              value={selectedMembershipId}
-              onChange={(e) => setSelectedMembershipId(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm"
+          <form onSubmit={(e) => void handleAddMember(e)} className="flex flex-wrap items-end gap-3">
+            <div className="min-w-[220px] flex-1">
+              <FieldLabel htmlFor="add-member-select">Workspace Member</FieldLabel>
+              <Select
+                id="add-member-select"
+                value={selectedMembershipId}
+                onChange={(e) => setSelectedMembershipId(e.target.value)}
+                className="mt-1.5"
+              >
+                <option value="">Select a member...</option>
+                {addablePeople.map((p) => (
+                  <option key={p.membershipId} value={p.membershipId}>
+                    {p.displayName} ({p.email})
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <div className="w-40">
+              <FieldLabel htmlFor="add-role-select">Group Role</FieldLabel>
+              <Select
+                id="add-role-select"
+                value={selectedRole}
+                onChange={(e) => setSelectedRole(e.target.value as 'member' | 'leader')}
+                className="mt-1.5"
+              >
+                <option value="member">Member</option>
+                <option value="leader">Leader</option>
+              </Select>
+            </div>
+            <Button
+              type="submit"
+              leftIcon={<UserPlus className="h-3.5 w-3.5" />}
+              disabled={!selectedMembershipId}
+              loading={addMemberMutation.isPending}
             >
-              <option value="">Select a member...</option>
-              {addablePeople.map((p) => (
-                <option key={p.membershipId} value={p.membershipId}>
-                  {p.displayName} ({p.email})
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-600" htmlFor="add-role-select">
-              Group Role
-            </label>
-            <select
-              id="add-role-select"
-              value={selectedRole}
-              onChange={(e) => setSelectedRole(e.target.value as 'member' | 'leader')}
-              className="mt-1 rounded-md border border-slate-300 px-3 py-1.5 text-sm"
-            >
-              <option value="member">Member</option>
-              <option value="leader">Leader</option>
-            </select>
-          </div>
-          <button
-            type="submit"
-            disabled={!selectedMembershipId || addMemberMutation.isPending}
-            className="rounded-md bg-slate-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
-          >
-            Add Member
-          </button>
-        </form>
-      )}
+              Add Member
+            </Button>
+          </form>
+        </FormSection>
+      ) : null}
 
-      <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      {/* Group Members */}
+      <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold">Group Members</h2>
-          <input
-            type="search"
-            aria-label="Filter group members"
-            placeholder="Filter members..."
-            value={memberSearch}
-            onChange={(e) => setMemberSearch(e.target.value)}
-            className="rounded-md border border-slate-300 px-3 py-1 text-sm"
-          />
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">
+            Group Members ({group.memberCount})
+          </h2>
+          <div className="w-full sm:w-64">
+            <SearchInput
+              ariaLabel="Filter group members"
+              placeholder="Filter members..."
+              value={memberSearch}
+              onChange={setMemberSearch}
+            />
+          </div>
         </div>
 
-        {membersQuery.isLoading ? (
-          <LoadingState label="Loading group members..." />
-        ) : membersQuery.isError || !membersQuery.data ? (
+        {membersQuery.isError ? (
           <ErrorState
             title="Unable to load group members"
-            message={
-              membersQuery.isError ? getErrorMessage(membersQuery.error) : 'Unable to load members.'
-            }
+            message={getErrorMessage(membersQuery.error)}
           />
-        ) : membersQuery.data.items.length === 0 ? (
-          <EmptyState title="No members" description="No members match the current filter." />
         ) : (
-          <div className="divide-y divide-slate-100">
-            {membersQuery.data.items.map((m) => (
-              <div
-                key={m.id}
-                className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"
-              >
-                <div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onNavigate(`/workspaces/${workspaceId}/people/${m.membershipId}`)
-                    }
-                    className="font-medium text-slate-900 hover:underline"
-                  >
-                    {m.displayName}
-                  </button>
-                  <p className="text-xs text-slate-500">
-                    {m.email}
-                    {m.jobTitle ? ` · ${m.jobTitle}` : ''}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
-                    {m.role}
-                  </span>
-                  {canManageMembers && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          void roleMutation.mutateAsync({
-                            membershipId: m.membershipId,
-                            input: { role: m.role === 'leader' ? 'member' : 'leader' },
-                          })
-                        }
-                        className="rounded border border-slate-300 px-2 py-1 text-xs hover:bg-slate-50"
-                      >
-                        {m.role === 'leader' ? 'Demote' : 'Make Leader'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void removeMutation.mutateAsync(m.membershipId)}
-                        className="rounded border border-rose-300 px-2 py-1 text-xs text-rose-700 hover:bg-rose-50"
-                      >
-                        Remove
-                      </button>
-                    </>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
+          <DataTable
+            columns={memberColumns}
+            data={membersQuery.data?.items ?? []}
+            rowKey={(m) => m.id}
+            isLoading={membersQuery.isLoading}
+            emptyTitle="No members"
+            emptyDescription="No members match the current filter."
+          />
         )}
-      </section>
+      </div>
 
-      <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">
+      {/* Group Responsibilities */}
+      <Card>
+        <CardHeader className="flex-row items-center justify-between space-y-0">
+          <CardTitle className="flex items-center gap-2">
+            <Briefcase className="h-4 w-4 text-[var(--text-muted)]" />
             Group Responsibilities ({groupResponsibilitiesQuery.data?.items.length ?? 0})
-          </h2>
-          <button
-            type="button"
+          </CardTitle>
+          <Button
+            variant="ghost"
+            size="sm"
+            rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
             onClick={() => onNavigate(`/workspaces/${workspaceId}/responsibilities`)}
-            className="text-xs font-medium text-slate-600 hover:underline"
           >
             View All
-          </button>
-        </div>
-        {groupResponsibilitiesQuery.isLoading ? (
-          <p className="text-sm text-slate-500">Loading responsibilities...</p>
-        ) : !groupResponsibilitiesQuery.data ||
-          groupResponsibilitiesQuery.data.items.length === 0 ? (
-          <p className="text-sm text-slate-500">No active group-scoped responsibilities.</p>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            {groupResponsibilitiesQuery.data.items.map((r) => (
-              <button
-                key={r.id}
-                type="button"
-                onClick={() => onNavigate(`/workspaces/${workspaceId}/responsibilities/${r.id}`)}
-                className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-left text-xs hover:border-slate-400"
-              >
-                <span className="font-semibold text-slate-900">{r.name}</span>
-                {r.inCharge && (
-                  <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 font-medium text-amber-900">
-                    In-Charge: {r.inCharge.displayName}
+          </Button>
+        </CardHeader>
+        <CardContent>
+          {groupResponsibilitiesQuery.isLoading ? (
+            <p className="text-xs text-[var(--text-muted)]">Loading responsibilities...</p>
+          ) : !groupResponsibilitiesQuery.data ||
+            groupResponsibilitiesQuery.data.items.length === 0 ? (
+            <p className="text-xs text-[var(--text-muted)]">
+              No active group-scoped responsibilities.
+            </p>
+          ) : (
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              {groupResponsibilitiesQuery.data.items.map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  onClick={() =>
+                    onNavigate(`/workspaces/${workspaceId}/responsibilities/${r.id}`)
+                  }
+                  className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]/40 px-3 py-2.5 text-left transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] cursor-pointer"
+                >
+                  <span className="truncate text-xs font-semibold text-[var(--text-primary)]">
+                    {r.name}
                   </span>
-                )}
-              </button>
-            ))}
-          </div>
-        )}
-      </section>
-    </main>
+                  {r.inCharge ? (
+                    <Badge variant="info">In-Charge: {r.inCharge.displayName}</Badge>
+                  ) : null}
+                </button>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <ConfirmDialog
+        open={Boolean(memberToRemove)}
+        title="Remove Group Member"
+        description={`Remove ${memberToRemove?.displayName ?? 'this member'} from ${group.name}?`}
+        confirmLabel="Remove Member"
+        loading={removeMutation.isPending}
+        onCancel={() => setMemberToRemove(null)}
+        onConfirm={() => {
+          if (!memberToRemove) return;
+          void removeMutation
+            .mutateAsync(memberToRemove.membershipId)
+            .then(() => setMemberToRemove(null));
+        }}
+      />
+
+      <ConfirmDialog
+        open={confirmArchive}
+        title="Archive Group"
+        description={`Archive "${group.name}"? Archived groups become read-only until unarchived.`}
+        confirmLabel="Archive Group"
+        loading={archiveMutation.isPending}
+        onCancel={() => setConfirmArchive(false)}
+        onConfirm={() => {
+          void archiveMutation.mutateAsync().then(() => setConfirmArchive(false));
+        }}
+      />
+
+      <ConfirmDialog
+        open={confirmLeave}
+        title="Leave Group"
+        description={`Are you sure you want to leave "${group.name}"?`}
+        confirmLabel="Leave Group"
+        loading={leaveMutation.isPending}
+        onCancel={() => setConfirmLeave(false)}
+        onConfirm={() => {
+          void leaveMutation.mutateAsync().then(() => setConfirmLeave(false));
+        }}
+      />
+    </div>
   );
 }

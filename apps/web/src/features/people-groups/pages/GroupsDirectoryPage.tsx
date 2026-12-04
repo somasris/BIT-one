@@ -1,7 +1,23 @@
 import { useState } from 'react';
-import { EmptyState, ErrorState, LoadingState } from '../../../components/ui/FeedbackStates';
+import { FolderKanban, Globe, Lock, Plus, Users } from 'lucide-react';
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardFooter,
+  EmptyState,
+  ErrorState,
+  FilterBar,
+  LoadingSkeleton,
+  PageHeader,
+  SearchInput,
+  Select,
+  StatusBadge,
+} from '../../../components/ui';
 import { getErrorMessage } from '../../../lib/api-client';
 import { Can } from '../../rbac/components/Can';
+import { useWorkspaceDetailQuery } from '../../workspace/hooks';
 import { useGroupsDirectoryQuery } from '../hooks';
 
 export interface GroupsDirectoryPageProps {
@@ -16,6 +32,7 @@ export function GroupsDirectoryPage({ workspaceId, onNavigate }: GroupsDirectory
   const [status, setStatus] = useState<'active' | 'archived'>('active');
   const [page, setPage] = useState(1);
 
+  const wsQuery = useWorkspaceDetailQuery(workspaceId);
   const groupsQuery = useGroupsDirectoryQuery(workspaceId, {
     q: q.trim() || undefined,
     membership,
@@ -25,45 +42,42 @@ export function GroupsDirectoryPage({ workspaceId, onNavigate }: GroupsDirectory
     limit: 20,
   });
 
+  const workspaceName = wsQuery.data?.name ?? 'Workspace';
+
   return (
-    <main className="mx-auto max-w-5xl space-y-6 p-6 text-slate-900">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold">Groups</h1>
-          <p className="text-sm text-slate-600">
-            Discover public groups and manage teams you belong to.
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => onNavigate(`/workspaces/${workspaceId}`)}
-            className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-          >
-            Workspace Overview
-          </button>
+    <div className="space-y-6">
+      <PageHeader
+        title="Groups"
+        description="Discover public groups and manage teams you belong to."
+        breadcrumbs={[
+          { label: workspaceName, onClick: () => onNavigate(`/workspaces/${workspaceId}`) },
+          { label: 'Groups' },
+        ]}
+        actions={
           <Can permission="group:create" scopeType="workspace" scopeId={workspaceId}>
-            <button
-              type="button"
+            <Button
+              size="sm"
+              leftIcon={<Plus className="h-3.5 w-3.5" />}
               onClick={() => onNavigate(`/workspaces/${workspaceId}/groups/new`)}
-              className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-800"
             >
               Create Group
-            </button>
+            </Button>
           </Can>
-        </div>
-      </div>
+        }
+      />
 
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div className="flex rounded-md border border-slate-300">
+      <FilterBar>
+        <div className="inline-flex rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-muted)] p-0.5">
           <button
             type="button"
             onClick={() => {
               setMembership('all');
               setPage(1);
             }}
-            className={`px-3 py-1.5 text-sm font-medium ${
-              membership === 'all' ? 'bg-slate-900 text-white' : 'bg-white text-slate-700'
+            className={`rounded-md px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+              membership === 'all'
+                ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             All Groups
@@ -74,56 +88,56 @@ export function GroupsDirectoryPage({ workspaceId, onNavigate }: GroupsDirectory
               setMembership('mine');
               setPage(1);
             }}
-            className={`px-3 py-1.5 text-sm font-medium ${
-              membership === 'mine' ? 'bg-slate-900 text-white' : 'bg-white text-slate-700'
+            className={`rounded-md px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+              membership === 'mine'
+                ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             My Groups
           </button>
         </div>
 
-        <input
-          type="search"
-          aria-label="Search groups"
+        <SearchInput
+          ariaLabel="Search groups"
           placeholder="Search groups..."
           value={q}
-          onChange={(e) => {
-            setQ(e.target.value);
+          onChange={(val) => {
+            setQ(val);
             setPage(1);
           }}
-          className="min-w-48 flex-1 rounded-md border border-slate-300 px-3 py-1.5 text-sm"
         />
 
-        <select
+        <Select
           aria-label="Visibility filter"
           value={visibility}
           onChange={(e) => {
             setVisibility(e.target.value as typeof visibility);
             setPage(1);
           }}
-          className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
+          className="w-auto min-w-[140px]"
         >
           <option value="">All Visibilities</option>
           <option value="public">Public</option>
           <option value="private">Private</option>
-        </select>
+        </Select>
 
-        <select
+        <Select
           aria-label="Status filter"
           value={status}
           onChange={(e) => {
             setStatus(e.target.value as typeof status);
             setPage(1);
           }}
-          className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
+          className="w-auto min-w-[120px]"
         >
           <option value="active">Active</option>
           <option value="archived">Archived</option>
-        </select>
-      </div>
+        </Select>
+      </FilterBar>
 
       {groupsQuery.isLoading ? (
-        <LoadingState label="Loading groups..." />
+        <LoadingSkeleton rows={4} />
       ) : groupsQuery.isError || !groupsQuery.data ? (
         <ErrorState
           title="Unable to load groups"
@@ -136,76 +150,104 @@ export function GroupsDirectoryPage({ workspaceId, onNavigate }: GroupsDirectory
         />
       ) : groupsQuery.data.items.length === 0 ? (
         <EmptyState
+          icon={<FolderKanban className="h-5 w-5" />}
           title="No groups found"
           description="No matching groups are visible to you in this workspace."
+          action={
+            <Can permission="group:create" scopeType="workspace" scopeId={workspaceId}>
+              <Button
+                size="sm"
+                leftIcon={<Plus className="h-3.5 w-3.5" />}
+                onClick={() => onNavigate(`/workspaces/${workspaceId}/groups/new`)}
+              >
+                Create Group
+              </Button>
+            </Can>
+          }
         />
       ) : (
         <>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {groupsQuery.data.items.map((group) => (
-              <button
+              <Card
                 key={group.id}
-                type="button"
-                onClick={() => onNavigate(`/workspaces/${workspaceId}/groups/${group.id}`)}
-                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-slate-400"
+                className="flex flex-col justify-between transition-colors hover:border-[var(--border-strong)]"
               >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-slate-900">{group.name}</span>
-                    <div className="flex gap-1">
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700">
-                        {group.visibility}
-                      </span>
-                      {group.status === 'archived' && (
-                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">
-                          archived
-                        </span>
-                      )}
+                <button
+                  type="button"
+                  onClick={() => onNavigate(`/workspaces/${workspaceId}/groups/${group.id}`)}
+                  className="flex-1 text-left focus:outline-none cursor-pointer"
+                >
+                  <CardContent className="pt-5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <h2 className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                          {group.name}
+                        </h2>
+                        <p className="text-[11px] text-[var(--text-muted)]">/{group.slug}</p>
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <Badge variant={group.visibility === 'public' ? 'info' : 'warning'}>
+                          {group.visibility === 'public' ? (
+                            <Globe className="h-3 w-3" />
+                          ) : (
+                            <Lock className="h-3 w-3" />
+                          )}
+                          {group.visibility}
+                        </Badge>
+                        {group.status === 'archived' ? <StatusBadge status="archived" /> : null}
+                      </div>
                     </div>
-                  </div>
-                  <p className="text-xs text-slate-500">/{group.slug}</p>
-                  {group.description && (
-                    <p className="mt-1 line-clamp-2 text-xs text-slate-600">{group.description}</p>
-                  )}
-                </div>
-                <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
-                  <span>
+                    {group.description ? (
+                      <p className="mt-2.5 line-clamp-2 text-xs text-[var(--text-secondary)]">
+                        {group.description}
+                      </p>
+                    ) : (
+                      <p className="mt-2.5 text-xs italic text-[var(--text-muted)]">
+                        No description
+                      </p>
+                    )}
+                  </CardContent>
+                </button>
+                <CardFooter>
+                  <span className="inline-flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
+                    <Users className="h-3.5 w-3.5 text-[var(--text-muted)]" />
                     {group.memberCount} members · {group.leaderCount} leaders
                   </span>
-                  {group.myGroupRole && (
-                    <span className="font-medium text-slate-800">Role: {group.myGroupRole}</span>
-                  )}
-                </div>
-              </button>
+                  {group.myGroupRole ? <StatusBadge status={group.myGroupRole} /> : null}
+                </CardFooter>
+              </Card>
             ))}
           </div>
 
-          <div className="flex items-center justify-between text-sm text-slate-600">
-            <span>
-              Page {groupsQuery.data.meta.page} of {Math.max(1, groupsQuery.data.meta.totalPages)} ·{' '}
-              {groupsQuery.data.meta.total} total
-            </span>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                disabled={page <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="rounded border border-slate-300 px-3 py-1 disabled:opacity-50"
-              >
-                Previous
-              </button>
-              <button
-                type="button"
-                disabled={page >= groupsQuery.data.meta.totalPages}
-                onClick={() => setPage((p) => p + 1)}
-                className="rounded border border-slate-300 px-3 py-1 disabled:opacity-50"
-              >
-                Next
-              </button>
+          {groupsQuery.data.meta.totalPages > 1 ? (
+            <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+              <span>
+                Page {groupsQuery.data.meta.page} of {Math.max(1, groupsQuery.data.meta.totalPages)}{' '}
+                · {groupsQuery.data.meta.total} total
+              </span>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                >
+                  Previous
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={page >= groupsQuery.data.meta.totalPages}
+                  onClick={() => setPage((p) => p + 1)}
+                >
+                  Next
+                </Button>
+              </div>
             </div>
-          </div>
+          ) : null}
         </>
       )}
-    </main>
+    </div>
   );
 }
