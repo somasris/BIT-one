@@ -33,6 +33,41 @@ describe('responsibilityAccessPolicy', () => {
     ).not.toThrow();
   });
 
+  it('hides private-project responsibilities from non-members with 404 (OD-7.1 + OD-7.6)', () => {
+    expect(() =>
+      responsibilityAccessPolicy.assertCanView({
+        status: 'active',
+        scopeType: 'project',
+        groupVisibility: null,
+        callerIsGroupMember: false,
+        projectVisibility: 'private',
+        callerIsProjectMember: false,
+      }),
+    ).toThrow(NotFoundError);
+
+    expect(() =>
+      responsibilityAccessPolicy.assertCanView({
+        status: 'active',
+        scopeType: 'project',
+        groupVisibility: null,
+        callerIsGroupMember: false,
+        projectVisibility: 'private',
+        callerIsProjectMember: true,
+      }),
+    ).not.toThrow();
+
+    expect(() =>
+      responsibilityAccessPolicy.assertCanView({
+        status: 'active',
+        scopeType: 'project',
+        groupVisibility: null,
+        callerIsGroupMember: false,
+        projectVisibility: 'public',
+        callerIsProjectMember: false,
+      }),
+    ).not.toThrow();
+  });
+
   it('blocks assignments on inactive or archived responsibilities', () => {
     expect(() =>
       responsibilityAccessPolicy.assertActiveForAssignment({
