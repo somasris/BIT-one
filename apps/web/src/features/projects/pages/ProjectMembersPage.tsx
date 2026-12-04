@@ -63,7 +63,11 @@ export function ProjectMembersPage({
   const removeMutation = useRemoveProjectMemberMutation(workspaceId, projectId);
   const leaveMutation = useLeaveProjectMutation(workspaceId, projectId);
 
-  const canManageWorkspaceMembers = useHasPermission('project:manage_members', 'project', projectId);
+  const canManageWorkspaceMembers = useHasPermission(
+    'project:manage_members',
+    'project',
+    projectId,
+  );
 
   const workspaceName = wsQuery.data?.name ?? 'Workspace';
   const project = projectQuery.data?.project;

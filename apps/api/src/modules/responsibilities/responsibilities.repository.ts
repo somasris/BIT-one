@@ -297,7 +297,10 @@ export const responsibilitiesRepository = {
       .map((g) => g.id)
       .filter((id) => !callerGroupIds.has(id));
 
-    const callerProjectIds = await this.findCallerVisibleProjectIds(workspaceId, callerMembershipId);
+    const callerProjectIds = await this.findCallerVisibleProjectIds(
+      workspaceId,
+      callerMembershipId,
+    );
     const privateProjects = await prisma.project.findMany({
       where: { workspaceId, visibility: 'private' },
       select: { id: true },

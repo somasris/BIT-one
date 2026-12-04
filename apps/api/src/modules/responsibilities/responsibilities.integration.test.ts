@@ -55,6 +55,22 @@ describe('@bitone/api responsibilities integration (PostgreSQL)', () => {
   });
 
   afterAll(async () => {
+    await prisma.responsibilityAssignment.deleteMany();
+    await prisma.responsibility.deleteMany();
+    await prisma.groupMembership.deleteMany();
+    await prisma.group.deleteMany();
+    await prisma.workspaceInvitation.deleteMany();
+    await prisma.workspaceMembership.deleteMany();
+    await prisma.workspaceSettings.deleteMany();
+    await prisma.workspace.deleteMany();
+    await prisma.authorizationAuditLog.deleteMany();
+    await prisma.userRoleAssignment.deleteMany();
+    await prisma.rolePermission.deleteMany();
+    await prisma.role.deleteMany();
+    await prisma.permission.deleteMany();
+    await prisma.passwordResetToken.deleteMany();
+    await prisma.authSession.deleteMany();
+    await prisma.user.deleteMany();
     await disconnectDatabase();
   });
 

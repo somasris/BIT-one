@@ -169,9 +169,7 @@ export const projectsService = {
     const targetOwnerMembershipId = input.ownerMembershipId ?? context.membershipId;
     await assertActiveWorkspaceMember(context.workspaceId, targetOwnerMembershipId);
 
-    const slug = input.slug
-      ? input.slug
-      : await ensureUniqueSlug(context.workspaceId, input.name);
+    const slug = input.slug ? input.slug : await ensureUniqueSlug(context.workspaceId, input.name);
 
     if (input.slug) {
       const existing = await projectsRepository.findBySlug(context.workspaceId, input.slug);
@@ -853,9 +851,7 @@ async function removeProjectMemberTx(
     }
 
     if (locked.owner_membership_id === targetMembershipId) {
-      throw new ConflictError(
-        'Project owner cannot leave or be removed; transfer ownership first',
-      );
+      throw new ConflictError('Project owner cannot leave or be removed; transfer ownership first');
     }
 
     if (targetMember.role === 'lead') {

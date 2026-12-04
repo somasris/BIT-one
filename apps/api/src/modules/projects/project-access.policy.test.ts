@@ -33,10 +33,12 @@ describe('projectAccessPolicy', () => {
 
   it('blocks metadata, ownership, and member mutations on archived projects with 409 (OD-7.2)', () => {
     const archived: ProjectAccessSubject = { ...basePrivateLead, archivedAt: new Date() };
-    expect(() => projectAccessPolicy.assertCanUpdateMetadata(archived, true)).toThrow(ConflictError);
-    expect(() =>
-      projectAccessPolicy.assertCanTransferOwnership(archived, 'owner-1', true),
-    ).toThrow(ConflictError);
+    expect(() => projectAccessPolicy.assertCanUpdateMetadata(archived, true)).toThrow(
+      ConflictError,
+    );
+    expect(() => projectAccessPolicy.assertCanTransferOwnership(archived, 'owner-1', true)).toThrow(
+      ConflictError,
+    );
     expect(() => projectAccessPolicy.assertCanManageMembers(archived, true)).toThrow(ConflictError);
     expect(() => projectAccessPolicy.assertCanLeave(archived)).toThrow(ConflictError);
   });
@@ -58,6 +60,8 @@ describe('projectAccessPolicy', () => {
     expect(() => projectAccessPolicy.assertCanArchiveOrRestore(basePrivateLead, false)).toThrow(
       ForbiddenError,
     );
-    expect(() => projectAccessPolicy.assertCanArchiveOrRestore(basePrivateLead, true)).not.toThrow();
+    expect(() =>
+      projectAccessPolicy.assertCanArchiveOrRestore(basePrivateLead, true),
+    ).not.toThrow();
   });
 });

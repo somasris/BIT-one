@@ -36,16 +36,14 @@ describe('@bitone/mobile projects API client', () => {
     mockApiRequest.mockResolvedValue({ data: {} });
 
     await mobileProjectsApi.archive('ws-1', 'proj-1');
-    expect(mockApiRequest).toHaveBeenCalledWith(
-      '/api/v1/workspaces/ws-1/projects/proj-1/archive',
-      { method: 'POST' },
-    );
+    expect(mockApiRequest).toHaveBeenCalledWith('/api/v1/workspaces/ws-1/projects/proj-1/archive', {
+      method: 'POST',
+    });
 
     await mobileProjectsApi.restore('ws-1', 'proj-1');
-    expect(mockApiRequest).toHaveBeenCalledWith(
-      '/api/v1/workspaces/ws-1/projects/proj-1/restore',
-      { method: 'POST' },
-    );
+    expect(mockApiRequest).toHaveBeenCalledWith('/api/v1/workspaces/ws-1/projects/proj-1/restore', {
+      method: 'POST',
+    });
 
     await mobileProjectsApi.transferOwnership('ws-1', 'proj-1', { ownerMembershipId: 'm-2' });
     expect(mockApiRequest).toHaveBeenCalledWith(
@@ -54,9 +52,8 @@ describe('@bitone/mobile projects API client', () => {
     );
 
     await mobileProjectsApi.leave('ws-1', 'proj-1');
-    expect(mockApiRequest).toHaveBeenCalledWith(
-      '/api/v1/workspaces/ws-1/projects/proj-1/leave',
-      { method: 'POST' },
-    );
+    expect(mockApiRequest).toHaveBeenCalledWith('/api/v1/workspaces/ws-1/projects/proj-1/leave', {
+      method: 'POST',
+    });
   });
 });

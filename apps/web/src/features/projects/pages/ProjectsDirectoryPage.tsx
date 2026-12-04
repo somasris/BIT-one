@@ -235,9 +235,7 @@ export function ProjectsDirectoryPage({ workspaceId, onNavigate }: ProjectsDirec
                   <Button
                     size="sm"
                     variant="ghost"
-                    onClick={() =>
-                      onNavigate(`/workspaces/${workspaceId}/projects/${project.id}`)
-                    }
+                    onClick={() => onNavigate(`/workspaces/${workspaceId}/projects/${project.id}`)}
                   >
                     Open
                   </Button>

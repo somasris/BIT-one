@@ -33,7 +33,7 @@ describe('@bitone/api projects & project-responsibilities integration (PostgreSQ
     await connectDatabase();
   });
 
-  beforeEach(async () => {
+  const cleanupDb = async () => {
     await prisma.responsibilityAssignment.deleteMany();
     await prisma.responsibility.deleteMany();
     await prisma.projectMembership.deleteMany();
@@ -52,10 +52,15 @@ describe('@bitone/api projects & project-responsibilities integration (PostgreSQ
     await prisma.passwordResetToken.deleteMany();
     await prisma.authSession.deleteMany();
     await prisma.user.deleteMany();
+  };
+
+  beforeEach(async () => {
+    await cleanupDb();
     await seedRbac(prisma);
   });
 
   afterAll(async () => {
+    await cleanupDb();
     await disconnectDatabase();
   });
 
@@ -176,7 +181,7 @@ describe('@bitone/api projects & project-responsibilities integration (PostgreSQ
       .post('/api/v1/workspaces')
       .set('Authorization', `Bearer ${outsider.accessToken}`)
       .send({ name: 'Workspace B' });
-    const wsBId = wsBRes.body.data.workspace.id as string;
+    expect(wsBRes.status).toBe(201);
 
     // Owner creates private project in Workspace A
     const privRes = await request(app)
@@ -381,7 +386,9 @@ describe('@bitone/api projects & project-responsibilities integration (PostgreSQ
     expect(removeFromProj.status).toBe(200);
 
     const historyRes = await request(app)
-      .get(`/api/v1/workspaces/${workspaceId}/responsibilities/${respId}/assignments?includeHistory=true`)
+      .get(
+        `/api/v1/workspaces/${workspaceId}/responsibilities/${respId}/assignments?includeHistory=true`,
+      )
       .set('Authorization', `Bearer ${owner.accessToken}`);
     expect(historyRes.status).toBe(200);
     expect(historyRes.body.data.items[0].status).toBe('ended');

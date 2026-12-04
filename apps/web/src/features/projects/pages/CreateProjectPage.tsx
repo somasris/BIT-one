@@ -105,9 +105,7 @@ export function CreateProjectPage({ workspaceId, onNavigate }: CreateProjectPage
                   },
                 })}
               />
-              {errors.name ? (
-                <p className="text-xs text-red-600">{errors.name.message}</p>
-              ) : null}
+              {errors.name ? <p className="text-xs text-red-600">{errors.name.message}</p> : null}
             </div>
 
             <div className="space-y-1.5">
@@ -119,9 +117,7 @@ export function CreateProjectPage({ workspaceId, onNavigate }: CreateProjectPage
                   onChange: () => setSlugTouched(true),
                 })}
               />
-              {errors.slug ? (
-                <p className="text-xs text-red-600">{errors.slug.message}</p>
-              ) : null}
+              {errors.slug ? <p className="text-xs text-red-600">{errors.slug.message}</p> : null}
             </div>
 
             <div className="space-y-1.5">

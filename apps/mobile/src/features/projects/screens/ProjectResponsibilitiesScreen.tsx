@@ -48,11 +48,7 @@ export function ProjectResponsibilitiesScreen({
         </View>
       ) : (
         responsibilitiesQuery.data.items.map((r) => (
-          <Pressable
-            key={r.id}
-            style={styles.card}
-            onPress={() => onSelectResponsibility(r.id)}
-          >
+          <Pressable key={r.id} style={styles.card} onPress={() => onSelectResponsibility(r.id)}>
             <Text style={styles.cardTitle}>{r.name}</Text>
             <Text style={styles.meta}>
               {r.category} · {r.activeAssigneeCount} assigned ·{' '}
