@@ -33,6 +33,9 @@ model User {
   createdResponsibilities    Responsibility[]           @relation("ResponsibilityCreatedBy")
   assignedResponsibilities   ResponsibilityAssignment[] @relation("ResponsibilityAssignedBy")
   endedResponsibilities      ResponsibilityAssignment[] @relation("ResponsibilityEndedBy")
+  createdProjects            Project[]                  @relation("ProjectCreatedBy")
+  addedProjectMemberships    ProjectMembership[]        @relation("ProjectMembershipAddedBy")
+  removedProjectMemberships  ProjectMembership[]        @relation("ProjectMembershipRemovedBy")
 
   @@map("users")
 }
@@ -194,6 +197,7 @@ model Workspace {
   invitations      WorkspaceInvitation[]
   groups           Group[]
   responsibilities Responsibility[]
+  projects         Project[]
 
   @@index([status])
   @@index([createdAt])
@@ -233,6 +237,8 @@ model WorkspaceMembership {
   user                     User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
   groupMemberships         GroupMembership[]
   responsibilityAssignments ResponsibilityAssignment[]
+  ownedProjects            Project[]                  @relation("ProjectOwnerMembership")
+  projectMemberships       ProjectMembership[]        @relation("ProjectMemberWorkspaceMembership")
 
   @@unique([workspaceId, userId])
   @@unique([workspaceId, id])
@@ -374,4 +380,63 @@ model ResponsibilityAssignment {
   @@index([workspaceId, membershipId, status])
   @@index([workspaceId, isInCharge, status])
   @@map("responsibility_assignments")
+}
+
+// Module 7: Project Management
+
+model Project {
+  id                String    @id @default(uuid()) @db.Uuid
+  workspaceId       String    @map("workspace_id") @db.Uuid
+  name              String
+  slug              String
+  description       String?
+  visibility        String    @default("public")
+  status            String    @default("active")
+  startDate         DateTime? @map("start_date") @db.Date
+  targetDate        DateTime? @map("target_date") @db.Date
+  completedAt       DateTime? @map("completed_at") @db.Timestamptz
+  archivedAt        DateTime? @map("archived_at") @db.Timestamptz
+  ownerMembershipId String?   @map("owner_membership_id") @db.Uuid
+  createdByUserId   String?   @map("created_by_user_id") @db.Uuid
+  metadata          Json?
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  workspace       Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  ownerMembership WorkspaceMembership? @relation("ProjectOwnerMembership", fields: [workspaceId, ownerMembershipId], references: [workspaceId, id], onDelete: SetNull)
+  createdBy       User?                @relation("ProjectCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  memberships     ProjectMembership[]
+
+  @@unique([workspaceId, slug])
+  @@unique([workspaceId, id])
+  @@index([workspaceId, status])
+  @@index([workspaceId, archivedAt])
+  @@index([workspaceId, visibility, status])
+  @@index([workspaceId, ownerMembershipId])
+  @@map("projects")
+}
+
+model ProjectMembership {
+  id              String    @id @default(uuid()) @db.Uuid
+  workspaceId     String    @map("workspace_id") @db.Uuid
+  projectId       String    @map("project_id") @db.Uuid
+  membershipId    String    @map("membership_id") @db.Uuid
+  role            String    @default("member")
+  status          String    @default("active")
+  addedByUserId   String?   @map("added_by_user_id") @db.Uuid
+  removedByUserId String?   @map("removed_by_user_id") @db.Uuid
+  joinedAt        DateTime  @default(now()) @map("joined_at") @db.Timestamptz
+  removedAt       DateTime? @map("removed_at") @db.Timestamptz
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  project             Project             @relation(fields: [workspaceId, projectId], references: [workspaceId, id], onDelete: Cascade)
+  workspaceMembership WorkspaceMembership @relation("ProjectMemberWorkspaceMembership", fields: [workspaceId, membershipId], references: [workspaceId, id], onDelete: Cascade)
+  addedBy             User?               @relation("ProjectMembershipAddedBy", fields: [addedByUserId], references: [id], onDelete: SetNull)
+  removedBy           User?               @relation("ProjectMembershipRemovedBy", fields: [removedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, projectId, status])
+  @@index([workspaceId, membershipId, status])
+  @@index([workspaceId, projectId, role, status])
+  @@map("project_memberships")
 }
