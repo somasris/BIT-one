@@ -99,31 +99,78 @@ async function resolveScopeContext(
   scopeName: string | null;
   groupVisibility: string | null;
   callerIsGroupMember: boolean;
+  projectVisibility: string | null;
+  callerIsProjectMember: boolean;
 }> {
-  if (scopeType !== 'group' || !scopeId) {
-    return { scopeName: null, groupVisibility: null, callerIsGroupMember: true };
-  }
+  if (scopeType === 'group' && scopeId) {
+    const group = await responsibilitiesRepository.findGroupInWorkspace(workspaceId, scopeId);
+    if (!group) {
+      return {
+        scopeName: null,
+        groupVisibility: 'private',
+        callerIsGroupMember: false,
+        projectVisibility: null,
+        callerIsProjectMember: true,
+      };
+    }
 
-  const group = await responsibilitiesRepository.findGroupInWorkspace(workspaceId, scopeId);
-  if (!group) {
-    return { scopeName: null, groupVisibility: 'private', callerIsGroupMember: false };
-  }
-
-  const membership = await prisma.groupMembership.findUnique({
-    where: {
-      workspaceId_groupId_membershipId: {
-        workspaceId,
-        groupId: scopeId,
-        membershipId: callerMembershipId,
+    const membership = await prisma.groupMembership.findUnique({
+      where: {
+        workspaceId_groupId_membershipId: {
+          workspaceId,
+          groupId: scopeId,
+          membershipId: callerMembershipId,
+        },
       },
-    },
-    select: { id: true },
-  });
+      select: { id: true },
+    });
+
+    return {
+      scopeName: group.name,
+      groupVisibility: group.visibility,
+      callerIsGroupMember: Boolean(membership),
+      projectVisibility: null,
+      callerIsProjectMember: true,
+    };
+  }
+
+  if (scopeType === 'project' && scopeId) {
+    const project = await responsibilitiesRepository.findProjectInWorkspace(workspaceId, scopeId);
+    if (!project) {
+      return {
+        scopeName: null,
+        groupVisibility: null,
+        callerIsGroupMember: true,
+        projectVisibility: 'private',
+        callerIsProjectMember: false,
+      };
+    }
+
+    const membership = await prisma.projectMembership.findFirst({
+      where: {
+        workspaceId,
+        projectId: scopeId,
+        membershipId: callerMembershipId,
+        status: 'active',
+      },
+      select: { id: true },
+    });
+
+    return {
+      scopeName: project.name,
+      groupVisibility: null,
+      callerIsGroupMember: true,
+      projectVisibility: project.visibility,
+      callerIsProjectMember: Boolean(membership),
+    };
+  }
 
   return {
-    scopeName: group.name,
-    groupVisibility: group.visibility,
-    callerIsGroupMember: Boolean(membership),
+    scopeName: null,
+    groupVisibility: null,
+    callerIsGroupMember: true,
+    projectVisibility: null,
+    callerIsProjectMember: true,
   };
 }
 
@@ -145,6 +192,8 @@ async function loadVisibleResponsibility(context: WorkspaceContext, responsibili
     scopeType: row.scopeType,
     groupVisibility: scopeCtx.groupVisibility,
     callerIsGroupMember: scopeCtx.callerIsGroupMember,
+    projectVisibility: scopeCtx.projectVisibility,
+    callerIsProjectMember: scopeCtx.callerIsProjectMember,
   };
   responsibilityAccessPolicy.assertCanView(subject);
 
@@ -156,7 +205,7 @@ export const responsibilitiesService = {
     context: WorkspaceContext,
     query: Omit<ListResponsibilitiesFilter, 'workspaceId' | 'callerMembershipId'>,
   ): Promise<{ items: ResponsibilitySummaryDto[]; pagination: PaginationMeta }> {
-    const { total, items, groupMap } = await responsibilitiesRepository.list({
+    const { total, items, groupMap, projectMap } = await responsibilitiesRepository.list({
       ...query,
       workspaceId: context.workspaceId,
       callerMembershipId: context.membershipId,
@@ -168,7 +217,9 @@ export const responsibilitiesService = {
       const scopeName =
         item.scopeType === 'group' && item.scopeId
           ? (groupMap.get(item.scopeId)?.name ?? null)
-          : null;
+          : item.scopeType === 'project' && item.scopeId
+            ? (projectMap.get(item.scopeId)?.name ?? null)
+            : null;
 
       return {
         id: item.id,
@@ -241,7 +292,7 @@ export const responsibilitiesService = {
       description?: string | null;
       category: string;
       typeLabel?: string | null;
-      scopeType: 'workspace' | 'group';
+      scopeType: 'workspace' | 'group' | 'project';
       scopeId?: string | null;
       allowMultipleAssignees: boolean;
     },
@@ -281,6 +332,31 @@ export const responsibilitiesService = {
           throw new NotFoundError('Target group not found in this workspace');
         }
       }
+    } else if (input.scopeType === 'project') {
+      if (!input.scopeId) {
+        throw new BadRequestError('Project-scoped responsibilities require a scopeId');
+      }
+      const project = await responsibilitiesRepository.findProjectInWorkspace(
+        context.workspaceId,
+        input.scopeId,
+      );
+      if (!project) {
+        throw new NotFoundError('Target project not found in this workspace');
+      }
+      if (project.visibility === 'private') {
+        const callerMember = await prisma.projectMembership.findFirst({
+          where: {
+            workspaceId: context.workspaceId,
+            projectId: project.id,
+            membershipId: context.membershipId,
+            status: 'active',
+          },
+          select: { id: true },
+        });
+        if (!callerMember) {
+          throw new NotFoundError('Target project not found in this workspace');
+        }
+      }
     }
 
     const created = await prisma.responsibility.create({
@@ -292,7 +368,10 @@ export const responsibilitiesService = {
         category: input.category,
         typeLabel: input.typeLabel ?? null,
         scopeType: input.scopeType,
-        scopeId: input.scopeType === 'group' ? (input.scopeId ?? null) : null,
+        scopeId:
+          input.scopeType === 'group' || input.scopeType === 'project'
+            ? (input.scopeId ?? null)
+            : null,
         status: 'active',
         allowMultipleAssignees: input.allowMultipleAssignees,
         createdByUserId: context.userId,
@@ -539,6 +618,23 @@ export const responsibilitiesService = {
           if (!isGroupMember) {
             throw new ConflictError(
               'Private-group responsibilities can only be assigned to members of that group',
+            );
+          }
+        }
+
+        if (resp.scopeType === 'project' && resp.scopeId) {
+          const isProjectMember = await tx.projectMembership.findFirst({
+            where: {
+              workspaceId: context.workspaceId,
+              projectId: resp.scopeId,
+              membershipId: input.membershipId,
+              status: 'active',
+            },
+            select: { id: true },
+          });
+          if (!isProjectMember) {
+            throw new ConflictError(
+              'Project responsibilities can only be assigned to active members of that project',
             );
           }
         }
@@ -802,6 +898,23 @@ export const responsibilitiesService = {
           }
         }
 
+        if (resp?.scopeType === 'project' && resp.scopeId) {
+          const isProjectMember = await tx.projectMembership.findFirst({
+            where: {
+              workspaceId: context.workspaceId,
+              projectId: resp.scopeId,
+              membershipId: input.targetMembershipId,
+              status: 'active',
+            },
+            select: { id: true },
+          });
+          if (!isProjectMember) {
+            throw new ConflictError(
+              'Project responsibilities can only be transferred to active members of that project',
+            );
+          }
+        }
+
         const nextIsInCharge = input.isInCharge ?? source.isInCharge;
         const nextStatus = startsAtDate.getTime() > Date.now() + 1000 ? 'scheduled' : 'active';
 
@@ -930,18 +1043,21 @@ export const responsibilitiesService = {
       throw new NotFoundError('Workspace member not found');
     }
 
-    const { items, groupMap } = await responsibilitiesRepository.listMemberResponsibilities(
-      context.workspaceId,
-      membershipId,
-      context.membershipId,
-      includeHistory,
-    );
+    const { items, groupMap, projectMap } =
+      await responsibilitiesRepository.listMemberResponsibilities(
+        context.workspaceId,
+        membershipId,
+        context.membershipId,
+        includeHistory,
+      );
 
     return items.map((item) => {
       const scopeName =
         item.responsibility.scopeType === 'group' && item.responsibility.scopeId
           ? (groupMap.get(item.responsibility.scopeId)?.name ?? null)
-          : null;
+          : item.responsibility.scopeType === 'project' && item.responsibility.scopeId
+            ? (projectMap.get(item.responsibility.scopeId)?.name ?? null)
+            : null;
       return mapAssignmentDto(item, scopeName);
     });
   },

@@ -5,12 +5,14 @@ export interface ResponsibilityAccessSubject {
   scopeType: string;
   groupVisibility: string | null;
   callerIsGroupMember: boolean;
+  projectVisibility?: string | null;
+  callerIsProjectMember?: boolean;
 }
 
 export const responsibilityAccessPolicy = {
   /**
-   * OD-5.2 + OD-6.3: Private-group-scoped responsibilities are visible ONLY to members
-   * of that private group. Non-members (including workspace admins/owners) receive 404.
+   * OD-5.2 + OD-6.3 + OD-7.6: Private-group and private-project scoped responsibilities are
+   * visible ONLY to active members of that group/project. Non-members receive 404.
    */
   assertCanView(subject: ResponsibilityAccessSubject | null): void {
     if (!subject) {
@@ -20,6 +22,13 @@ export const responsibilityAccessPolicy = {
       subject.scopeType === 'group' &&
       subject.groupVisibility === 'private' &&
       !subject.callerIsGroupMember
+    ) {
+      throw new NotFoundError('Responsibility not found');
+    }
+    if (
+      subject.scopeType === 'project' &&
+      subject.projectVisibility === 'private' &&
+      !subject.callerIsProjectMember
     ) {
       throw new NotFoundError('Responsibility not found');
     }

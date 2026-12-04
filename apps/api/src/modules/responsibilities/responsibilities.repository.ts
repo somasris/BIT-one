@@ -78,6 +78,40 @@ export const responsibilitiesRepository = {
     return new Map(groups.map((g) => [g.id, g]));
   },
 
+  async findCallerVisibleProjectIds(
+    workspaceId: string,
+    callerMembershipId: string,
+  ): Promise<Set<string>> {
+    const memberships = await prisma.projectMembership.findMany({
+      where: { workspaceId, membershipId: callerMembershipId, status: 'active' },
+      select: { projectId: true },
+    });
+    return new Set(memberships.map((m) => m.projectId));
+  },
+
+  async findProjectInWorkspace(workspaceId: string, projectId: string) {
+    return prisma.project.findUnique({
+      where: { workspaceId_id: { workspaceId, id: projectId } },
+      select: {
+        id: true,
+        name: true,
+        visibility: true,
+        status: true,
+        archivedAt: true,
+      },
+    });
+  },
+
+  async findProjectsByIds(workspaceId: string, projectIds: string[]) {
+    if (projectIds.length === 0)
+      return new Map<string, { id: string; name: string; visibility: string }>();
+    const projects = await prisma.project.findMany({
+      where: { workspaceId, id: { in: projectIds } },
+      select: { id: true, name: true, visibility: true },
+    });
+    return new Map(projects.map((p) => [p.id, p]));
+  },
+
   async list(filter: ListResponsibilitiesFilter) {
     const callerGroupIds = await this.findCallerVisibleGroupIds(
       filter.workspaceId,
@@ -91,6 +125,30 @@ export const responsibilitiesRepository = {
     const hiddenPrivateGroupIds = privateGroups
       .map((g) => g.id)
       .filter((id) => !callerGroupIds.has(id));
+
+    const callerProjectIds = await this.findCallerVisibleProjectIds(
+      filter.workspaceId,
+      filter.callerMembershipId,
+    );
+    const privateProjects = await prisma.project.findMany({
+      where: { workspaceId: filter.workspaceId, visibility: 'private' },
+      select: { id: true },
+    });
+    const hiddenPrivateProjectIds = privateProjects
+      .map((p) => p.id)
+      .filter((id) => !callerProjectIds.has(id));
+
+    const visibilityExclusions: Prisma.ResponsibilityWhereInput[] = [];
+    if (hiddenPrivateGroupIds.length > 0) {
+      visibilityExclusions.push({
+        NOT: { scopeType: 'group', scopeId: { in: hiddenPrivateGroupIds } },
+      });
+    }
+    if (hiddenPrivateProjectIds.length > 0) {
+      visibilityExclusions.push({
+        NOT: { scopeType: 'project', scopeId: { in: hiddenPrivateProjectIds } },
+      });
+    }
 
     const where: Prisma.ResponsibilityWhereInput = {
       workspaceId: filter.workspaceId,
@@ -107,14 +165,7 @@ export const responsibilitiesRepository = {
             ],
           }
         : {}),
-      ...(hiddenPrivateGroupIds.length > 0
-        ? {
-            NOT: {
-              scopeType: 'group',
-              scopeId: { in: hiddenPrivateGroupIds },
-            },
-          }
-        : {}),
+      ...(visibilityExclusions.length > 0 ? { AND: visibilityExclusions } : {}),
       ...(filter.unassignedOnly
         ? {
             assignments: {
@@ -164,8 +215,16 @@ export const responsibilitiesRepository = {
       ),
     );
     const groupMap = await this.findGroupsByIds(filter.workspaceId, groupIds);
+    const projectIds = Array.from(
+      new Set(
+        items
+          .filter((item) => item.scopeType === 'project' && item.scopeId)
+          .map((item) => item.scopeId as string),
+      ),
+    );
+    const projectMap = await this.findProjectsByIds(filter.workspaceId, projectIds);
 
-    return { total, items, groupMap };
+    return { total, items, groupMap, projectMap };
   },
 
   async findById(workspaceId: string, responsibilityId: string) {
@@ -238,18 +297,36 @@ export const responsibilitiesRepository = {
       .map((g) => g.id)
       .filter((id) => !callerGroupIds.has(id));
 
+    const callerProjectIds = await this.findCallerVisibleProjectIds(workspaceId, callerMembershipId);
+    const privateProjects = await prisma.project.findMany({
+      where: { workspaceId, visibility: 'private' },
+      select: { id: true },
+    });
+    const hiddenPrivateProjectIds = privateProjects
+      .map((p) => p.id)
+      .filter((id) => !callerProjectIds.has(id));
+
+    const respExclusions: Prisma.ResponsibilityWhereInput[] = [];
+    if (hiddenPrivateGroupIds.length > 0) {
+      respExclusions.push({
+        NOT: { scopeType: 'group', scopeId: { in: hiddenPrivateGroupIds } },
+      });
+    }
+    if (hiddenPrivateProjectIds.length > 0) {
+      respExclusions.push({
+        NOT: { scopeType: 'project', scopeId: { in: hiddenPrivateProjectIds } },
+      });
+    }
+
     const items = await prisma.responsibilityAssignment.findMany({
       where: {
         workspaceId,
         membershipId,
         ...(includeHistory ? {} : { status: { in: ['active', 'scheduled'] } }),
-        ...(hiddenPrivateGroupIds.length > 0
+        ...(respExclusions.length > 0
           ? {
               responsibility: {
-                NOT: {
-                  scopeType: 'group',
-                  scopeId: { in: hiddenPrivateGroupIds },
-                },
+                AND: respExclusions,
               },
             }
           : {}),
@@ -268,7 +345,17 @@ export const responsibilitiesRepository = {
       ),
     );
     const groupMap = await this.findGroupsByIds(workspaceId, groupIds);
+    const projectIds = Array.from(
+      new Set(
+        items
+          .filter(
+            (item) => item.responsibility.scopeType === 'project' && item.responsibility.scopeId,
+          )
+          .map((item) => item.responsibility.scopeId as string),
+      ),
+    );
+    const projectMap = await this.findProjectsByIds(workspaceId, projectIds);
 
-    return { items, groupMap };
+    return { items, groupMap, projectMap };
   },
 };

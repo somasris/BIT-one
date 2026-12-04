@@ -722,6 +722,30 @@ export const workspaceService = {
         },
       });
 
+      const now = new Date();
+      await tx.projectMembership.updateMany({
+        where: {
+          workspaceId: context.workspaceId,
+          membershipId: target.id,
+          status: 'active',
+        },
+        data: {
+          status: 'removed',
+          removedAt: now,
+          removedByUserId: context.userId,
+        },
+      });
+
+      await tx.project.updateMany({
+        where: {
+          workspaceId: context.workspaceId,
+          ownerMembershipId: target.id,
+        },
+        data: {
+          ownerMembershipId: null,
+        },
+      });
+
       await tx.responsibilityAssignment.updateMany({
         where: {
           workspaceId: context.workspaceId,
@@ -774,6 +798,30 @@ export const workspaceService = {
         where: {
           workspaceId: context.workspaceId,
           membershipId: context.membershipId,
+        },
+      });
+
+      const now = new Date();
+      await tx.projectMembership.updateMany({
+        where: {
+          workspaceId: context.workspaceId,
+          membershipId: context.membershipId,
+          status: 'active',
+        },
+        data: {
+          status: 'removed',
+          removedAt: now,
+          removedByUserId: context.userId,
+        },
+      });
+
+      await tx.project.updateMany({
+        where: {
+          workspaceId: context.workspaceId,
+          ownerMembershipId: context.membershipId,
+        },
+        data: {
+          ownerMembershipId: null,
         },
       });
 
