@@ -1,7 +1,22 @@
 import { useState } from 'react';
-import { EmptyState, ErrorState, LoadingState } from '../../../components/ui/FeedbackStates';
+import { ChevronRight, UserCheck } from 'lucide-react';
+import type { PersonDirectoryItemDto } from '@bitone/types';
+import {
+  Badge,
+  Button,
+  DataTable,
+  ErrorState,
+  FilterBar,
+  PageHeader,
+  SearchInput,
+  Select,
+  StatusBadge,
+  UserAvatar,
+  type DataTableColumn,
+} from '../../../components/ui';
 import { getErrorMessage } from '../../../lib/api-client';
 import { Can } from '../../rbac/components/Can';
+import { useWorkspaceDetailQuery } from '../../workspace/hooks';
 import { usePeopleDirectoryQuery } from '../hooks';
 
 export interface PeopleDirectoryPageProps {
@@ -16,6 +31,7 @@ export function PeopleDirectoryPage({ workspaceId, onNavigate }: PeopleDirectory
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
   const [page, setPage] = useState(1);
 
+  const wsQuery = useWorkspaceDetailQuery(workspaceId);
   const directoryQuery = usePeopleDirectoryQuery(workspaceId, {
     q: q.trim() || undefined,
     status,
@@ -25,64 +41,122 @@ export function PeopleDirectoryPage({ workspaceId, onNavigate }: PeopleDirectory
     limit: 20,
   });
 
-  return (
-    <main className="mx-auto max-w-5xl space-y-6 p-6 text-slate-900">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold">People Directory</h1>
-          <p className="text-sm text-slate-600">
-            Browse workspace members, roles, and group participation.
-          </p>
+  const columns: DataTableColumn<PersonDirectoryItemDto>[] = [
+    {
+      key: 'person',
+      header: 'Member',
+      render: (person) => (
+        <div className="flex items-center gap-3">
+          <UserAvatar name={person.displayName} size="sm" />
+          <div className="min-w-0">
+            <p className="font-medium text-[var(--text-primary)] truncate">{person.displayName}</p>
+            <p className="text-xs text-[var(--text-muted)] truncate">{person.email}</p>
+          </div>
         </div>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => onNavigate(`/workspaces/${workspaceId}`)}
-            className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-          >
-            Workspace Overview
-          </button>
-          <button
-            type="button"
+      ),
+    },
+    {
+      key: 'title',
+      header: 'Role & Department',
+      hideOnMobile: true,
+      render: (person) => (
+        <div className="space-y-1">
+          {person.jobTitle || person.department ? (
+            <p className="text-xs text-[var(--text-primary)]">
+              {[person.jobTitle, person.department].filter(Boolean).join(' · ')}
+            </p>
+          ) : (
+            <p className="text-xs text-[var(--text-muted)]">—</p>
+          )}
+          <div className="flex flex-wrap gap-1">
+            {person.roles.length > 0 ? (
+              person.roles.map((r) => (
+                <Badge key={r.assignmentId} variant="neutral">
+                  {r.roleName}
+                </Badge>
+              ))
+            ) : (
+              <Badge variant="neutral">Member</Badge>
+            )}
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: 'groups',
+      header: 'Groups',
+      hideOnMobile: true,
+      render: (person) => (
+        <span className="text-xs text-[var(--text-secondary)]">
+          {person.groupCount} {person.groupCount === 1 ? 'group' : 'groups'}
+        </span>
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (person) => <StatusBadge status={person.status} />,
+    },
+    {
+      key: 'action',
+      header: '',
+      align: 'right',
+      render: () => <ChevronRight className="ml-auto h-4 w-4 text-[var(--text-muted)]" />,
+    },
+  ];
+
+  const workspaceName = wsQuery.data?.name ?? 'Workspace';
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="People Directory"
+        description="Browse workspace members, roles, and group participation."
+        breadcrumbs={[
+          { label: workspaceName, onClick: () => onNavigate(`/workspaces/${workspaceId}`) },
+          { label: 'People' },
+        ]}
+        actions={
+          <Button
+            variant="outline"
+            size="sm"
+            leftIcon={<UserCheck className="h-3.5 w-3.5" />}
             onClick={() => onNavigate(`/workspaces/${workspaceId}/members`)}
-            className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
           >
             Manage Members
-          </button>
-        </div>
-      </div>
+          </Button>
+        }
+      />
 
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <input
-          type="search"
-          aria-label="Search people"
-          placeholder="Search by name, email, title, or department..."
+      <FilterBar>
+        <SearchInput
+          ariaLabel="Search people"
           value={q}
-          onChange={(e) => {
-            setQ(e.target.value);
+          onChange={(val) => {
+            setQ(val);
             setPage(1);
           }}
-          className="min-w-60 flex-1 rounded-md border border-slate-300 px-3 py-1.5 text-sm"
+          placeholder="Search by name, email, title, or department..."
         />
 
         <Can permission="workspace:manage_members" scopeType="workspace" scopeId={workspaceId}>
-          <select
+          <Select
             aria-label="Filter by status"
             value={status}
             onChange={(e) => {
               setStatus(e.target.value as typeof status);
               setPage(1);
             }}
-            className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
+            className="w-auto min-w-[130px]"
           >
             <option value="active">Active</option>
             <option value="suspended">Suspended</option>
             <option value="left">Left</option>
             <option value="removed">Removed</option>
-          </select>
+          </Select>
         </Can>
 
-        <select
+        <Select
           aria-label="Sort by"
           value={`${sortBy}:${sortOrder}`}
           onChange={(e) => {
@@ -94,97 +168,44 @@ export function PeopleDirectoryPage({ workspaceId, onNavigate }: PeopleDirectory
             setSortOrder(nextOrder);
             setPage(1);
           }}
-          className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
+          className="w-auto min-w-[160px]"
         >
           <option value="displayName:asc">Name (A–Z)</option>
           <option value="displayName:desc">Name (Z–A)</option>
           <option value="joinedAt:desc">Newest Members</option>
           <option value="joinedAt:asc">Oldest Members</option>
-        </select>
-      </div>
+        </Select>
+      </FilterBar>
 
-      {directoryQuery.isLoading ? (
-        <LoadingState label="Loading people directory..." />
-      ) : directoryQuery.isError || !directoryQuery.data ? (
+      {directoryQuery.isError ? (
         <ErrorState
           title="Unable to load people directory"
-          message={
-            directoryQuery.isError
-              ? getErrorMessage(directoryQuery.error)
-              : 'Access denied or unavailable.'
-          }
+          message={getErrorMessage(directoryQuery.error)}
           onRetry={() => void directoryQuery.refetch()}
         />
-      ) : directoryQuery.data.items.length === 0 ? (
-        <EmptyState
-          title="No people found"
-          description="Try adjusting your search or filter criteria."
-        />
       ) : (
-        <>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {directoryQuery.data.items.map((person) => (
-              <button
-                key={person.membershipId}
-                type="button"
-                onClick={() =>
-                  onNavigate(`/workspaces/${workspaceId}/people/${person.membershipId}`)
+        <DataTable
+          columns={columns}
+          data={directoryQuery.data?.items ?? []}
+          rowKey={(person) => person.membershipId}
+          isLoading={directoryQuery.isLoading}
+          onRowClick={(person) =>
+            onNavigate(`/workspaces/${workspaceId}/people/${person.membershipId}`)
+          }
+          emptyTitle="No people found"
+          emptyDescription="Try adjusting your search or filter criteria."
+          pagination={
+            directoryQuery.data
+              ? {
+                  page: directoryQuery.data.meta.page,
+                  totalPages: Math.max(1, directoryQuery.data.meta.totalPages),
+                  total: directoryQuery.data.meta.total,
+                  onPageChange: setPage,
                 }
-                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-slate-400"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-slate-900">{person.displayName}</span>
-                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700">
-                      {person.status}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-500">{person.email}</p>
-                  {(person.jobTitle || person.department) && (
-                    <p className="mt-1 text-xs text-slate-700">
-                      {[person.jobTitle, person.department].filter(Boolean).join(' · ')}
-                    </p>
-                  )}
-                </div>
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                  <span>
-                    {person.roles.length > 0
-                      ? person.roles.map((r) => r.roleName).join(', ')
-                      : 'Member'}
-                  </span>
-                  <span>{person.groupCount} groups</span>
-                </div>
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center justify-between text-sm text-slate-600">
-            <span>
-              Page {directoryQuery.data.meta.page} of{' '}
-              {Math.max(1, directoryQuery.data.meta.totalPages)} · {directoryQuery.data.meta.total}{' '}
-              total
-            </span>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                disabled={page <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="rounded border border-slate-300 px-3 py-1 disabled:opacity-50"
-              >
-                Previous
-              </button>
-              <button
-                type="button"
-                disabled={page >= directoryQuery.data.meta.totalPages}
-                onClick={() => setPage((p) => p + 1)}
-                className="rounded border border-slate-300 px-3 py-1 disabled:opacity-50"
-              >
-                Next
-              </button>
-            </div>
-          </div>
-        </>
+              : undefined
+          }
+        />
       )}
-    </main>
+    </div>
   );
 }

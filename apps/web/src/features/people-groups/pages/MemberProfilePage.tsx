@@ -2,11 +2,29 @@ import { useEffect, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { updateMemberProfileSchema, type UpdateMemberProfileInput } from '@bitone/shared';
-import { ErrorState, LoadingState } from '../../../components/ui/FeedbackStates';
+import { Briefcase, Building2, Calendar, FolderKanban, MapPin, Pencil } from 'lucide-react';
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  ErrorState,
+  FieldLabel,
+  FormSection,
+  Input,
+  LoadingState,
+  PageHeader,
+  StatusBadge,
+  Textarea,
+  UserAvatar,
+} from '../../../components/ui';
 import { getErrorMessage } from '../../../lib/api-client';
 import { useAuthStore } from '../../../stores/auth.store';
 import { useHasPermission } from '../../rbac/hooks';
 import { useMemberResponsibilitiesQuery } from '../../responsibilities/hooks';
+import { useWorkspaceDetailQuery } from '../../workspace/hooks';
 import { usePersonProfileQuery, useUpdatePersonProfileMutation } from '../hooks';
 
 export interface MemberProfilePageProps {
@@ -23,6 +41,7 @@ export function MemberProfilePage({
   const currentUser = useAuthStore((s) => s.user);
   const [isEditing, setIsEditing] = useState(false);
 
+  const wsQuery = useWorkspaceDetailQuery(workspaceId);
   const profileQuery = usePersonProfileQuery(workspaceId, membershipId);
   const responsibilitiesQuery = useMemberResponsibilitiesQuery(workspaceId, membershipId);
   const updateMutation = useUpdatePersonProfileMutation(workspaceId, membershipId);
@@ -52,32 +71,27 @@ export function MemberProfilePage({
   }, [profileQuery.data, form]);
 
   if (profileQuery.isLoading) {
-    return (
-      <main className="mx-auto max-w-3xl p-6">
-        <LoadingState label="Loading member profile..." />
-      </main>
-    );
+    return <LoadingState label="Loading member profile..." />;
   }
 
   if (profileQuery.isError || !profileQuery.data) {
     return (
-      <main className="mx-auto max-w-3xl p-6">
-        <ErrorState
-          title="Unable to load member profile"
-          message={
-            profileQuery.isError
-              ? getErrorMessage(profileQuery.error)
-              : 'Member not found or access denied.'
-          }
-          onRetry={() => onNavigate(`/workspaces/${workspaceId}/people`)}
-        />
-      </main>
+      <ErrorState
+        title="Unable to load member profile"
+        message={
+          profileQuery.isError
+            ? getErrorMessage(profileQuery.error)
+            : 'Member not found or access denied.'
+        }
+        onRetry={() => onNavigate(`/workspaces/${workspaceId}/people`)}
+      />
     );
   }
 
   const profile = profileQuery.data;
   const isSelf = profile.userId === currentUser?.id;
   const canEdit = isSelf || canUpdateAny || canManageMembers;
+  const workspaceName = wsQuery.data?.name ?? 'Workspace';
 
   const onSubmit = form.handleSubmit(async (values) => {
     await updateMutation.mutateAsync(values);
@@ -85,198 +99,182 @@ export function MemberProfilePage({
   });
 
   return (
-    <main className="mx-auto max-w-3xl space-y-6 p-6 text-slate-900">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold">{profile.displayName}</h1>
-          <p className="text-sm text-slate-600">{profile.email}</p>
-        </div>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => onNavigate(`/workspaces/${workspaceId}/people`)}
-            className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-          >
-            Back to People
-          </button>
-          {canEdit && !isEditing && (
-            <button
-              type="button"
+    <div className="mx-auto max-w-4xl space-y-6">
+      <PageHeader
+        title={profile.displayName}
+        description={profile.email}
+        breadcrumbs={[
+          { label: workspaceName, onClick: () => onNavigate(`/workspaces/${workspaceId}`) },
+          { label: 'People', onClick: () => onNavigate(`/workspaces/${workspaceId}/people`) },
+          { label: profile.displayName },
+        ]}
+        badges={<StatusBadge status={profile.status} />}
+        actions={
+          canEdit && !isEditing ? (
+            <Button
+              size="sm"
+              leftIcon={<Pencil className="h-3.5 w-3.5" />}
               onClick={() => setIsEditing(true)}
-              className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-800"
             >
               Edit Profile
-            </button>
-          )}
-        </div>
-      </div>
+            </Button>
+          ) : null
+        }
+      />
+
+      {/* Profile Header Card */}
+      <Card>
+        <CardContent className="pt-5">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+            <UserAvatar name={profile.displayName} size="xl" />
+            <div className="flex-1 min-w-0 space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                {profile.roles.length > 0 ? (
+                  profile.roles.map((r) => (
+                    <Badge key={r.assignmentId} variant="brand">
+                      {r.roleName}
+                    </Badge>
+                  ))
+                ) : (
+                  <Badge variant="neutral">Workspace Member</Badge>
+                )}
+              </div>
+              <div className="grid gap-2 text-xs text-[var(--text-secondary)] sm:grid-cols-2 lg:grid-cols-4 pt-1">
+                <div className="flex items-center gap-1.5">
+                  <Briefcase className="h-3.5 w-3.5 text-[var(--text-muted)] shrink-0" />
+                  <span className="truncate">{profile.jobTitle ?? 'No job title'}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <Building2 className="h-3.5 w-3.5 text-[var(--text-muted)] shrink-0" />
+                  <span className="truncate">{profile.department ?? 'No department'}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <MapPin className="h-3.5 w-3.5 text-[var(--text-muted)] shrink-0" />
+                  <span className="truncate">{profile.location ?? 'No location'}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <Calendar className="h-3.5 w-3.5 text-[var(--text-muted)] shrink-0" />
+                  <span>Joined {new Date(profile.joinedAt).toLocaleDateString()}</span>
+                </div>
+              </div>
+              {profile.bio ? (
+                <p className="pt-1 text-sm text-[var(--text-secondary)]">{profile.bio}</p>
+              ) : null}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {isEditing ? (
-        <form
-          onSubmit={(e) => void onSubmit(e)}
-          className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
-        >
-          <h2 className="text-lg font-semibold">Edit Workspace Profile</h2>
-          {updateMutation.isError && (
-            <p className="text-sm text-rose-600">{getErrorMessage(updateMutation.error)}</p>
-          )}
-
-          <div>
-            <label className="block text-sm font-medium text-slate-700" htmlFor="jobTitle">
-              Job Title
-            </label>
-            <input
-              id="jobTitle"
-              {...form.register('jobTitle')}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-700" htmlFor="department">
-              Department
-            </label>
-            <input
-              id="department"
-              {...form.register('department')}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-700" htmlFor="location">
-              Location
-            </label>
-            <input
-              id="location"
-              {...form.register('location')}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-700" htmlFor="bio">
-              Bio
-            </label>
-            <textarea
-              id="bio"
-              rows={3}
-              {...form.register('bio')}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
-
-          <div className="flex gap-2">
-            <button
-              type="submit"
-              disabled={updateMutation.isPending}
-              className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
-            >
-              {updateMutation.isPending ? 'Saving...' : 'Save Changes'}
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsEditing(false)}
-              className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
-              Cancel
-            </button>
-          </div>
-        </form>
-      ) : (
-        <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <p className="text-xs font-medium text-slate-500 uppercase">Status</p>
-              <p className="mt-1 text-sm font-medium">{profile.status}</p>
-            </div>
-            <div>
-              <p className="text-xs font-medium text-slate-500 uppercase">Workspace Roles</p>
-              <p className="mt-1 text-sm">
-                {profile.roles.length > 0
-                  ? profile.roles.map((r) => r.roleName).join(', ')
-                  : 'None'}
+        <FormSection title="Edit Workspace Profile" description="Update job title, department, location, and bio.">
+          <form onSubmit={(e) => void onSubmit(e)} className="space-y-4">
+            {updateMutation.isError && (
+              <p className="text-sm text-[var(--status-danger-fg)]" role="alert">
+                {getErrorMessage(updateMutation.error)}
               </p>
-            </div>
-            <div>
-              <p className="text-xs font-medium text-slate-500 uppercase">Job Title</p>
-              <p className="mt-1 text-sm">{profile.jobTitle ?? 'Not specified'}</p>
-            </div>
-            <div>
-              <p className="text-xs font-medium text-slate-500 uppercase">Department</p>
-              <p className="mt-1 text-sm">{profile.department ?? 'Not specified'}</p>
-            </div>
-            <div>
-              <p className="text-xs font-medium text-slate-500 uppercase">Location</p>
-              <p className="mt-1 text-sm">{profile.location ?? 'Not specified'}</p>
-            </div>
-            <div>
-              <p className="text-xs font-medium text-slate-500 uppercase">Joined</p>
-              <p className="mt-1 text-sm">{new Date(profile.joinedAt).toLocaleDateString()}</p>
-            </div>
-          </div>
-          {profile.bio && (
-            <div>
-              <p className="text-xs font-medium text-slate-500 uppercase">Bio</p>
-              <p className="mt-1 text-sm text-slate-700">{profile.bio}</p>
-            </div>
-          )}
-        </section>
-      )}
+            )}
 
-      <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="text-lg font-semibold">Groups ({profile.groups.length})</h2>
-        {profile.groups.length === 0 ? (
-          <p className="text-sm text-slate-500">No visible group memberships.</p>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            {profile.groups.map((g) => (
-              <button
-                key={g.id}
-                type="button"
-                onClick={() => onNavigate(`/workspaces/${workspaceId}/groups/${g.id}`)}
-                className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-left text-xs hover:border-slate-400"
-              >
-                <span className="font-semibold text-slate-900">{g.name}</span>{' '}
-                <span className="text-slate-500">
-                  ({g.groupRole} · {g.visibility})
-                </span>
-              </button>
-            ))}
-          </div>
-        )}
-      </section>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <FieldLabel htmlFor="jobTitle">Job Title</FieldLabel>
+                <Input id="jobTitle" {...form.register('jobTitle')} className="mt-1.5" />
+              </div>
+              <div>
+                <FieldLabel htmlFor="department">Department</FieldLabel>
+                <Input id="department" {...form.register('department')} className="mt-1.5" />
+              </div>
+            </div>
 
-      <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="text-lg font-semibold">
-          Responsibilities ({responsibilitiesQuery.data?.items.length ?? 0})
-        </h2>
-        {responsibilitiesQuery.isLoading ? (
-          <p className="text-sm text-slate-500">Loading responsibilities...</p>
-        ) : !responsibilitiesQuery.data || responsibilitiesQuery.data.items.length === 0 ? (
-          <p className="text-sm text-slate-500">No active responsibilities assigned.</p>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            {responsibilitiesQuery.data.items.map((r) => (
-              <button
-                key={r.id}
-                type="button"
-                onClick={() =>
-                  onNavigate(`/workspaces/${workspaceId}/responsibilities/${r.responsibilityId}`)
-                }
-                className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-left text-xs hover:border-slate-400"
-              >
-                <span className="font-semibold text-slate-900">{r.responsibilityName}</span>
-                {r.isInCharge && (
-                  <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 font-medium text-amber-900">
-                    In-Charge
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
-        )}
-      </section>
-    </main>
+            <div>
+              <FieldLabel htmlFor="location">Location</FieldLabel>
+              <Input id="location" {...form.register('location')} className="mt-1.5" />
+            </div>
+
+            <div>
+              <FieldLabel htmlFor="bio">Bio</FieldLabel>
+              <Textarea id="bio" rows={3} {...form.register('bio')} className="mt-1.5" />
+            </div>
+
+            <div className="flex justify-end gap-2 pt-1">
+              <Button variant="outline" onClick={() => setIsEditing(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" loading={updateMutation.isPending}>
+                {updateMutation.isPending ? 'Saving...' : 'Save Changes'}
+              </Button>
+            </div>
+          </form>
+        </FormSection>
+      ) : null}
+
+      <div className="grid gap-6 md:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <FolderKanban className="h-4 w-4 text-[var(--text-muted)]" />
+              Groups ({profile.groups.length})
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {profile.groups.length === 0 ? (
+              <p className="text-xs text-[var(--text-muted)]">No visible group memberships.</p>
+            ) : (
+              <div className="space-y-2">
+                {profile.groups.map((g) => (
+                  <button
+                    key={g.id}
+                    type="button"
+                    onClick={() => onNavigate(`/workspaces/${workspaceId}/groups/${g.id}`)}
+                    className="flex w-full items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]/40 px-3 py-2 text-left transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] cursor-pointer"
+                  >
+                    <span className="truncate text-xs font-semibold text-[var(--text-primary)]">
+                      {g.name}
+                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <StatusBadge status={g.groupRole} />
+                      <StatusBadge status={g.visibility} />
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Briefcase className="h-4 w-4 text-[var(--text-muted)]" />
+              Responsibilities ({responsibilitiesQuery.data?.items.length ?? 0})
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {responsibilitiesQuery.isLoading ? (
+              <p className="text-xs text-[var(--text-muted)]">Loading responsibilities...</p>
+            ) : !responsibilitiesQuery.data || responsibilitiesQuery.data.items.length === 0 ? (
+              <p className="text-xs text-[var(--text-muted)]">No active responsibilities assigned.</p>
+            ) : (
+              <div className="space-y-2">
+                {responsibilitiesQuery.data.items.map((r) => (
+                  <button
+                    key={r.id}
+                    type="button"
+                    onClick={() =>
+                      onNavigate(`/workspaces/${workspaceId}/responsibilities/${r.responsibilityId}`)
+                    }
+                    className="flex w-full items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]/40 px-3 py-2 text-left transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] cursor-pointer"
+                  >
+                    <span className="truncate text-xs font-semibold text-[var(--text-primary)]">
+                      {r.responsibilityName}
+                    </span>
+                    {r.isInCharge ? <Badge variant="info">In-Charge</Badge> : null}
+                  </button>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
   );
 }
