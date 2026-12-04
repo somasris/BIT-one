@@ -159,6 +159,7 @@ export type PermissionKey =
   | 'project:create'
   | 'project:update'
   | 'project:delete'
+  | 'project:manage_members'
   | 'task:read'
   | 'task:create'
   | 'task:update'
@@ -442,6 +443,7 @@ export type ResponsibilityAssignmentEndReason =
   | 'revoked'
   | 'member_removed'
   | 'member_left'
+  | 'project_member_removed'
   | 'responsibility_archived'
   | 'expired';
 
@@ -516,6 +518,72 @@ export interface ResponsibilityAssignmentDto {
   assignedByUserId: string | null;
   endedByUserId: string | null;
   transferredFromAssignmentId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Module 7: Project Management
+
+export type ProjectVisibility = 'public' | 'private';
+
+export type ProjectStatus = 'planned' | 'active' | 'on_hold' | 'completed';
+
+export type ProjectMemberRole = 'lead' | 'member' | 'viewer';
+
+export type ProjectMembershipStatus = 'active' | 'removed';
+
+export interface ProjectOwnerSummaryDto {
+  membershipId: string;
+  userId: string;
+  displayName: string;
+  email: string;
+  status: MembershipStatus | string;
+}
+
+export interface ProjectSummaryDto {
+  id: string;
+  workspaceId: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  visibility: ProjectVisibility | string;
+  status: ProjectStatus | string;
+  isArchived: boolean;
+  startDate: string | null;
+  targetDate: string | null;
+  completedAt: string | null;
+  archivedAt: string | null;
+  owner: ProjectOwnerSummaryDto | null;
+  memberCount: number;
+  leadCount: number;
+  myProjectRole: ProjectMemberRole | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ProjectDetailDto extends ProjectSummaryDto {
+  createdByUserId: string | null;
+  responsibilityCount: number;
+  inChargeSummary: ResponsibilityAssigneeSummaryDto | null;
+}
+
+export interface ProjectMembershipDto {
+  id: string;
+  workspaceId: string;
+  projectId: string;
+  membershipId: string;
+  userId: string;
+  displayName: string;
+  email: string;
+  jobTitle: string | null;
+  department: string | null;
+  workspaceMembershipStatus: MembershipStatus | string;
+  role: ProjectMemberRole | string;
+  status: ProjectMembershipStatus | string;
+  addedByUserId: string | null;
+  removedByUserId: string | null;
+  joinedAt: string;
+  removedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }

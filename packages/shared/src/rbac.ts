@@ -118,6 +118,10 @@ export const PERMISSION_REGISTRY: readonly PermissionDefinition[] = [
   definePermission('project:create', 'Create projects', ['workspace', 'group']),
   definePermission('project:update', 'Update project details', ['workspace', 'project']),
   definePermission('project:delete', 'Delete or archive projects', ['workspace', 'project']),
+  definePermission('project:manage_members', 'Add or remove project members', [
+    'workspace',
+    'project',
+  ]),
 
   // Future Module 8+: Tasks
   definePermission('task:read', 'View tasks', ['workspace', 'project', 'task']),
@@ -196,6 +200,7 @@ export const SYSTEM_ROLE_DEFINITIONS: readonly SystemRoleDefinition[] = [
       'project:create',
       'project:update',
       'project:delete',
+      'project:manage_members',
       'task:read',
       'task:create',
       'task:update',
@@ -232,6 +237,7 @@ export const SYSTEM_ROLE_DEFINITIONS: readonly SystemRoleDefinition[] = [
       'project:create',
       'project:update',
       'project:delete',
+      'project:manage_members',
       'task:read',
       'task:create',
       'task:update',

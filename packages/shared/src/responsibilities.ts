@@ -8,7 +8,8 @@ export const RESPONSIBILITY_CATEGORIES = [
   'other',
 ] as const;
 
-// OD-6.3: Only workspace and group scopes are active in Module 6; project is reserved for Module 7.
+// OD-6.3 + OD-7.6: workspace, group, and project scopes are active.
+export const RESPONSIBILITY_SCOPES = ['workspace', 'group', 'project'] as const;
 export const MODULE6_RESPONSIBILITY_SCOPES = ['workspace', 'group'] as const;
 
 export const RESPONSIBILITY_STATUSES = ['active', 'inactive', 'archived'] as const;
@@ -64,7 +65,7 @@ export const responsibilityTypeLabelSchema = z
   .optional();
 
 export const responsibilityCategorySchema = z.enum(RESPONSIBILITY_CATEGORIES);
-export const responsibilityScopeSchema = z.enum(MODULE6_RESPONSIBILITY_SCOPES);
+export const responsibilityScopeSchema = z.enum(RESPONSIBILITY_SCOPES);
 export const responsibilityStatusSchema = z.enum(RESPONSIBILITY_STATUSES);
 export const responsibilityAssignmentStatusSchema = z.enum(RESPONSIBILITY_ASSIGNMENT_STATUSES);
 
@@ -103,6 +104,13 @@ export const createResponsibilitySchema = z
         code: z.ZodIssueCode.custom,
         path: ['scopeId'],
         message: 'Group-scoped responsibilities require a group scopeId',
+      });
+    }
+    if (data.scopeType === 'project' && !data.scopeId) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['scopeId'],
+        message: 'Project-scoped responsibilities require a project scopeId',
       });
     }
   });

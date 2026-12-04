@@ -43,12 +43,18 @@ describe('responsibilities shared schemas', () => {
     });
     expect(validGroup.success).toBe(true);
 
-    const disallowedProjectScope = createResponsibilitySchema.safeParse({
+    const projectWithoutScopeId = createResponsibilitySchema.safeParse({
+      name: 'Project Lead',
+      scopeType: 'project',
+    });
+    expect(projectWithoutScopeId.success).toBe(false);
+
+    const validProjectScope = createResponsibilitySchema.safeParse({
       name: 'Project Lead',
       scopeType: 'project',
       scopeId: UUID_1,
     });
-    expect(disallowedProjectScope.success).toBe(false);
+    expect(validProjectScope.success).toBe(true);
   });
 
   it('validates assignment and transfer date ranges', () => {
