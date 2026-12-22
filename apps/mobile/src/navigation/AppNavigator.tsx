@@ -37,6 +37,9 @@ import { CreateMilestoneScreen } from '../features/milestones-calendar/screens/C
 import { MilestoneDetailScreen } from '../features/milestones-calendar/screens/MilestoneDetailScreen';
 import { MilestonesDirectoryScreen } from '../features/milestones-calendar/screens/MilestonesDirectoryScreen';
 import { ProjectTimelineScreen } from '../features/milestones-calendar/screens/ProjectTimelineScreen';
+import { AvailabilityCalendarScreen } from '../features/availability/screens/AvailabilityCalendarScreen';
+import { MemberAvailabilityScreen } from '../features/availability/screens/MemberAvailabilityScreen';
+import { MyAvailabilityScreen } from '../features/availability/screens/MyAvailabilityScreen';
 import { AssignmentsScreen } from '../features/rbac/screens/AssignmentsScreen';
 import { PermissionsScreen } from '../features/rbac/screens/PermissionsScreen';
 import { RoleDetailScreen } from '../features/rbac/screens/RoleDetailScreen';
@@ -145,6 +148,7 @@ export function AppNavigator() {
           onMyTasks={() => setAuthRoute('my-tasks')}
           onCalendar={() => setAuthRoute('calendar')}
           onMilestones={() => setAuthRoute('milestones-directory')}
+          onAvailability={() => setAuthRoute('my-availability')}
           onResponsibilities={() => setAuthRoute('responsibilities-directory')}
           onMembers={() => setAuthRoute('workspace-members')}
           onInvitations={() => setAuthRoute('workspace-invitations')}
@@ -489,6 +493,30 @@ export function AppNavigator() {
             setSelectedMilestoneId(milestoneId);
             setAuthRoute('milestone-detail');
           }}
+        />
+      )}
+      {authRoute === 'my-availability' && (
+        <MyAvailabilityScreen
+          workspaceId={currentWorkspaceId}
+          onBack={() => setAuthRoute('workspace-overview')}
+          onTeamCalendar={() => setAuthRoute('availability-calendar')}
+        />
+      )}
+      {authRoute === 'availability-calendar' && (
+        <AvailabilityCalendarScreen
+          workspaceId={currentWorkspaceId}
+          onBack={() => setAuthRoute('my-availability')}
+          onSelectMember={(membershipId) => {
+            setSelectedMembershipId(membershipId);
+            setAuthRoute('member-availability');
+          }}
+        />
+      )}
+      {authRoute === 'member-availability' && (
+        <MemberAvailabilityScreen
+          workspaceId={currentWorkspaceId}
+          membershipId={selectedMembershipId}
+          onBack={() => setAuthRoute('availability-calendar')}
         />
       )}
       <StatusBar style="auto" />
