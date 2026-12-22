@@ -3,7 +3,7 @@
 - **Project:** BITone — The People & Work Coordination Platform
 - **Repository:** `BIT-one`
 - **Initial Workspace:** `PS Core`
-- **Overall Project Status:** **Active — Module 10 Complete; Ready for Module 11 Planning**
+- **Overall Project Status:** **Active — Module 11 Complete; Ready for Module 12 Planning**
 - **Development Mode:** Iterative, one module at a time (Web + Mobile + Backend together)
 - **Last Verified Code Commit:** `0a22e4a` (`style(projects): format module 7 files and ensure test db cleanup`)
 - **Web UI/UX Transformation:** **COMPLETE** — Audit: [WEB_UI_AUDIT.md](WEB_UI_AUDIT.md), Report: [WEB_UI_TRANSFORMATION_REPORT.md](WEB_UI_TRANSFORMATION_REPORT.md)
@@ -23,7 +23,7 @@
 ## Module Tracking
 
 ### Current Module
-- **Module 10 — Availability** (`COMPLETE`) — Ready to plan **Module 11 — Communication** upon approval
+- **Module 11 — Communication** (`COMPLETE`) — Ready to plan **Module 12 — Surveys & Polls** upon approval
 
 ### Completed Modules
 - **Module 0: Project Foundation** (`00-project-foundation`) — **COMPLETE**
@@ -69,6 +69,10 @@
 - **Module 10: Availability** (`availability`) — **COMPLETE**
   - Report: [MODULE_COMPLETION_REPORT.md](../modules/availability/MODULE_COMPLETION_REPORT.md)
   - Verified: `AvailabilityScheduleSlot`/`AvailabilityException` schema & migration, `availability:read` & `availability:manage_own` RBAC permissions, weekly schedule & exception precedence evaluation (`unknown` for unconfigured schedules), private reason redaction, workspace availability calendar & task conflict warnings, Web & Mobile UI, and PostgreSQL isolation tests.
+- **Module 11: Communication** (`communication`) — **COMPLETE**
+  - Plan: [MODULE_IMPLEMENTATION_PLAN.md](../modules/communication/MODULE_IMPLEMENTATION_PLAN.md)
+  - Report: [MODULE_COMPLETION_REPORT.md](../modules/communication/MODULE_COMPLETION_REPORT.md)
+  - Verified: `CommunicationChannel`/`CommunicationChannelMember`/`CommunicationMessage`/`MessageReaction`/`MessageMention`/`MessageAttachment`/`ChannelReadState` schema & migration, 6 `communication:*` RBAC permissions, private channel/group/project `404` isolation, SSE real-time stream, Web & Mobile UI, and PostgreSQL+SSE integration tests.
 
 ### In-Progress Modules
 - None.
@@ -79,8 +83,8 @@
 | 8 | Task Management | **Complete** |
 | 9 | Milestones & Calendar | **Complete** |
 | 10 | Availability | **Complete** |
-| 11 | Communication | Pending (Next to Plan) |
-| 12 | Surveys & Polls | Pending |
+| 11 | Communication | **Complete** |
+| 12 | Surveys & Polls | Pending (Next to Plan) |
 | 13 | Notifications | Pending |
 | 14 | Activity & Audit | Pending |
 | 15 | Contributions & Reports | Pending |
@@ -122,4 +126,4 @@ Tracked in [DATABASE_DECISIONS.md](../database/DATABASE_DECISIONS.md):
 
 ## Next Planned Activity
 
-1. Obtain explicit user approval before planning/implementing **Module 11: Communication**.
+1. Obtain explicit user approval before planning/implementing **Module 12: Surveys & Polls**.
