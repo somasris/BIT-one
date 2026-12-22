@@ -1,13 +1,13 @@
 import type { Request, Response } from 'express';
-import type {
-  CalendarFeedQuery,
-  CreateCalendarEventInput,
-  CreateMilestoneInput,
-  ListMilestonesQuery,
-  ProjectTimelineQuery,
-  UpcomingDeadlinesQuery,
-  UpdateCalendarEventInput,
-  UpdateMilestoneInput,
+import {
+  calendarFeedQuerySchema,
+  listMilestonesQuerySchema,
+  projectTimelineQuerySchema,
+  upcomingDeadlinesQuerySchema,
+  type CreateCalendarEventInput,
+  type CreateMilestoneInput,
+  type UpdateCalendarEventInput,
+  type UpdateMilestoneInput,
 } from '@bitone/shared';
 import { calendarEventsService } from './calendar-events.service.js';
 import { calendarQueryService } from './calendar-query.service.js';
@@ -15,13 +15,13 @@ import { milestonesService } from './milestones.service.js';
 
 export const milestonesCalendarController = {
   async listWorkspaceMilestones(req: Request, res: Response): Promise<void> {
-    const query = req.query as unknown as ListMilestonesQuery;
+    const query = listMilestonesQuerySchema.parse(req.query);
     const { items, meta } = await milestonesService.listWorkspaceMilestones(req.workspace!, query);
     res.status(200).json({ data: items, meta, requestId: req.requestId });
   },
 
   async listProjectMilestones(req: Request, res: Response): Promise<void> {
-    const query = req.query as unknown as ListMilestonesQuery;
+    const query = listMilestonesQuerySchema.parse(req.query);
     const { items, meta } = await milestonesService.listProjectMilestones(
       req.workspace!,
       req.params.projectId as string,
@@ -95,7 +95,7 @@ export const milestonesCalendarController = {
   },
 
   async getProjectTimeline(req: Request, res: Response): Promise<void> {
-    const query = req.query as unknown as ProjectTimelineQuery;
+    const query = projectTimelineQuerySchema.parse(req.query);
     const timeline = await milestonesService.getProjectTimeline(
       req.workspace!,
       req.params.projectId as string,
@@ -105,13 +105,13 @@ export const milestonesCalendarController = {
   },
 
   async getWorkspaceCalendar(req: Request, res: Response): Promise<void> {
-    const query = req.query as unknown as CalendarFeedQuery;
+    const query = calendarFeedQuerySchema.parse(req.query);
     const feed = await calendarQueryService.getCalendarFeed(req.workspace!, query);
     res.status(200).json({ data: feed, requestId: req.requestId });
   },
 
   async getProjectCalendar(req: Request, res: Response): Promise<void> {
-    const query = req.query as unknown as CalendarFeedQuery;
+    const query = calendarFeedQuerySchema.parse(req.query);
     const feed = await calendarQueryService.getCalendarFeed(
       req.workspace!,
       query,
@@ -121,7 +121,7 @@ export const milestonesCalendarController = {
   },
 
   async getUpcomingDeadlines(req: Request, res: Response): Promise<void> {
-    const query = req.query as unknown as UpcomingDeadlinesQuery;
+    const query = upcomingDeadlinesQuerySchema.parse(req.query);
     const feed = await calendarQueryService.getUpcomingDeadlines(req.workspace!, query);
     res.status(200).json({ data: feed, requestId: req.requestId });
   },

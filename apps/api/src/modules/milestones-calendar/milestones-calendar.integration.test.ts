@@ -173,6 +173,19 @@ describe('@bitone/api milestones-calendar integration (PostgreSQL)', () => {
     expect(msDetail.body.data.milestone.hasDateConflict).toBe(true);
     expect(msDetail.body.data.milestone.outOfBoundsTaskCount).toBe(1);
 
+    // Workspace & Project Milestone List queries with coerced query params
+    const listWsMs = await request(app)
+      .get(`/api/v1/workspaces/${workspaceId}/milestones?limit=50&archived=active`)
+      .set('Authorization', `Bearer ${owner.accessToken}`);
+    expect(listWsMs.status).toBe(200);
+    expect(listWsMs.body.data).toHaveLength(1);
+
+    const listProjMs = await request(app)
+      .get(`/api/v1/workspaces/${workspaceId}/projects/${projectId}/milestones?limit=50&archived=active`)
+      .set('Authorization', `Bearer ${owner.accessToken}`);
+    expect(listProjMs.status).toBe(200);
+    expect(listProjMs.body.data).toHaveLength(1);
+
     // Project Timeline
     const timelineRes = await request(app)
       .get(`/api/v1/workspaces/${workspaceId}/projects/${projectId}/timeline`)
