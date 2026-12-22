@@ -60,7 +60,7 @@ export const milestonesCalendarApi = {
       to: query.to,
     });
     return apiRequest<{ data: MilestoneSummaryDto[]; meta: PaginationMeta }>(
-      `/workspaces/${workspaceId}/milestones${qs}`,
+      `/api/v1/workspaces/${workspaceId}/milestones${qs}`,
     ).then((res) => ({ items: res.data, meta: res.meta }));
   },
 
@@ -78,13 +78,13 @@ export const milestonesCalendarApi = {
       overdue: query.overdue,
     });
     return apiRequest<{ data: MilestoneSummaryDto[]; meta: PaginationMeta }>(
-      `/workspaces/${workspaceId}/projects/${projectId}/milestones${qs}`,
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/milestones${qs}`,
     ).then((res) => ({ items: res.data, meta: res.meta }));
   },
 
   async getMilestone(workspaceId: string, milestoneId: string): Promise<MilestoneDetailDto> {
     const data = await requestData<{ milestone: MilestoneDetailDto }>(
-      `/workspaces/${workspaceId}/milestones/${milestoneId}`,
+      `/api/v1/workspaces/${workspaceId}/milestones/${milestoneId}`,
     );
     return data.milestone;
   },
@@ -95,8 +95,8 @@ export const milestonesCalendarApi = {
     input: CreateMilestoneInput,
   ): Promise<MilestoneDetailDto> {
     const data = await requestData<{ milestone: MilestoneDetailDto }>(
-      `/workspaces/${workspaceId}/projects/${projectId}/milestones`,
-      { method: 'POST', body: JSON.stringify(input) },
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/milestones`,
+      { method: 'POST', body: input },
     );
     return data.milestone;
   },
@@ -107,15 +107,15 @@ export const milestonesCalendarApi = {
     input: UpdateMilestoneInput,
   ): Promise<MilestoneDetailDto> {
     const data = await requestData<{ milestone: MilestoneDetailDto }>(
-      `/workspaces/${workspaceId}/milestones/${milestoneId}`,
-      { method: 'PATCH', body: JSON.stringify(input) },
+      `/api/v1/workspaces/${workspaceId}/milestones/${milestoneId}`,
+      { method: 'PATCH', body: input },
     );
     return data.milestone;
   },
 
   async completeMilestone(workspaceId: string, milestoneId: string): Promise<MilestoneDetailDto> {
     const data = await requestData<{ milestone: MilestoneDetailDto }>(
-      `/workspaces/${workspaceId}/milestones/${milestoneId}/complete`,
+      `/api/v1/workspaces/${workspaceId}/milestones/${milestoneId}/complete`,
       { method: 'POST' },
     );
     return data.milestone;
@@ -123,7 +123,7 @@ export const milestonesCalendarApi = {
 
   async reopenMilestone(workspaceId: string, milestoneId: string): Promise<MilestoneDetailDto> {
     const data = await requestData<{ milestone: MilestoneDetailDto }>(
-      `/workspaces/${workspaceId}/milestones/${milestoneId}/reopen`,
+      `/api/v1/workspaces/${workspaceId}/milestones/${milestoneId}/reopen`,
       { method: 'POST' },
     );
     return data.milestone;
@@ -131,7 +131,7 @@ export const milestonesCalendarApi = {
 
   async archiveMilestone(workspaceId: string, milestoneId: string): Promise<MilestoneDetailDto> {
     const data = await requestData<{ milestone: MilestoneDetailDto }>(
-      `/workspaces/${workspaceId}/milestones/${milestoneId}/archive`,
+      `/api/v1/workspaces/${workspaceId}/milestones/${milestoneId}/archive`,
       { method: 'POST' },
     );
     return data.milestone;
@@ -139,7 +139,7 @@ export const milestonesCalendarApi = {
 
   async restoreMilestone(workspaceId: string, milestoneId: string): Promise<MilestoneDetailDto> {
     const data = await requestData<{ milestone: MilestoneDetailDto }>(
-      `/workspaces/${workspaceId}/milestones/${milestoneId}/restore`,
+      `/api/v1/workspaces/${workspaceId}/milestones/${milestoneId}/restore`,
       { method: 'POST' },
     );
     return data.milestone;
@@ -152,7 +152,7 @@ export const milestonesCalendarApi = {
   ): Promise<ProjectTimelineDto> {
     const qs = toQueryString({ includeArchived });
     const data = await requestData<{ timeline: ProjectTimelineDto }>(
-      `/workspaces/${workspaceId}/projects/${projectId}/timeline${qs}`,
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/timeline${qs}`,
     );
     return data.timeline;
   },
@@ -168,7 +168,7 @@ export const milestonesCalendarApi = {
       status: query.status,
       includeArchived: query.includeArchived,
     });
-    return requestData<CalendarFeedDto>(`/workspaces/${workspaceId}/calendar${qs}`);
+    return requestData<CalendarFeedDto>(`/api/v1/workspaces/${workspaceId}/calendar${qs}`);
   },
 
   getProjectCalendarFeed(
@@ -186,7 +186,7 @@ export const milestonesCalendarApi = {
       includeArchived: query.includeArchived,
     });
     return requestData<CalendarFeedDto>(
-      `/workspaces/${workspaceId}/projects/${projectId}/calendar${qs}`,
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/calendar${qs}`,
     );
   },
 
@@ -200,12 +200,12 @@ export const milestonesCalendarApi = {
       includeOverdue: query.includeOverdue,
       projectId: query.projectId,
     });
-    return requestData<CalendarFeedDto>(`/workspaces/${workspaceId}/calendar/upcoming${qs}`);
+    return requestData<CalendarFeedDto>(`/api/v1/workspaces/${workspaceId}/calendar/upcoming${qs}`);
   },
 
   async getCalendarEvent(workspaceId: string, eventId: string): Promise<CalendarEventDto> {
     const data = await requestData<{ event: CalendarEventDto }>(
-      `/workspaces/${workspaceId}/calendar/events/${eventId}`,
+      `/api/v1/workspaces/${workspaceId}/calendar/events/${eventId}`,
     );
     return data.event;
   },
@@ -215,8 +215,8 @@ export const milestonesCalendarApi = {
     input: CreateCalendarEventInput,
   ): Promise<CalendarEventDto> {
     const data = await requestData<{ event: CalendarEventDto }>(
-      `/workspaces/${workspaceId}/calendar/events`,
-      { method: 'POST', body: JSON.stringify(input) },
+      `/api/v1/workspaces/${workspaceId}/calendar/events`,
+      { method: 'POST', body: input },
     );
     return data.event;
   },
@@ -227,15 +227,15 @@ export const milestonesCalendarApi = {
     input: UpdateCalendarEventInput,
   ): Promise<CalendarEventDto> {
     const data = await requestData<{ event: CalendarEventDto }>(
-      `/workspaces/${workspaceId}/calendar/events/${eventId}`,
-      { method: 'PATCH', body: JSON.stringify(input) },
+      `/api/v1/workspaces/${workspaceId}/calendar/events/${eventId}`,
+      { method: 'PATCH', body: input },
     );
     return data.event;
   },
 
   deleteCalendarEvent(workspaceId: string, eventId: string): Promise<{ message: string }> {
     return requestData<{ message: string }>(
-      `/workspaces/${workspaceId}/calendar/events/${eventId}`,
+      `/api/v1/workspaces/${workspaceId}/calendar/events/${eventId}`,
       { method: 'DELETE' },
     );
   },
