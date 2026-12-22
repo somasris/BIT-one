@@ -34,6 +34,13 @@ import { EditTaskPage } from '../features/tasks/pages/EditTaskPage';
 import { MyTasksPage } from '../features/tasks/pages/MyTasksPage';
 import { ProjectTasksPage } from '../features/tasks/pages/ProjectTasksPage';
 import { TaskDetailsPage } from '../features/tasks/pages/TaskDetailsPage';
+import { CalendarEventDetailPage } from '../features/milestones-calendar/pages/CalendarEventDetailPage';
+import { CalendarPage } from '../features/milestones-calendar/pages/CalendarPage';
+import { CreateMilestonePage } from '../features/milestones-calendar/pages/CreateMilestonePage';
+import { EditMilestonePage } from '../features/milestones-calendar/pages/EditMilestonePage';
+import { MilestoneDetailPage } from '../features/milestones-calendar/pages/MilestoneDetailPage';
+import { MilestonesDirectoryPage } from '../features/milestones-calendar/pages/MilestonesDirectoryPage';
+import { ProjectTimelinePage } from '../features/milestones-calendar/pages/ProjectTimelinePage';
 import { AcceptInvitationPage } from '../features/workspace/pages/AcceptInvitationPage';
 import { CreateWorkspacePage } from '../features/workspace/pages/CreateWorkspacePage';
 import { WorkspaceInvitationsPage } from '../features/workspace/pages/WorkspaceInvitationsPage';
@@ -324,6 +331,24 @@ export function AppRouter() {
           />,
         );
       }
+      if (projectId && action === 'timeline') {
+        return wrapProtected(
+          <ProjectTimelinePage
+            workspaceId={workspaceId}
+            projectId={projectId}
+            onNavigate={navigate}
+          />,
+        );
+      }
+      if (projectId && action === 'milestones' && parts[4] === 'new') {
+        return wrapProtected(
+          <CreateMilestonePage
+            workspaceId={workspaceId}
+            projectId={projectId}
+            onNavigate={navigate}
+          />,
+        );
+      }
       if (projectId && action === 'tasks') {
         const subAction = parts[4];
         if (subAction === 'new') {
@@ -404,6 +429,45 @@ export function AppRouter() {
         );
       }
       return wrapProtected(<MyTasksPage workspaceId={workspaceId} onNavigate={navigate} />);
+    }
+
+    if (workspaceId && subRoute === 'milestones') {
+      const milestoneId = parts[2];
+      const action = parts[3];
+      if (milestoneId && action === 'edit') {
+        return wrapProtected(
+          <EditMilestonePage
+            workspaceId={workspaceId}
+            milestoneId={milestoneId}
+            onNavigate={navigate}
+          />,
+        );
+      }
+      if (milestoneId) {
+        return wrapProtected(
+          <MilestoneDetailPage
+            workspaceId={workspaceId}
+            milestoneId={milestoneId}
+            onNavigate={navigate}
+          />,
+        );
+      }
+      return wrapProtected(
+        <MilestonesDirectoryPage workspaceId={workspaceId} onNavigate={navigate} />,
+      );
+    }
+
+    if (workspaceId && subRoute === 'calendar') {
+      if (parts[2] === 'events' && parts[3]) {
+        return wrapProtected(
+          <CalendarEventDetailPage
+            workspaceId={workspaceId}
+            eventId={parts[3]}
+            onNavigate={navigate}
+          />,
+        );
+      }
+      return wrapProtected(<CalendarPage workspaceId={workspaceId} onNavigate={navigate} />);
     }
   }
 

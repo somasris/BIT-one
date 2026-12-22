@@ -14,6 +14,7 @@ import {
   Textarea,
 } from '../../../components/ui';
 import { getErrorMessage } from '../../../lib/api-client';
+import { useProjectMilestonesQuery } from '../../milestones-calendar/hooks';
 import { useProjectDetailQuery, useProjectMembersQuery } from '../../projects/hooks';
 import { useHasPermission } from '../../rbac/hooks';
 import { useWorkspaceDetailQuery } from '../../workspace/hooks';
@@ -40,6 +41,10 @@ export function CreateTaskPage({
   const projectQuery = useProjectDetailQuery(workspaceId, projectId);
   const membersQuery = useProjectMembersQuery(workspaceId, projectId, {
     status: 'active',
+    limit: 100,
+  });
+  const milestonesQuery = useProjectMilestonesQuery(workspaceId, projectId, {
+    archived: 'active',
     limit: 100,
   });
   const createMutation = useCreateTaskMutation(workspaceId, projectId);
@@ -70,6 +75,7 @@ export function CreateTaskPage({
   const onSubmit = async (values: CreateTaskInput) => {
     const res = await createMutation.mutateAsync({
       ...values,
+      milestoneId: values.milestoneId || null,
       ...(parentTaskId ? { parentTaskId } : {}),
       ...(canAssign && selectedAssignees.length > 0
         ? { assigneeMembershipIds: selectedAssignees }
@@ -166,6 +172,18 @@ export function CreateTaskPage({
                 <Input id="dueDate" type="date" {...form.register('dueDate')} className="mt-1.5" />
                 <FieldError message={form.formState.errors.dueDate?.message} />
               </div>
+            </div>
+
+            <div>
+              <FieldLabel htmlFor="milestoneId">Milestone (Optional)</FieldLabel>
+              <Select id="milestoneId" {...form.register('milestoneId')} className="mt-1.5">
+                <option value="">No milestone</option>
+                {(milestonesQuery.data?.items ?? []).map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.title}
+                  </option>
+                ))}
+              </Select>
             </div>
 
             {canAssign ? (

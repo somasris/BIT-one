@@ -144,6 +144,16 @@ export function ProjectOverviewPage({
             <Button
               size="sm"
               variant="secondary"
+              leftIcon={<Calendar className="h-3.5 w-3.5" />}
+              onClick={() =>
+                onNavigate(`/workspaces/${workspaceId}/projects/${projectId}/timeline`)
+              }
+            >
+              Timeline
+            </Button>
+            <Button
+              size="sm"
+              variant="secondary"
               leftIcon={<Briefcase className="h-3.5 w-3.5" />}
               onClick={() =>
                 onNavigate(`/workspaces/${workspaceId}/projects/${projectId}/responsibilities`)

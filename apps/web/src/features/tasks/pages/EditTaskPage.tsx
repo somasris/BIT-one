@@ -16,6 +16,7 @@ import {
   Textarea,
 } from '../../../components/ui';
 import { getErrorMessage } from '../../../lib/api-client';
+import { useProjectMilestonesQuery } from '../../milestones-calendar/hooks';
 import { useWorkspaceDetailQuery } from '../../workspace/hooks';
 import type { UpdateTaskInput } from '../api';
 import { useTaskDetailQuery, useUpdateTaskMutation } from '../hooks';
@@ -33,6 +34,10 @@ export function EditTaskPage({ workspaceId, taskId, onNavigate }: EditTaskPagePr
   const updateMutation = useUpdateTaskMutation(workspaceId, taskId);
 
   const task = taskQuery.data?.task;
+  const milestonesQuery = useProjectMilestonesQuery(workspaceId, task?.projectId ?? '', {
+    archived: 'active',
+    limit: 100,
+  });
 
   const form = useForm<UpdateTaskInput>({
     resolver: zodResolver(updateTaskSchema),
@@ -55,6 +60,7 @@ export function EditTaskPage({ workspaceId, taskId, onNavigate }: EditTaskPagePr
         priority: task.priority as (typeof TASK_PRIORITIES)[number],
         startDate: task.startDate ?? '',
         dueDate: task.dueDate ?? '',
+        milestoneId: task.milestoneId ?? '',
       });
     }
   }, [form, task]);
@@ -73,7 +79,10 @@ export function EditTaskPage({ workspaceId, taskId, onNavigate }: EditTaskPagePr
   }
 
   const onSubmit = async (values: UpdateTaskInput) => {
-    await updateMutation.mutateAsync(values);
+    await updateMutation.mutateAsync({
+      ...values,
+      milestoneId: values.milestoneId || null,
+    });
     onNavigate(`/workspaces/${workspaceId}/tasks/${taskId}`);
   };
 
@@ -149,6 +158,18 @@ export function EditTaskPage({ workspaceId, taskId, onNavigate }: EditTaskPagePr
                 <Input id="dueDate" type="date" {...form.register('dueDate')} className="mt-1.5" />
                 <FieldError message={form.formState.errors.dueDate?.message} />
               </div>
+            </div>
+
+            <div>
+              <FieldLabel htmlFor="milestoneId">Milestone (Optional)</FieldLabel>
+              <Select id="milestoneId" {...form.register('milestoneId')} className="mt-1.5">
+                <option value="">No milestone</option>
+                {(milestonesQuery.data?.items ?? []).map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.title}
+                  </option>
+                ))}
+              </Select>
             </div>
 
             <div className="flex justify-end gap-2 pt-2">

@@ -2,9 +2,11 @@ import type { ReactNode } from 'react';
 import {
   Briefcase,
   Building2,
+  Calendar as CalendarIcon,
   CheckSquare,
   ChevronLeft,
   ChevronRight,
+  Flag,
   FolderKanban,
   KeyRound,
   Layers,
@@ -118,6 +120,12 @@ export function Sidebar({
     : false;
   const isTasks = workspaceId
     ? currentPath.startsWith(`/workspaces/${workspaceId}/tasks`)
+    : false;
+  const isCalendar = workspaceId
+    ? currentPath.startsWith(`/workspaces/${workspaceId}/calendar`)
+    : false;
+  const isMilestones = workspaceId
+    ? currentPath.startsWith(`/workspaces/${workspaceId}/milestones`)
     : false;
   const isResponsibilities = workspaceId
     ? currentPath.startsWith(`/workspaces/${workspaceId}/responsibilities`)
@@ -233,6 +241,20 @@ export function Sidebar({
                 active={isTasks}
                 collapsed={isCompact}
                 onClick={() => handleNav(`/workspaces/${workspaceId}/tasks`)}
+              />
+              <NavItem
+                label="Milestones"
+                icon={<Flag className="h-4 w-4" />}
+                active={isMilestones}
+                collapsed={isCompact}
+                onClick={() => handleNav(`/workspaces/${workspaceId}/milestones`)}
+              />
+              <NavItem
+                label="Calendar"
+                icon={<CalendarIcon className="h-4 w-4" />}
+                active={isCalendar}
+                collapsed={isCompact}
+                onClick={() => handleNav(`/workspaces/${workspaceId}/calendar`)}
               />
               <NavItem
                 label="Responsibilities"
