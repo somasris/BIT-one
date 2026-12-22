@@ -3,7 +3,7 @@
 - **Project:** BITone — The People & Work Coordination Platform
 - **Repository:** `BIT-one`
 - **Initial Workspace:** `PS Core`
-- **Overall Project Status:** **Active — Module 9 Complete; Ready for Module 10 Planning**
+- **Overall Project Status:** **Active — Module 10 Complete; Ready for Module 11 Planning**
 - **Development Mode:** Iterative, one module at a time (Web + Mobile + Backend together)
 - **Last Verified Code Commit:** `0a22e4a` (`style(projects): format module 7 files and ensure test db cleanup`)
 - **Web UI/UX Transformation:** **COMPLETE** — Audit: [WEB_UI_AUDIT.md](WEB_UI_AUDIT.md), Report: [WEB_UI_TRANSFORMATION_REPORT.md](WEB_UI_TRANSFORMATION_REPORT.md)
@@ -23,7 +23,7 @@
 ## Module Tracking
 
 ### Current Module
-- **Module 9 — Milestones & Calendar** (`COMPLETE`) — Ready to plan **Module 10 — Availability** upon approval
+- **Module 10 — Availability** (`COMPLETE`) — Ready to plan **Module 11 — Communication** upon approval
 
 ### Completed Modules
 - **Module 0: Project Foundation** (`00-project-foundation`) — **COMPLETE**
@@ -66,6 +66,9 @@
   - Plan: [MODULE_IMPLEMENTATION_PLAN.md](../modules/milestones-calendar/MODULE_IMPLEMENTATION_PLAN.md)
   - Report: [MODULE_COMPLETION_REPORT.md](../modules/milestones-calendar/MODULE_COMPLETION_REPORT.md)
   - Verified: `Milestone`/`CalendarEvent`/`Task.milestoneId` schema & migration, `milestone:*` and `calendar:*` RBAC permissions, dynamic task-based milestone progress & schedule warnings, unified `CalendarQueryService` (Workspace, Project, My Calendar), all-day half-open intervals & `WorkspaceSettings.timezone` DST helpers, Web & Mobile UI, and PostgreSQL isolation tests.
+- **Module 10: Availability** (`availability`) — **COMPLETE**
+  - Report: [MODULE_COMPLETION_REPORT.md](../modules/availability/MODULE_COMPLETION_REPORT.md)
+  - Verified: `AvailabilityScheduleSlot`/`AvailabilityException` schema & migration, `availability:read` & `availability:manage_own` RBAC permissions, weekly schedule & exception precedence evaluation (`unknown` for unconfigured schedules), private reason redaction, workspace availability calendar & task conflict warnings, Web & Mobile UI, and PostgreSQL isolation tests.
 
 ### In-Progress Modules
 - None.
@@ -75,8 +78,8 @@
 |---|---|---|
 | 8 | Task Management | **Complete** |
 | 9 | Milestones & Calendar | **Complete** |
-| 10 | Availability | Pending (Next to Plan) |
-| 11 | Communication | Pending |
+| 10 | Availability | **Complete** |
+| 11 | Communication | Pending (Next to Plan) |
 | 12 | Surveys & Polls | Pending |
 | 13 | Notifications | Pending |
 | 14 | Activity & Audit | Pending |
@@ -119,4 +122,4 @@ Tracked in [DATABASE_DECISIONS.md](../database/DATABASE_DECISIONS.md):
 
 ## Next Planned Activity
 
-1. Obtain explicit user approval before planning/implementing **Module 10: Availability**.
+1. Obtain explicit user approval before planning/implementing **Module 11: Communication**.
