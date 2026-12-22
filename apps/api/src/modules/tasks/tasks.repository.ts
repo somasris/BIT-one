@@ -28,6 +28,15 @@ const taskListInclude = (callerMembershipId: string) => ({
       },
     },
   },
+  milestone: {
+    select: {
+      id: true,
+      title: true,
+      status: true,
+      targetDate: true,
+      archivedAt: true,
+    },
+  },
   createdByMembership: {
     include: {
       user: { select: { displayName: true } },
@@ -148,6 +157,7 @@ export const tasksRepository = {
       ...(query.archived === 'archived' ? { archivedAt: { not: null } } : {}),
       ...(query.status ? { status: query.status } : {}),
       ...(query.priority ? { priority: query.priority } : {}),
+      ...(query.milestoneId ? { milestoneId: query.milestoneId } : {}),
       ...(query.createdByMe ? { createdByMembershipId: callerMembershipId } : {}),
       ...(query.parentTaskId
         ? { parentTaskId: query.parentTaskId }

@@ -78,6 +78,7 @@ function mapTaskSummary(t: TaskWithListMeta): TaskSummaryDto {
     id: t.id,
     workspaceId: t.workspaceId,
     projectId: t.projectId,
+    milestoneId: t.milestoneId,
     parentTaskId: t.parentTaskId,
     title: t.title,
     description: t.description,
@@ -101,6 +102,15 @@ function mapTaskSummary(t: TaskWithListMeta): TaskSummaryDto {
       isArchived: t.project.archivedAt !== null,
       myProjectRole: myRole,
     },
+    milestone: t.milestone
+      ? {
+          id: t.milestone.id,
+          title: t.milestone.title,
+          status: t.milestone.status,
+          targetDate: toDateOnlyString(t.milestone.targetDate),
+          isArchived: t.milestone.archivedAt !== null,
+        }
+      : null,
     assignees: mapAssignees(t.assignments),
     subtaskCount: t.subtasks.length,
     completedSubtaskCount: t.subtasks.filter((s) => s.status === 'completed').length,
@@ -140,6 +150,34 @@ function toTaskSubject(t: TaskWithDetailMeta | null): TaskAccessSubject | null {
     taskArchivedAt: t.archivedAt,
     myProjectRole: myRole,
   };
+}
+
+async function validateMilestoneAssociation(
+  userId: string,
+  workspaceId: string,
+  projectId: string,
+  milestoneId: string,
+  myProjectRole: ProjectMemberRole | null,
+) {
+  const perms = await rbacRepository.findActiveUserAssignmentsWithPermissions(userId);
+  const evalResult = evaluatePermissions(userId, perms, {
+    scopeType: 'project',
+    scopeId: projectId,
+    parentScopes: { workspace: workspaceId },
+  });
+  if (myProjectRole !== 'lead' && !hasPermission(evalResult, 'milestone:read')) {
+    throw new ForbiddenError('Missing milestone:read permission to link task to a milestone');
+  }
+  const milestone = await prisma.milestone.findFirst({
+    where: { id: milestoneId, workspaceId, projectId },
+    select: { id: true, archivedAt: true },
+  });
+  if (!milestone) {
+    throw new NotFoundError('Milestone not found in this project');
+  }
+  if (milestone.archivedAt !== null) {
+    throw new ConflictError('Cannot associate tasks with an archived milestone');
+  }
 }
 
 async function getTaskPermissions(
@@ -279,6 +317,16 @@ export const tasksService = {
       throw new ForbiddenError('Only a project lead or user with task:assign can assign tasks');
     }
 
+    if (input.milestoneId) {
+      await validateMilestoneAssociation(
+        context.userId,
+        context.workspaceId,
+        projectId,
+        input.milestoneId,
+        subject?.myProjectRole ?? null,
+      );
+    }
+
     if (input.parentTaskId) {
       const parent = await prisma.task.findFirst({
         where: { id: input.parentTaskId, workspaceId: context.workspaceId, projectId },
@@ -321,6 +369,7 @@ export const tasksService = {
         data: {
           workspaceId: context.workspaceId,
           projectId,
+          milestoneId: input.milestoneId ?? null,
           parentTaskId: input.parentTaskId ?? null,
           title: input.title,
           description: input.description ?? null,
@@ -397,6 +446,17 @@ export const tasksService = {
       throw new BadRequestError('Due date must be on or after start date');
     }
 
+    if (input.milestoneId) {
+      const myRole = (existing.project.memberships[0]?.role as ProjectMemberRole | undefined) ?? null;
+      await validateMilestoneAssociation(
+        context.userId,
+        context.workspaceId,
+        existing.projectId,
+        input.milestoneId,
+        myRole,
+      );
+    }
+
     let nextCompletedAt: Date | null | undefined = undefined;
     if (input.status !== undefined) {
       if (input.status === 'completed' && existing.status !== 'completed') {
@@ -413,6 +473,7 @@ export const tasksService = {
         ...(input.description !== undefined ? { description: input.description } : {}),
         ...(input.status !== undefined ? { status: input.status } : {}),
         ...(input.priority !== undefined ? { priority: input.priority } : {}),
+        ...(input.milestoneId !== undefined ? { milestoneId: input.milestoneId } : {}),
         ...(input.startDate !== undefined
           ? { startDate: toDateOnlyValue(input.startDate) ?? null }
           : {}),
