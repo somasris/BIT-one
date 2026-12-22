@@ -49,6 +49,7 @@ export type AuthRoute =
   | 'my-availability'
   | 'availability-calendar'
   | 'member-availability'
+  | 'communication'
   | 'responsibilities-directory'
   | 'responsibility-create'
   | 'responsibility-detail'

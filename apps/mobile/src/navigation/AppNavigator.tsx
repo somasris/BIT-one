@@ -40,6 +40,7 @@ import { ProjectTimelineScreen } from '../features/milestones-calendar/screens/P
 import { AvailabilityCalendarScreen } from '../features/availability/screens/AvailabilityCalendarScreen';
 import { MemberAvailabilityScreen } from '../features/availability/screens/MemberAvailabilityScreen';
 import { MyAvailabilityScreen } from '../features/availability/screens/MyAvailabilityScreen';
+import { CommunicationScreen } from '../features/communication/screens/CommunicationScreen';
 import { AssignmentsScreen } from '../features/rbac/screens/AssignmentsScreen';
 import { PermissionsScreen } from '../features/rbac/screens/PermissionsScreen';
 import { RoleDetailScreen } from '../features/rbac/screens/RoleDetailScreen';
@@ -149,6 +150,7 @@ export function AppNavigator() {
           onCalendar={() => setAuthRoute('calendar')}
           onMilestones={() => setAuthRoute('milestones-directory')}
           onAvailability={() => setAuthRoute('my-availability')}
+          onCommunication={() => setAuthRoute('communication')}
           onResponsibilities={() => setAuthRoute('responsibilities-directory')}
           onMembers={() => setAuthRoute('workspace-members')}
           onInvitations={() => setAuthRoute('workspace-invitations')}
@@ -517,6 +519,12 @@ export function AppNavigator() {
           workspaceId={currentWorkspaceId}
           membershipId={selectedMembershipId}
           onBack={() => setAuthRoute('availability-calendar')}
+        />
+      )}
+      {authRoute === 'communication' && (
+        <CommunicationScreen
+          workspaceId={currentWorkspaceId}
+          onBack={() => setAuthRoute('workspace-overview')}
         />
       )}
       <StatusBar style="auto" />

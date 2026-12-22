@@ -15,6 +15,7 @@ export interface WorkspaceOverviewScreenProps {
   onCalendar: () => void;
   onMilestones: () => void;
   onAvailability: () => void;
+  onCommunication: () => void;
   onResponsibilities: () => void;
   onMembers: () => void;
   onInvitations: () => void;
@@ -31,6 +32,7 @@ export function WorkspaceOverviewScreen({
   onCalendar,
   onMilestones,
   onAvailability,
+  onCommunication,
   onResponsibilities,
   onMembers,
   onInvitations,
@@ -95,6 +97,10 @@ export function WorkspaceOverviewScreen({
 
           <Pressable style={authStyles.primaryButton} onPress={onAvailability}>
             <Text style={authStyles.primaryButtonText}>Availability</Text>
+          </Pressable>
+
+          <Pressable style={authStyles.primaryButton} onPress={onCommunication}>
+            <Text style={authStyles.primaryButtonText}>Communication</Text>
           </Pressable>
 
           <Pressable style={authStyles.primaryButton} onPress={onResponsibilities}>
