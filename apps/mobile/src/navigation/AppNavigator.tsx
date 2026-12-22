@@ -25,6 +25,12 @@ import { CreateResponsibilityScreen } from '../features/responsibilities/screens
 import { EditResponsibilityScreen } from '../features/responsibilities/screens/EditResponsibilityScreen';
 import { ResponsibilitiesDirectoryScreen } from '../features/responsibilities/screens/ResponsibilitiesDirectoryScreen';
 import { ResponsibilityDetailScreen } from '../features/responsibilities/screens/ResponsibilityDetailScreen';
+import { CreateTaskScreen } from '../features/tasks/screens/CreateTaskScreen';
+import { EditTaskScreen } from '../features/tasks/screens/EditTaskScreen';
+import { MyTasksScreen } from '../features/tasks/screens/MyTasksScreen';
+import { ProjectTasksScreen } from '../features/tasks/screens/ProjectTasksScreen';
+import { TaskAssignmentsScreen } from '../features/tasks/screens/TaskAssignmentsScreen';
+import { TaskDetailsScreen } from '../features/tasks/screens/TaskDetailsScreen';
 import { AssignmentsScreen } from '../features/rbac/screens/AssignmentsScreen';
 import { PermissionsScreen } from '../features/rbac/screens/PermissionsScreen';
 import { RoleDetailScreen } from '../features/rbac/screens/RoleDetailScreen';
@@ -53,6 +59,7 @@ export function AppNavigator() {
   const [selectedMembershipId, setSelectedMembershipId] = useState<string>('');
   const [selectedGroupId, setSelectedGroupId] = useState<string>('');
   const [selectedProjectId, setSelectedProjectId] = useState<string>('');
+  const [selectedTaskId, setSelectedTaskId] = useState<string>('');
   const [selectedResponsibilityId, setSelectedResponsibilityId] = useState<string>('');
 
   useEffect(() => {
@@ -127,6 +134,7 @@ export function AppNavigator() {
           onPeople={() => setAuthRoute('people-directory')}
           onGroups={() => setAuthRoute('groups-directory')}
           onProjects={() => setAuthRoute('projects-directory')}
+          onMyTasks={() => setAuthRoute('my-tasks')}
           onResponsibilities={() => setAuthRoute('responsibilities-directory')}
           onMembers={() => setAuthRoute('workspace-members')}
           onInvitations={() => setAuthRoute('workspace-invitations')}
@@ -264,6 +272,7 @@ export function AppNavigator() {
           projectId={selectedProjectId}
           onBack={() => setAuthRoute('projects-directory')}
           onMembers={() => setAuthRoute('project-members')}
+          onTasks={() => setAuthRoute('project-tasks')}
           onResponsibilities={() => setAuthRoute('project-responsibilities')}
           onEdit={() => setAuthRoute('project-edit')}
         />
@@ -296,6 +305,66 @@ export function AppNavigator() {
             setSelectedResponsibilityId(respId);
             setAuthRoute('responsibility-detail');
           }}
+        />
+      )}
+      {authRoute === 'my-tasks' && (
+        <MyTasksScreen
+          workspaceId={currentWorkspaceId}
+          onBack={() => setAuthRoute('workspace-overview')}
+          onSelectTask={(taskId) => {
+            setSelectedTaskId(taskId);
+            setAuthRoute('task-details');
+          }}
+        />
+      )}
+      {authRoute === 'project-tasks' && (
+        <ProjectTasksScreen
+          workspaceId={currentWorkspaceId}
+          projectId={selectedProjectId}
+          onBack={() => setAuthRoute('project-overview')}
+          onCreateTask={() => setAuthRoute('task-create')}
+          onSelectTask={(taskId) => {
+            setSelectedTaskId(taskId);
+            setAuthRoute('task-details');
+          }}
+        />
+      )}
+      {authRoute === 'task-create' && (
+        <CreateTaskScreen
+          workspaceId={currentWorkspaceId}
+          projectId={selectedProjectId}
+          onBack={() => setAuthRoute('project-tasks')}
+          onCreated={(taskId) => {
+            setSelectedTaskId(taskId);
+            setAuthRoute('task-details');
+          }}
+        />
+      )}
+      {authRoute === 'task-details' && (
+        <TaskDetailsScreen
+          workspaceId={currentWorkspaceId}
+          taskId={selectedTaskId}
+          onBack={() => setAuthRoute('project-tasks')}
+          onEdit={() => setAuthRoute('task-edit')}
+          onAssignments={() => setAuthRoute('task-assignments')}
+          onSelectSubtask={(subId) => {
+            setSelectedTaskId(subId);
+            setAuthRoute('task-details');
+          }}
+        />
+      )}
+      {authRoute === 'task-edit' && (
+        <EditTaskScreen
+          workspaceId={currentWorkspaceId}
+          taskId={selectedTaskId}
+          onBack={() => setAuthRoute('task-details')}
+        />
+      )}
+      {authRoute === 'task-assignments' && (
+        <TaskAssignmentsScreen
+          workspaceId={currentWorkspaceId}
+          taskId={selectedTaskId}
+          onBack={() => setAuthRoute('task-details')}
         />
       )}
       {authRoute === 'responsibilities-directory' && (

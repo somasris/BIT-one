@@ -29,6 +29,11 @@ import { CreateResponsibilityPage } from '../features/responsibilities/pages/Cre
 import { EditResponsibilityPage } from '../features/responsibilities/pages/EditResponsibilityPage';
 import { ResponsibilitiesDirectoryPage } from '../features/responsibilities/pages/ResponsibilitiesDirectoryPage';
 import { ResponsibilityDetailPage } from '../features/responsibilities/pages/ResponsibilityDetailPage';
+import { CreateTaskPage } from '../features/tasks/pages/CreateTaskPage';
+import { EditTaskPage } from '../features/tasks/pages/EditTaskPage';
+import { MyTasksPage } from '../features/tasks/pages/MyTasksPage';
+import { ProjectTasksPage } from '../features/tasks/pages/ProjectTasksPage';
+import { TaskDetailsPage } from '../features/tasks/pages/TaskDetailsPage';
 import { AcceptInvitationPage } from '../features/workspace/pages/AcceptInvitationPage';
 import { CreateWorkspacePage } from '../features/workspace/pages/CreateWorkspacePage';
 import { WorkspaceInvitationsPage } from '../features/workspace/pages/WorkspaceInvitationsPage';
@@ -319,6 +324,27 @@ export function AppRouter() {
           />,
         );
       }
+      if (projectId && action === 'tasks') {
+        const subAction = parts[4];
+        if (subAction === 'new') {
+          const parentTaskId = new URLSearchParams(window.location.search).get('parentTaskId');
+          return wrapProtected(
+            <CreateTaskPage
+              workspaceId={workspaceId}
+              projectId={projectId}
+              parentTaskId={parentTaskId}
+              onNavigate={navigate}
+            />,
+          );
+        }
+        return wrapProtected(
+          <ProjectTasksPage
+            workspaceId={workspaceId}
+            projectId={projectId}
+            onNavigate={navigate}
+          />,
+        );
+      }
       if (projectId) {
         return wrapProtected(
           <ProjectOverviewPage
@@ -362,6 +388,22 @@ export function AppRouter() {
       return wrapProtected(
         <ResponsibilitiesDirectoryPage workspaceId={workspaceId} onNavigate={navigate} />,
       );
+    }
+
+    if (workspaceId && subRoute === 'tasks') {
+      const taskId = parts[2];
+      const action = parts[3];
+      if (taskId && action === 'edit') {
+        return wrapProtected(
+          <EditTaskPage workspaceId={workspaceId} taskId={taskId} onNavigate={navigate} />,
+        );
+      }
+      if (taskId) {
+        return wrapProtected(
+          <TaskDetailsPage workspaceId={workspaceId} taskId={taskId} onNavigate={navigate} />,
+        );
+      }
+      return wrapProtected(<MyTasksPage workspaceId={workspaceId} onNavigate={navigate} />);
     }
   }
 

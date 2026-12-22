@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { updateMemberProfileSchema, type UpdateMemberProfileInput } from '@bitone/shared';
-import { Briefcase, Building2, Calendar, FolderKanban, Layers, MapPin, Pencil } from 'lucide-react';
+import { Briefcase, Building2, Calendar, CheckSquare, FolderKanban, Layers, MapPin, Pencil } from 'lucide-react';
 import {
   Badge,
   Button,
@@ -25,6 +25,8 @@ import { useAuthStore } from '../../../stores/auth.store';
 import { useHasPermission } from '../../rbac/hooks';
 import { useMemberProjectsQuery } from '../../projects/hooks';
 import { useMemberResponsibilitiesQuery } from '../../responsibilities/hooks';
+import { useMemberTasksQuery } from '../../tasks/hooks';
+import { TASK_STATUS_LABEL, TASK_STATUS_VARIANT } from '../../tasks/task-ui';
 import { useWorkspaceDetailQuery } from '../../workspace/hooks';
 import { usePersonProfileQuery, useUpdatePersonProfileMutation } from '../hooks';
 
@@ -46,6 +48,7 @@ export function MemberProfilePage({
   const profileQuery = usePersonProfileQuery(workspaceId, membershipId);
   const memberProjectsQuery = useMemberProjectsQuery(workspaceId, membershipId);
   const responsibilitiesQuery = useMemberResponsibilitiesQuery(workspaceId, membershipId);
+  const memberTasksQuery = useMemberTasksQuery(workspaceId, membershipId);
   const updateMutation = useUpdatePersonProfileMutation(workspaceId, membershipId);
 
   const canUpdateAny = useHasPermission('user:update', 'workspace', workspaceId);
@@ -319,6 +322,46 @@ export function MemberProfilePage({
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <CheckSquare className="h-4 w-4 text-[var(--text-muted)]" />
+            Assigned Tasks ({memberTasksQuery.data?.items.length ?? 0})
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {memberTasksQuery.isLoading ? (
+            <p className="text-xs text-[var(--text-muted)]">Loading assigned tasks...</p>
+          ) : !memberTasksQuery.data || memberTasksQuery.data.items.length === 0 ? (
+            <p className="text-xs text-[var(--text-muted)]">No active tasks assigned.</p>
+          ) : (
+            <div className="space-y-2">
+              {memberTasksQuery.data.items.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => onNavigate(`/workspaces/${workspaceId}/tasks/${t.id}`)}
+                  className="flex w-full items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]/40 px-3 py-2 text-left transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] cursor-pointer"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
+                      {t.title}
+                    </p>
+                    <p className="truncate text-[11px] text-[var(--text-muted)]">
+                      {t.project.name}
+                      {t.dueDate ? ` · Due ${t.dueDate}` : ''}
+                    </p>
+                  </div>
+                  <Badge variant={TASK_STATUS_VARIANT[t.status] ?? 'neutral'}>
+                    {TASK_STATUS_LABEL[t.status] ?? t.status}
+                  </Badge>
+                </button>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

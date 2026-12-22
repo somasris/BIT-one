@@ -3,7 +3,7 @@
 - **Project:** BITone — The People & Work Coordination Platform
 - **Repository:** `BIT-one`
 - **Initial Workspace:** `PS Core`
-- **Overall Project Status:** **Active — Module 7 Complete; Ready for Module 8 Planning**
+- **Overall Project Status:** **Active — Module 8 Complete; Ready for Module 9 Planning**
 - **Development Mode:** Iterative, one module at a time (Web + Mobile + Backend together)
 - **Last Verified Code Commit:** `0a22e4a` (`style(projects): format module 7 files and ensure test db cleanup`)
 - **Web UI/UX Transformation:** **COMPLETE** — Audit: [WEB_UI_AUDIT.md](WEB_UI_AUDIT.md), Report: [WEB_UI_TRANSFORMATION_REPORT.md](WEB_UI_TRANSFORMATION_REPORT.md)
@@ -23,7 +23,7 @@
 ## Module Tracking
 
 ### Current Module
-- **Module 7 — Project Management** (`COMPLETE`) — Ready to plan **Module 8 — Task Management** upon approval
+- **Module 8 — Task Management** (`COMPLETE`) — Ready to plan **Module 9 — Milestones & Calendar** upon approval
 
 ### Completed Modules
 - **Module 0: Project Foundation** (`00-project-foundation`) — **COMPLETE**
@@ -58,6 +58,10 @@
   - Plan: [MODULE_IMPLEMENTATION_PLAN.md](../modules/project-management/MODULE_IMPLEMENTATION_PLAN.md)
   - Report: [MODULE_COMPLETION_REPORT.md](../modules/project-management/MODULE_COMPLETION_REPORT.md)
   - Verified: `Project`/`ProjectMembership` schema & migrations (with `uq_active_project_member`), `project:manage_members` permission, lifecycle (`planned`/`active`/`on_hold`/`completed` + `archivedAt`), `ProjectAccessPolicy` (`OD-7.1`–`OD-7.6`), project-scoped responsibilities, Web & Mobile UI, and PostgreSQL isolation tests.
+- **Module 8: Task Management** (`task-management`) — **COMPLETE**
+  - Plan: [MODULE_IMPLEMENTATION_PLAN.md](../modules/task-management/MODULE_IMPLEMENTATION_PLAN.md)
+  - Report: [MODULE_COMPLETION_REPORT.md](../modules/task-management/MODULE_COMPLETION_REPORT.md)
+  - Verified: `Task`/`TaskAssignment`/`TaskComment` schema & migration (`uq_active_task_assignee`), 6-status lifecycle + `archivedAt` + 1-level subtasks, `TaskAccessPolicy` (`OD-8.1`–`OD-8.8`), member-removal cleanup hooks, Web & Mobile UI, and PostgreSQL isolation tests.
 
 ### In-Progress Modules
 - None.
@@ -65,8 +69,8 @@
 ### Pending Modules
 | Module | Name | Status |
 |---|---|---|
-| 8 | Task Management | Pending (Next to Plan) |
-| 9 | Milestones & Calendar | Pending |
+| 8 | Task Management | **Complete** |
+| 9 | Milestones & Calendar | Pending (Next to Plan) |
 | 10 | Availability | Pending |
 | 11 | Communication | Pending |
 | 12 | Surveys & Polls | Pending |
@@ -111,4 +115,4 @@ Tracked in [DATABASE_DECISIONS.md](../database/DATABASE_DECISIONS.md):
 
 ## Next Planned Activity
 
-1. Obtain explicit user approval before planning/implementing **Module 8: Task Management**.
+1. Obtain explicit user approval before planning/implementing **Module 9: Milestones & Calendar**.

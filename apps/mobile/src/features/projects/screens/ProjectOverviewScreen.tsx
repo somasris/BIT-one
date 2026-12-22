@@ -10,6 +10,7 @@ export interface ProjectOverviewScreenProps {
   projectId: string;
   onBack: () => void;
   onMembers: () => void;
+  onTasks: () => void;
   onResponsibilities: () => void;
   onEdit: () => void;
 }
@@ -19,6 +20,7 @@ export function ProjectOverviewScreen({
   projectId,
   onBack,
   onMembers,
+  onTasks,
   onResponsibilities,
   onEdit,
 }: ProjectOverviewScreenProps) {
@@ -80,6 +82,9 @@ export function ProjectOverviewScreen({
       <View style={styles.actions}>
         <Pressable style={authStyles.primaryButton} onPress={onMembers}>
           <Text style={authStyles.primaryButtonText}>Members ({project.memberCount})</Text>
+        </Pressable>
+        <Pressable style={authStyles.primaryButton} onPress={onTasks}>
+          <Text style={authStyles.primaryButtonText}>Tasks</Text>
         </Pressable>
         <Pressable style={authStyles.primaryButton} onPress={onResponsibilities}>
           <Text style={authStyles.primaryButtonText}>

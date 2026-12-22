@@ -587,3 +587,113 @@ export interface ProjectMembershipDto {
   createdAt: string;
   updatedAt: string;
 }
+
+// Module 8: Task Management
+
+export type TaskStatus =
+  | 'todo'
+  | 'in_progress'
+  | 'in_review'
+  | 'blocked'
+  | 'completed'
+  | 'cancelled';
+
+export type TaskPriority = 'low' | 'medium' | 'high' | 'urgent';
+
+export type TaskAssignmentStatus = 'active' | 'removed';
+
+export interface TaskAssigneeSummaryDto {
+  membershipId: string;
+  userId: string;
+  displayName: string;
+  email: string;
+  workspaceMembershipStatus: MembershipStatus | string;
+  assignedAt: string;
+}
+
+export interface TaskProjectSummaryDto {
+  id: string;
+  name: string;
+  slug: string;
+  visibility: ProjectVisibility | string;
+  isArchived: boolean;
+  myProjectRole: ProjectMemberRole | null;
+}
+
+export interface TaskSummaryDto {
+  id: string;
+  workspaceId: string;
+  projectId: string;
+  parentTaskId: string | null;
+  title: string;
+  description: string | null;
+  status: TaskStatus | string;
+  priority: TaskPriority | string;
+  isArchived: boolean;
+  isOverdue: boolean;
+  startDate: string | null;
+  dueDate: string | null;
+  completedAt: string | null;
+  archivedAt: string | null;
+  createdByMembershipId: string | null;
+  createdByUserId: string | null;
+  createdByDisplayName: string | null;
+  project: TaskProjectSummaryDto;
+  assignees: TaskAssigneeSummaryDto[];
+  subtaskCount: number;
+  completedSubtaskCount: number;
+  commentCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TaskSubtaskDto {
+  id: string;
+  title: string;
+  status: TaskStatus | string;
+  priority: TaskPriority | string;
+  isArchived: boolean;
+  isOverdue: boolean;
+  dueDate: string | null;
+  completedAt: string | null;
+  assignees: TaskAssigneeSummaryDto[];
+}
+
+export interface TaskDetailDto extends TaskSummaryDto {
+  parentTask: { id: string; title: string } | null;
+  subtasks: TaskSubtaskDto[];
+}
+
+export interface TaskAssignmentDto {
+  id: string;
+  workspaceId: string;
+  taskId: string;
+  membershipId: string;
+  userId: string;
+  displayName: string;
+  email: string;
+  jobTitle: string | null;
+  department: string | null;
+  workspaceMembershipStatus: MembershipStatus | string;
+  status: TaskAssignmentStatus | string;
+  assignedByUserId: string | null;
+  removedByUserId: string | null;
+  assignedAt: string;
+  removedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TaskCommentDto {
+  id: string;
+  workspaceId: string;
+  taskId: string;
+  authorMembershipId: string | null;
+  authorUserId: string | null;
+  authorDisplayName: string;
+  authorEmail: string | null;
+  body: string;
+  editedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   Briefcase,
   Calendar,
+  CheckSquare,
   Edit3,
   Globe,
   Lock,
@@ -129,6 +130,16 @@ export function ProjectOverviewPage({
               onClick={() => onNavigate(`/workspaces/${workspaceId}/projects/${projectId}/members`)}
             >
               Members ({project.memberCount})
+            </Button>
+            <Button
+              size="sm"
+              variant="secondary"
+              leftIcon={<CheckSquare className="h-3.5 w-3.5" />}
+              onClick={() =>
+                onNavigate(`/workspaces/${workspaceId}/projects/${projectId}/tasks`)
+              }
+            >
+              Tasks
             </Button>
             <Button
               size="sm"

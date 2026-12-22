@@ -5,6 +5,7 @@ import { getMobileErrorMessage } from '../../../lib/api-client';
 import { useMobileAuthStore } from '../../../stores/auth.store';
 import { authStyles } from '../../auth/components/AuthScreenShell';
 import { useMobileHasPermission } from '../../rbac/hooks';
+import { useMobileMemberTasksQuery } from '../../tasks/hooks';
 import { useMobilePersonProfileQuery, useMobileUpdatePersonProfileMutation } from '../hooks';
 
 export interface MemberProfileScreenProps {
@@ -28,6 +29,7 @@ export function MemberProfileScreen({
   const [bio, setBio] = useState('');
 
   const profileQuery = useMobilePersonProfileQuery(workspaceId, membershipId);
+  const memberTasksQuery = useMobileMemberTasksQuery(workspaceId, membershipId);
   const updateMutation = useMobileUpdatePersonProfileMutation(workspaceId, membershipId);
 
   const canUpdateAny = useMobileHasPermission('user:update', 'workspace', workspaceId);
@@ -167,6 +169,24 @@ export function MemberProfileScreen({
                 {g.groupRole} · {g.visibility}
               </Text>
             </Pressable>
+          ))
+        )}
+      </View>
+
+      <View style={authStyles.card}>
+        <Text style={styles.sectionTitle}>
+          Assigned Tasks ({memberTasksQuery.data?.items.length ?? 0})
+        </Text>
+        {!memberTasksQuery.data || memberTasksQuery.data.items.length === 0 ? (
+          <Text style={styles.meta}>No active tasks assigned.</Text>
+        ) : (
+          memberTasksQuery.data.items.map((t) => (
+            <View key={t.id} style={styles.groupRow}>
+              <Text style={styles.groupName}>{t.title}</Text>
+              <Text style={styles.meta}>
+                {t.project.name} · {t.status.replace('_', ' ')}
+              </Text>
+            </View>
           ))
         )}
       </View>

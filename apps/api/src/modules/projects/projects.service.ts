@@ -900,6 +900,24 @@ async function removeProjectMemberTx(
       },
     });
 
+    // Module 8: End active task assignments in this project when member is removed or leaves
+    await tx.taskAssignment.updateMany({
+      where: {
+        workspaceId: context.workspaceId,
+        membershipId: targetMembershipId,
+        status: 'active',
+        task: {
+          workspaceId: context.workspaceId,
+          projectId,
+        },
+      },
+      data: {
+        status: 'removed',
+        removedAt: now,
+        removedByUserId: context.userId,
+      },
+    });
+
     return targetMember.id;
   });
 

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import {
   Briefcase,
   Building2,
+  CheckSquare,
   ChevronLeft,
   ChevronRight,
   FolderKanban,
@@ -115,6 +116,9 @@ export function Sidebar({
   const isProjects = workspaceId
     ? currentPath.startsWith(`/workspaces/${workspaceId}/projects`)
     : false;
+  const isTasks = workspaceId
+    ? currentPath.startsWith(`/workspaces/${workspaceId}/tasks`)
+    : false;
   const isResponsibilities = workspaceId
     ? currentPath.startsWith(`/workspaces/${workspaceId}/responsibilities`)
     : false;
@@ -222,6 +226,13 @@ export function Sidebar({
                 active={isProjects}
                 collapsed={isCompact}
                 onClick={() => handleNav(`/workspaces/${workspaceId}/projects`)}
+              />
+              <NavItem
+                label="My Tasks"
+                icon={<CheckSquare className="h-4 w-4" />}
+                active={isTasks}
+                collapsed={isCompact}
+                onClick={() => handleNav(`/workspaces/${workspaceId}/tasks`)}
               />
               <NavItem
                 label="Responsibilities"

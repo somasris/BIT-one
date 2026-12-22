@@ -36,6 +36,10 @@ model User {
   createdProjects            Project[]                  @relation("ProjectCreatedBy")
   addedProjectMemberships    ProjectMembership[]        @relation("ProjectMembershipAddedBy")
   removedProjectMemberships  ProjectMembership[]        @relation("ProjectMembershipRemovedBy")
+  createdTasks               Task[]                     @relation("TaskCreatedBy")
+  assignedTaskMemberships    TaskAssignment[]           @relation("TaskAssignmentAssignedBy")
+  removedTaskMemberships     TaskAssignment[]           @relation("TaskAssignmentRemovedBy")
+  taskComments               TaskComment[]              @relation("TaskCommentAuthor")
 
   @@map("users")
 }
@@ -198,6 +202,7 @@ model Workspace {
   groups           Group[]
   responsibilities Responsibility[]
   projects         Project[]
+  tasks            Task[]
 
   @@index([status])
   @@index([createdAt])
@@ -239,6 +244,9 @@ model WorkspaceMembership {
   responsibilityAssignments ResponsibilityAssignment[]
   ownedProjects            Project[]                  @relation("ProjectOwnerMembership")
   projectMemberships       ProjectMembership[]        @relation("ProjectMemberWorkspaceMembership")
+  createdTasks             Task[]                     @relation("TaskCreatedByMembership")
+  taskAssignments          TaskAssignment[]           @relation("TaskAssigneeWorkspaceMembership")
+  taskComments             TaskComment[]              @relation("TaskCommentAuthorMembership")
 
   @@unique([workspaceId, userId])
   @@unique([workspaceId, id])
@@ -406,6 +414,7 @@ model Project {
   ownerMembership WorkspaceMembership? @relation("ProjectOwnerMembership", fields: [workspaceId, ownerMembershipId], references: [workspaceId, id], onDelete: SetNull)
   createdBy       User?                @relation("ProjectCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
   memberships     ProjectMembership[]
+  tasks           Task[]
 
   @@unique([workspaceId, slug])
   @@unique([workspaceId, id])
@@ -439,4 +448,87 @@ model ProjectMembership {
   @@index([workspaceId, membershipId, status])
   @@index([workspaceId, projectId, role, status])
   @@map("project_memberships")
+}
+
+// Module 8: Task Management
+
+model Task {
+  id                    String    @id @default(uuid()) @db.Uuid
+  workspaceId           String    @map("workspace_id") @db.Uuid
+  projectId             String    @map("project_id") @db.Uuid
+  parentTaskId          String?   @map("parent_task_id") @db.Uuid
+  title                 String
+  description           String?
+  status                String    @default("todo")
+  priority              String    @default("medium")
+  startDate             DateTime? @map("start_date") @db.Date
+  dueDate               DateTime? @map("due_date") @db.Date
+  completedAt           DateTime? @map("completed_at") @db.Timestamptz
+  archivedAt            DateTime? @map("archived_at") @db.Timestamptz
+  createdByMembershipId String?   @map("created_by_membership_id") @db.Uuid
+  createdByUserId       String?   @map("created_by_user_id") @db.Uuid
+  metadata              Json?
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  workspace           Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  project             Project              @relation(fields: [workspaceId, projectId], references: [workspaceId, id], onDelete: Cascade)
+  parentTask          Task?                @relation("TaskSubtasks", fields: [workspaceId, projectId, parentTaskId], references: [workspaceId, projectId, id], onDelete: Cascade)
+  subtasks            Task[]               @relation("TaskSubtasks")
+  createdByMembership WorkspaceMembership? @relation("TaskCreatedByMembership", fields: [workspaceId, createdByMembershipId], references: [workspaceId, id], onDelete: SetNull)
+  createdBy           User?                @relation("TaskCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  assignments         TaskAssignment[]
+  comments            TaskComment[]
+
+  @@unique([workspaceId, id])
+  @@unique([workspaceId, projectId, id])
+  @@index([workspaceId, projectId, status, archivedAt])
+  @@index([workspaceId, projectId, priority, archivedAt])
+  @@index([workspaceId, projectId, dueDate])
+  @@index([workspaceId, projectId, parentTaskId])
+  @@index([workspaceId, createdByMembershipId])
+  @@map("tasks")
+}
+
+model TaskAssignment {
+  id               String    @id @default(uuid()) @db.Uuid
+  workspaceId      String    @map("workspace_id") @db.Uuid
+  taskId           String    @map("task_id") @db.Uuid
+  membershipId     String    @map("membership_id") @db.Uuid
+  status           String    @default("active")
+  assignedByUserId String?   @map("assigned_by_user_id") @db.Uuid
+  removedByUserId  String?   @map("removed_by_user_id") @db.Uuid
+  assignedAt       DateTime  @default(now()) @map("assigned_at") @db.Timestamptz
+  removedAt        DateTime? @map("removed_at") @db.Timestamptz
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  task                Task                @relation(fields: [workspaceId, taskId], references: [workspaceId, id], onDelete: Cascade)
+  workspaceMembership WorkspaceMembership @relation("TaskAssigneeWorkspaceMembership", fields: [workspaceId, membershipId], references: [workspaceId, id], onDelete: Cascade)
+  assignedBy          User?               @relation("TaskAssignmentAssignedBy", fields: [assignedByUserId], references: [id], onDelete: SetNull)
+  removedBy           User?               @relation("TaskAssignmentRemovedBy", fields: [removedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, taskId, status])
+  @@index([workspaceId, membershipId, status])
+  @@map("task_assignments")
+}
+
+model TaskComment {
+  id                 String    @id @default(uuid()) @db.Uuid
+  workspaceId        String    @map("workspace_id") @db.Uuid
+  taskId             String    @map("task_id") @db.Uuid
+  authorMembershipId String?   @map("author_membership_id") @db.Uuid
+  authorUserId       String?   @map("author_user_id") @db.Uuid
+  body               String
+  editedAt           DateTime? @map("edited_at") @db.Timestamptz
+  deletedAt          DateTime? @map("deleted_at") @db.Timestamptz
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  task             Task                 @relation(fields: [workspaceId, taskId], references: [workspaceId, id], onDelete: Cascade)
+  authorMembership WorkspaceMembership? @relation("TaskCommentAuthorMembership", fields: [workspaceId, authorMembershipId], references: [workspaceId, id], onDelete: SetNull)
+  author           User?                @relation("TaskCommentAuthor", fields: [authorUserId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, taskId, createdAt])
+  @@map("task_comments")
 }

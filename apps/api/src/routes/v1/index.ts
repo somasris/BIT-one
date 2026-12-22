@@ -4,6 +4,7 @@ import { peopleGroupsRouter } from '../../modules/people-groups/people-groups.ro
 import { projectsRouter } from '../../modules/projects/projects.routes.js';
 import { rbacRouter } from '../../modules/rbac/rbac.routes.js';
 import { responsibilitiesRouter } from '../../modules/responsibilities/responsibilities.routes.js';
+import { tasksRouter } from '../../modules/tasks/tasks.routes.js';
 import { workspaceRouter } from '../../modules/workspace/workspace.routes.js';
 import { healthRouter } from '../health.routes.js';
 
@@ -16,3 +17,4 @@ v1Router.use(workspaceRouter);
 v1Router.use(peopleGroupsRouter);
 v1Router.use(projectsRouter);
 v1Router.use(responsibilitiesRouter);
+v1Router.use(tasksRouter);

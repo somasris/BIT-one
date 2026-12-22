@@ -181,9 +181,9 @@ All Module 7 design decisions have been reviewed by the user. **None remain pend
   - `ProjectOwnerSummaryDto` (`membershipId`, `userId`, `displayName`, `email`, `status`)
   - `ProjectSummaryDto` (`id`, `workspaceId`, `name`, `slug`, `description`, `visibility`, `status`, `isArchived`, `startDate`, `targetDate`, `completedAt`, `archivedAt`, `owner`, `memberCount`, `leadCount`, `myProjectRole`, `createdAt`, `updatedAt`)
   - `ProjectDetailDto` (extends `ProjectSummaryDto` with `createdByUserId`, `responsibilityCount`, `inChargeSummary`)
+  - `ProjectMembershipDto` (`id`, `workspaceId`, `projectId`, `membershipId`, `userId`, `displayName`, `email`, `jobTitle`, `department`, `workspaceMembershipStatus`, `role`, `status`, `joinedAt`, `removedAt`, `createdAt`, `updatedAt`)
 
 > **Note:** `ProjectSummaryDto` does not include `group` (`OD-7.7` deferred), and no `ProjectActivityItemDto` is added (`OD-7.8` deferred).
-  - `ProjectMembershipDto` (`id`, `workspaceId`, `projectId`, `membershipId`, `userId`, `displayName`, `email`, `jobTitle`, `department`, `workspaceMembershipStatus`, `role`, `status`, `joinedAt`, `removedAt`, `createdAt`, `updatedAt`)
 
 ### 6.2 `@bitone/shared`
 - **`packages/shared/src/rbac.ts`:** Register `project:manage_members` (`['workspace', 'project']`) and include it in `platform_admin`, `workspace_owner`, and `workspace_admin` in `SYSTEM_ROLE_DEFINITIONS`.
