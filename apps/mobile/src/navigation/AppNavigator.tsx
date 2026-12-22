@@ -31,6 +31,12 @@ import { MyTasksScreen } from '../features/tasks/screens/MyTasksScreen';
 import { ProjectTasksScreen } from '../features/tasks/screens/ProjectTasksScreen';
 import { TaskAssignmentsScreen } from '../features/tasks/screens/TaskAssignmentsScreen';
 import { TaskDetailsScreen } from '../features/tasks/screens/TaskDetailsScreen';
+import { CalendarEventDetailScreen } from '../features/milestones-calendar/screens/CalendarEventDetailScreen';
+import { CalendarScreen } from '../features/milestones-calendar/screens/CalendarScreen';
+import { CreateMilestoneScreen } from '../features/milestones-calendar/screens/CreateMilestoneScreen';
+import { MilestoneDetailScreen } from '../features/milestones-calendar/screens/MilestoneDetailScreen';
+import { MilestonesDirectoryScreen } from '../features/milestones-calendar/screens/MilestonesDirectoryScreen';
+import { ProjectTimelineScreen } from '../features/milestones-calendar/screens/ProjectTimelineScreen';
 import { AssignmentsScreen } from '../features/rbac/screens/AssignmentsScreen';
 import { PermissionsScreen } from '../features/rbac/screens/PermissionsScreen';
 import { RoleDetailScreen } from '../features/rbac/screens/RoleDetailScreen';
@@ -60,6 +66,8 @@ export function AppNavigator() {
   const [selectedGroupId, setSelectedGroupId] = useState<string>('');
   const [selectedProjectId, setSelectedProjectId] = useState<string>('');
   const [selectedTaskId, setSelectedTaskId] = useState<string>('');
+  const [selectedMilestoneId, setSelectedMilestoneId] = useState<string>('');
+  const [selectedEventId, setSelectedEventId] = useState<string>('');
   const [selectedResponsibilityId, setSelectedResponsibilityId] = useState<string>('');
 
   useEffect(() => {
@@ -135,6 +143,8 @@ export function AppNavigator() {
           onGroups={() => setAuthRoute('groups-directory')}
           onProjects={() => setAuthRoute('projects-directory')}
           onMyTasks={() => setAuthRoute('my-tasks')}
+          onCalendar={() => setAuthRoute('calendar')}
+          onMilestones={() => setAuthRoute('milestones-directory')}
           onResponsibilities={() => setAuthRoute('responsibilities-directory')}
           onMembers={() => setAuthRoute('workspace-members')}
           onInvitations={() => setAuthRoute('workspace-invitations')}
@@ -273,6 +283,7 @@ export function AppNavigator() {
           onBack={() => setAuthRoute('projects-directory')}
           onMembers={() => setAuthRoute('project-members')}
           onTasks={() => setAuthRoute('project-tasks')}
+          onTimeline={() => setAuthRoute('project-timeline')}
           onResponsibilities={() => setAuthRoute('project-responsibilities')}
           onEdit={() => setAuthRoute('project-edit')}
         />
@@ -405,6 +416,79 @@ export function AppNavigator() {
           workspaceId={currentWorkspaceId}
           responsibilityId={selectedResponsibilityId}
           onBack={() => setAuthRoute('responsibility-detail')}
+        />
+      )}
+      {authRoute === 'calendar' && (
+        <CalendarScreen
+          workspaceId={currentWorkspaceId}
+          onBack={() => setAuthRoute('workspace-overview')}
+          onOpenMilestone={(milestoneId) => {
+            setSelectedMilestoneId(milestoneId);
+            setAuthRoute('milestone-detail');
+          }}
+          onOpenTask={(taskId) => {
+            setSelectedTaskId(taskId);
+            setAuthRoute('task-details');
+          }}
+          onOpenEvent={(eventId) => {
+            setSelectedEventId(eventId);
+            setAuthRoute('calendar-event-detail');
+          }}
+        />
+      )}
+      {authRoute === 'calendar-event-detail' && (
+        <CalendarEventDetailScreen
+          workspaceId={currentWorkspaceId}
+          eventId={selectedEventId}
+          onBack={() => setAuthRoute('calendar')}
+        />
+      )}
+      {authRoute === 'milestones-directory' && (
+        <MilestonesDirectoryScreen
+          workspaceId={currentWorkspaceId}
+          onBack={() => setAuthRoute('workspace-overview')}
+          onSelectMilestone={(milestoneId) => {
+            setSelectedMilestoneId(milestoneId);
+            setAuthRoute('milestone-detail');
+          }}
+        />
+      )}
+      {authRoute === 'project-timeline' && (
+        <ProjectTimelineScreen
+          workspaceId={currentWorkspaceId}
+          projectId={selectedProjectId}
+          onBack={() => setAuthRoute('project-overview')}
+          onCreateMilestone={() => setAuthRoute('milestone-create')}
+          onSelectMilestone={(milestoneId) => {
+            setSelectedMilestoneId(milestoneId);
+            setAuthRoute('milestone-detail');
+          }}
+          onSelectTask={(taskId) => {
+            setSelectedTaskId(taskId);
+            setAuthRoute('task-details');
+          }}
+        />
+      )}
+      {authRoute === 'milestone-detail' && (
+        <MilestoneDetailScreen
+          workspaceId={currentWorkspaceId}
+          milestoneId={selectedMilestoneId}
+          onBack={() => setAuthRoute('milestones-directory')}
+          onSelectTask={(taskId) => {
+            setSelectedTaskId(taskId);
+            setAuthRoute('task-details');
+          }}
+        />
+      )}
+      {authRoute === 'milestone-create' && (
+        <CreateMilestoneScreen
+          workspaceId={currentWorkspaceId}
+          projectId={selectedProjectId}
+          onBack={() => setAuthRoute('project-timeline')}
+          onCreated={(milestoneId) => {
+            setSelectedMilestoneId(milestoneId);
+            setAuthRoute('milestone-detail');
+          }}
         />
       )}
       <StatusBar style="auto" />
