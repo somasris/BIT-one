@@ -149,6 +149,12 @@ export const PERMISSION_REGISTRY: readonly PermissionDefinition[] = [
   definePermission('calendar:update', 'Update custom calendar events', ['workspace', 'project']),
   definePermission('calendar:delete', 'Delete custom calendar events', ['workspace', 'project']),
 
+  // Module 10: Availability
+  definePermission('availability:read', 'View workspace and member availability', ['workspace']),
+  definePermission('availability:manage_own', 'Manage own weekly schedule and availability exceptions', [
+    'workspace',
+  ]),
+
   // Future Module 11+: Communication
   definePermission('channel:read', 'View communication channels', ['workspace', 'channel']),
   definePermission('channel:create', 'Create communication channels', ['workspace']),
@@ -233,6 +239,8 @@ export const SYSTEM_ROLE_DEFINITIONS: readonly SystemRoleDefinition[] = [
       'calendar:create',
       'calendar:update',
       'calendar:delete',
+      'availability:read',
+      'availability:manage_own',
       'channel:read',
       'channel:create',
       'message:send',
@@ -278,6 +286,8 @@ export const SYSTEM_ROLE_DEFINITIONS: readonly SystemRoleDefinition[] = [
       'calendar:create',
       'calendar:update',
       'calendar:delete',
+      'availability:read',
+      'availability:manage_own',
       'channel:read',
       'channel:create',
       'message:send',
@@ -304,6 +314,8 @@ export const SYSTEM_ROLE_DEFINITIONS: readonly SystemRoleDefinition[] = [
       'calendar:read',
       'calendar:create',
       'calendar:update',
+      'availability:read',
+      'availability:manage_own',
       'channel:read',
       'message:send',
     ],
@@ -322,6 +334,7 @@ export const SYSTEM_ROLE_DEFINITIONS: readonly SystemRoleDefinition[] = [
       'task:read',
       'milestone:read',
       'calendar:read',
+      'availability:read',
       'channel:read',
     ],
   },

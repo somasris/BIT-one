@@ -173,6 +173,8 @@ export type PermissionKey =
   | 'calendar:create'
   | 'calendar:update'
   | 'calendar:delete'
+  | 'availability:read'
+  | 'availability:manage_own'
   | 'channel:read'
   | 'channel:create'
   | 'message:send'
@@ -853,4 +855,87 @@ export interface CalendarFeedDto {
   from: string;
   to: string;
   items: CalendarItemDto[];
+}
+
+// Module 10: Availability
+
+export type AvailabilityDayOfWeek = 1 | 2 | 3 | 4 | 5 | 6 | 7; // 1 = Monday .. 7 = Sunday
+export type AvailabilityExceptionKind = 'unavailable' | 'available' | 'limited';
+export type AvailabilityDayStatus = 'available' | 'unavailable' | 'limited' | 'unknown';
+
+export interface AvailabilityScheduleSlotDto {
+  id: string;
+  workspaceId: string;
+  membershipId: string;
+  dayOfWeek: AvailabilityDayOfWeek;
+  startTime: string;
+  endTime: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AvailabilityExceptionDto {
+  id: string;
+  workspaceId: string;
+  membershipId: string;
+  kind: AvailabilityExceptionKind | string;
+  isAllDay: boolean;
+  allDayStartDate: string | null;
+  allDayEndDate: string | null;
+  startAt: string | null;
+  endAt: string | null;
+  reason: string | null;
+  isReasonPrivate: boolean;
+  isReasonRedacted: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AvailabilityDaySlotDto {
+  startTime: string;
+  endTime: string;
+  source: 'schedule' | 'exception';
+}
+
+export interface AvailabilityDayEvaluationDto {
+  date: string;
+  dayOfWeek: AvailabilityDayOfWeek;
+  status: AvailabilityDayStatus;
+  slots: AvailabilityDaySlotDto[];
+  exceptions: AvailabilityExceptionDto[];
+}
+
+export interface MemberAvailabilityOverviewDto {
+  membershipId: string;
+  userId: string;
+  displayName: string;
+  email: string;
+  jobTitle: string | null;
+  department: string | null;
+  timezone: string;
+  hasConfiguredSchedule: boolean;
+  scheduleSlots: AvailabilityScheduleSlotDto[];
+  upcomingExceptions: AvailabilityExceptionDto[];
+  days: AvailabilityDayEvaluationDto[];
+}
+
+export interface WorkspaceAvailabilityCalendarDto {
+  timezone: string;
+  from: string;
+  to: string;
+  members: MemberAvailabilityOverviewDto[];
+}
+
+export interface AvailabilityConflictItemDto {
+  membershipId: string;
+  displayName: string;
+  date: string;
+  status: AvailabilityDayStatus;
+  reason: string | null;
+}
+
+export interface AvailabilityConflictsResponseDto {
+  timezone: string;
+  hasConflicts: boolean;
+  conflicts: AvailabilityConflictItemDto[];
 }
