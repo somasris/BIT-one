@@ -17,6 +17,7 @@ import {
   UserAvatar,
 } from '../../../components/ui';
 import { getErrorMessage } from '../../../lib/api-client';
+import { useAvailabilityConflictsQuery } from '../../availability/hooks';
 import { useProjectMembersQuery } from '../../projects/hooks';
 import { useHasPermission } from '../../rbac/hooks';
 import { useWorkspaceDetailQuery } from '../../workspace/hooks';
@@ -72,6 +73,18 @@ export function TaskDetailsPage({ workspaceId, taskId, onNavigate }: TaskDetails
   const canTaskDelete = useHasPermission('task:delete', 'project', projectId);
   const canTaskAssign = useHasPermission('task:assign', 'project', projectId);
   const canTaskCreate = useHasPermission('task:create', 'project', projectId);
+
+  const conflictFrom = task?.startDate ?? task?.dueDate ?? '';
+  const conflictTo = task?.dueDate ?? task?.startDate ?? '';
+  const conflictsQuery = useAvailabilityConflictsQuery(
+    workspaceId,
+    {
+      membershipIds: (task?.assignees ?? []).map((a) => a.membershipId),
+      from: conflictFrom,
+      to: conflictTo,
+    },
+    Boolean(task && conflictFrom && conflictTo && task.assignees.length > 0),
+  );
 
   if (taskQuery.isLoading) {
     return <LoadingSkeleton rows={5} />;
@@ -176,6 +189,19 @@ export function TaskDetailsPage({ workspaceId, taskId, onNavigate }: TaskDetails
           {task.project.isArchived
             ? 'Parent project is archived. This task is read-only.'
             : 'This task is archived and read-only until restored.'}
+        </div>
+      ) : null}
+
+      {conflictsQuery.data?.hasConflicts ? (
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-700 dark:text-amber-300">
+          <strong>Availability Warning:</strong>{' '}
+          {conflictsQuery.data.conflicts
+            .slice(0, 3)
+            .map((c) => `${c.displayName} (${c.status} on ${c.date})`)
+            .join(', ')}
+          {conflictsQuery.data.conflicts.length > 3
+            ? ` and ${conflictsQuery.data.conflicts.length - 3} more`
+            : ''}
         </div>
       ) : null}
 

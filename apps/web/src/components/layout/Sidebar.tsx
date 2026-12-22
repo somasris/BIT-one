@@ -6,6 +6,7 @@ import {
   CheckSquare,
   ChevronLeft,
   ChevronRight,
+  Clock,
   Flag,
   FolderKanban,
   KeyRound,
@@ -123,6 +124,9 @@ export function Sidebar({
     : false;
   const isCalendar = workspaceId
     ? currentPath.startsWith(`/workspaces/${workspaceId}/calendar`)
+    : false;
+  const isAvailability = workspaceId
+    ? currentPath.startsWith(`/workspaces/${workspaceId}/availability`)
     : false;
   const isMilestones = workspaceId
     ? currentPath.startsWith(`/workspaces/${workspaceId}/milestones`)
@@ -255,6 +259,13 @@ export function Sidebar({
                 active={isCalendar}
                 collapsed={isCompact}
                 onClick={() => handleNav(`/workspaces/${workspaceId}/calendar`)}
+              />
+              <NavItem
+                label="Availability"
+                icon={<Clock className="h-4 w-4" />}
+                active={isAvailability}
+                collapsed={isCompact}
+                onClick={() => handleNav(`/workspaces/${workspaceId}/availability/me`)}
               />
               <NavItem
                 label="Responsibilities"

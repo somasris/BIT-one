@@ -115,15 +115,26 @@ export function MemberProfilePage({
         ]}
         badges={<StatusBadge status={profile.status} />}
         actions={
-          canEdit && !isEditing ? (
+          <div className="flex items-center gap-2">
             <Button
               size="sm"
-              leftIcon={<Pencil className="h-3.5 w-3.5" />}
-              onClick={() => setIsEditing(true)}
+              variant="secondary"
+              onClick={() =>
+                onNavigate(`/workspaces/${workspaceId}/people/${membershipId}/availability`)
+              }
             >
-              Edit Profile
+              Availability
             </Button>
-          ) : null
+            {canEdit && !isEditing ? (
+              <Button
+                size="sm"
+                leftIcon={<Pencil className="h-3.5 w-3.5" />}
+                onClick={() => setIsEditing(true)}
+              >
+                Edit Profile
+              </Button>
+            ) : null}
+          </div>
         }
       />
 

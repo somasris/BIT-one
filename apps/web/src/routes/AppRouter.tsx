@@ -41,6 +41,9 @@ import { EditMilestonePage } from '../features/milestones-calendar/pages/EditMil
 import { MilestoneDetailPage } from '../features/milestones-calendar/pages/MilestoneDetailPage';
 import { MilestonesDirectoryPage } from '../features/milestones-calendar/pages/MilestonesDirectoryPage';
 import { ProjectTimelinePage } from '../features/milestones-calendar/pages/ProjectTimelinePage';
+import { AvailabilityCalendarPage } from '../features/availability/pages/AvailabilityCalendarPage';
+import { MemberAvailabilityPage } from '../features/availability/pages/MemberAvailabilityPage';
+import { MyAvailabilityPage } from '../features/availability/pages/MyAvailabilityPage';
 import { AcceptInvitationPage } from '../features/workspace/pages/AcceptInvitationPage';
 import { CreateWorkspacePage } from '../features/workspace/pages/CreateWorkspacePage';
 import { WorkspaceInvitationsPage } from '../features/workspace/pages/WorkspaceInvitationsPage';
@@ -271,6 +274,15 @@ export function AppRouter() {
 
     if (workspaceId && subRoute === 'people') {
       const membershipId = parts[2];
+      if (membershipId && parts[3] === 'availability') {
+        return wrapProtected(
+          <MemberAvailabilityPage
+            workspaceId={workspaceId}
+            membershipId={membershipId}
+            onNavigate={navigate}
+          />,
+        );
+      }
       if (membershipId) {
         return wrapProtected(
           <MemberProfilePage
@@ -468,6 +480,15 @@ export function AppRouter() {
         );
       }
       return wrapProtected(<CalendarPage workspaceId={workspaceId} onNavigate={navigate} />);
+    }
+
+    if (workspaceId && subRoute === 'availability') {
+      if (parts[2] === 'calendar') {
+        return wrapProtected(
+          <AvailabilityCalendarPage workspaceId={workspaceId} onNavigate={navigate} />,
+        );
+      }
+      return wrapProtected(<MyAvailabilityPage workspaceId={workspaceId} onNavigate={navigate} />);
     }
   }
 
