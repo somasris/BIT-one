@@ -44,6 +44,7 @@ import { ProjectTimelinePage } from '../features/milestones-calendar/pages/Proje
 import { AvailabilityCalendarPage } from '../features/availability/pages/AvailabilityCalendarPage';
 import { MemberAvailabilityPage } from '../features/availability/pages/MemberAvailabilityPage';
 import { MyAvailabilityPage } from '../features/availability/pages/MyAvailabilityPage';
+import { CommunicationPage } from '../features/communication/pages/CommunicationPage';
 import { AcceptInvitationPage } from '../features/workspace/pages/AcceptInvitationPage';
 import { CreateWorkspacePage } from '../features/workspace/pages/CreateWorkspacePage';
 import { WorkspaceInvitationsPage } from '../features/workspace/pages/WorkspaceInvitationsPage';
@@ -489,6 +490,16 @@ export function AppRouter() {
         );
       }
       return wrapProtected(<MyAvailabilityPage workspaceId={workspaceId} onNavigate={navigate} />);
+    }
+
+    if (workspaceId && subRoute === 'communication') {
+      return wrapProtected(
+        <CommunicationPage
+          workspaceId={workspaceId}
+          initialChannelId={parts[2]}
+          onNavigate={navigate}
+        />,
+      );
     }
   }
 
