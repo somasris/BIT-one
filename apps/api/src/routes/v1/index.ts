@@ -6,6 +6,7 @@ import { rbacRouter } from '../../modules/rbac/rbac.routes.js';
 import { responsibilitiesRouter } from '../../modules/responsibilities/responsibilities.routes.js';
 import { tasksRouter } from '../../modules/tasks/tasks.routes.js';
 import { milestonesCalendarRouter } from '../../modules/milestones-calendar/milestones-calendar.routes.js';
+import { availabilityRouter } from '../../modules/availability/availability.routes.js';
 import { workspaceRouter } from '../../modules/workspace/workspace.routes.js';
 import { healthRouter } from '../health.routes.js';
 
@@ -20,3 +21,4 @@ v1Router.use(projectsRouter);
 v1Router.use(responsibilitiesRouter);
 v1Router.use(tasksRouter);
 v1Router.use(milestonesCalendarRouter);
+v1Router.use(availabilityRouter);
