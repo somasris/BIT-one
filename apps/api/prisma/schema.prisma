@@ -40,6 +40,8 @@ model User {
   assignedTaskMemberships    TaskAssignment[]           @relation("TaskAssignmentAssignedBy")
   removedTaskMemberships     TaskAssignment[]           @relation("TaskAssignmentRemovedBy")
   taskComments               TaskComment[]              @relation("TaskCommentAuthor")
+  createdMilestones          Milestone[]                @relation("MilestoneCreatedBy")
+  createdCalendarEvents      CalendarEvent[]            @relation("CalendarEventCreatedBy")
 
   @@map("users")
 }
@@ -203,6 +205,8 @@ model Workspace {
   responsibilities Responsibility[]
   projects         Project[]
   tasks            Task[]
+  milestones       Milestone[]
+  calendarEvents   CalendarEvent[]
 
   @@index([status])
   @@index([createdAt])
@@ -247,6 +251,8 @@ model WorkspaceMembership {
   createdTasks             Task[]                     @relation("TaskCreatedByMembership")
   taskAssignments          TaskAssignment[]           @relation("TaskAssigneeWorkspaceMembership")
   taskComments             TaskComment[]              @relation("TaskCommentAuthorMembership")
+  ownedMilestones          Milestone[]                @relation("MilestoneOwnerMembership")
+  ownedCalendarEvents      CalendarEvent[]            @relation("CalendarEventOwnerMembership")
 
   @@unique([workspaceId, userId])
   @@unique([workspaceId, id])
@@ -415,6 +421,8 @@ model Project {
   createdBy       User?                @relation("ProjectCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
   memberships     ProjectMembership[]
   tasks           Task[]
+  milestones      Milestone[]
+  calendarEvents  CalendarEvent[]
 
   @@unique([workspaceId, slug])
   @@unique([workspaceId, id])
@@ -456,6 +464,7 @@ model Task {
   id                    String    @id @default(uuid()) @db.Uuid
   workspaceId           String    @map("workspace_id") @db.Uuid
   projectId             String    @map("project_id") @db.Uuid
+  milestoneId           String?   @map("milestone_id") @db.Uuid
   parentTaskId          String?   @map("parent_task_id") @db.Uuid
   title                 String
   description           String?
@@ -473,6 +482,7 @@ model Task {
 
   workspace           Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   project             Project              @relation(fields: [workspaceId, projectId], references: [workspaceId, id], onDelete: Cascade)
+  milestone           Milestone?           @relation(fields: [workspaceId, projectId, milestoneId], references: [workspaceId, projectId, id], onDelete: SetNull)
   parentTask          Task?                @relation("TaskSubtasks", fields: [workspaceId, projectId, parentTaskId], references: [workspaceId, projectId, id], onDelete: Cascade)
   subtasks            Task[]               @relation("TaskSubtasks")
   createdByMembership WorkspaceMembership? @relation("TaskCreatedByMembership", fields: [workspaceId, createdByMembershipId], references: [workspaceId, id], onDelete: SetNull)
@@ -486,6 +496,7 @@ model Task {
   @@index([workspaceId, projectId, priority, archivedAt])
   @@index([workspaceId, projectId, dueDate])
   @@index([workspaceId, projectId, parentTaskId])
+  @@index([workspaceId, projectId, milestoneId])
   @@index([workspaceId, createdByMembershipId])
   @@map("tasks")
 }
@@ -531,4 +542,67 @@ model TaskComment {
 
   @@index([workspaceId, taskId, createdAt])
   @@map("task_comments")
+}
+
+// Module 9: Milestones & Calendar
+
+model Milestone {
+  id                String    @id @default(uuid()) @db.Uuid
+  workspaceId       String    @map("workspace_id") @db.Uuid
+  projectId         String    @map("project_id") @db.Uuid
+  title             String
+  description       String?
+  status            String    @default("planned")
+  startDate         DateTime? @map("start_date") @db.Date
+  targetDate        DateTime? @map("target_date") @db.Date
+  completedAt       DateTime? @map("completed_at") @db.Timestamptz
+  archivedAt        DateTime? @map("archived_at") @db.Timestamptz
+  ownerMembershipId String?   @map("owner_membership_id") @db.Uuid
+  createdByUserId   String?   @map("created_by_user_id") @db.Uuid
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  workspace       Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  project         Project              @relation(fields: [workspaceId, projectId], references: [workspaceId, id], onDelete: Cascade)
+  ownerMembership WorkspaceMembership? @relation("MilestoneOwnerMembership", fields: [workspaceId, ownerMembershipId], references: [workspaceId, id], onDelete: SetNull)
+  createdBy       User?                @relation("MilestoneCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  tasks           Task[]
+
+  @@unique([workspaceId, id])
+  @@unique([workspaceId, projectId, id])
+  @@index([workspaceId, projectId, status, archivedAt])
+  @@index([workspaceId, targetDate])
+  @@index([workspaceId, ownerMembershipId])
+  @@map("milestones")
+}
+
+model CalendarEvent {
+  id                String    @id @default(uuid()) @db.Uuid
+  workspaceId       String    @map("workspace_id") @db.Uuid
+  scopeType         String    @default("workspace") @map("scope_type")
+  projectId         String?   @map("project_id") @db.Uuid
+  title             String
+  description       String?
+  isAllDay          Boolean   @default(false) @map("is_all_day")
+  startAt           DateTime? @map("start_at") @db.Timestamptz
+  endAt             DateTime? @map("end_at") @db.Timestamptz
+  allDayStartDate   DateTime? @map("all_day_start_date") @db.Date
+  allDayEndDate     DateTime? @map("all_day_end_date") @db.Date
+  visibility        String    @default("public")
+  ownerMembershipId String?   @map("owner_membership_id") @db.Uuid
+  createdByUserId   String?   @map("created_by_user_id") @db.Uuid
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  workspace       Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  project         Project?             @relation(fields: [workspaceId, projectId], references: [workspaceId, id], onDelete: Cascade)
+  ownerMembership WorkspaceMembership? @relation("CalendarEventOwnerMembership", fields: [workspaceId, ownerMembershipId], references: [workspaceId, id], onDelete: SetNull)
+  createdBy       User?                @relation("CalendarEventCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([workspaceId, id])
+  @@index([workspaceId, startAt, endAt])
+  @@index([workspaceId, allDayStartDate, allDayEndDate])
+  @@index([workspaceId, projectId, startAt])
+  @@index([workspaceId, ownerMembershipId])
+  @@map("calendar_events")
 }
