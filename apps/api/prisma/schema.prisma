@@ -42,6 +42,7 @@ model User {
   taskComments               TaskComment[]              @relation("TaskCommentAuthor")
   createdMilestones          Milestone[]                @relation("MilestoneCreatedBy")
   createdCalendarEvents      CalendarEvent[]            @relation("CalendarEventCreatedBy")
+  createdChannels            CommunicationChannel[]     @relation("ChannelCreatedBy")
 
   @@map("users")
 }
@@ -209,6 +210,13 @@ model Workspace {
   calendarEvents   CalendarEvent[]
   availabilityScheduleSlots AvailabilityScheduleSlot[]
   availabilityExceptions    AvailabilityException[]
+  communicationChannels     CommunicationChannel[]
+  communicationChannelMembers CommunicationChannelMember[]
+  communicationMessages     CommunicationMessage[]
+  messageReactions          MessageReaction[]
+  messageMentions           MessageMention[]
+  messageAttachments        MessageAttachment[]
+  channelReadStates         ChannelReadState[]
 
   @@index([status])
   @@index([createdAt])
@@ -257,6 +265,13 @@ model WorkspaceMembership {
   ownedCalendarEvents      CalendarEvent[]            @relation("CalendarEventOwnerMembership")
   availabilityScheduleSlots AvailabilityScheduleSlot[] @relation("MemberAvailabilityScheduleSlots")
   availabilityExceptions    AvailabilityException[]    @relation("MemberAvailabilityExceptions")
+  channelMemberships        CommunicationChannelMember[] @relation("ChannelMemberWorkspaceMembership")
+  addedChannelMemberships   CommunicationChannelMember[] @relation("ChannelMemberAddedBy")
+  sentMessages              CommunicationMessage[]       @relation("MessageSenderMembership")
+  messageReactions          MessageReaction[]            @relation("ReactionMember")
+  messageMentions           MessageMention[]             @relation("MentionedMember")
+  uploadedAttachments       MessageAttachment[]          @relation("AttachmentUploader")
+  channelReadStates         ChannelReadState[]           @relation("ChannelReadMember")
 
   @@unique([workspaceId, userId])
   @@unique([workspaceId, id])
@@ -309,6 +324,7 @@ model Group {
   workspace   Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   createdBy   User?             @relation("GroupCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
   memberships GroupMembership[]
+  communicationChannels CommunicationChannel[]
 
   @@unique([workspaceId, slug])
   @@unique([workspaceId, id])
@@ -427,6 +443,7 @@ model Project {
   tasks           Task[]
   milestones      Milestone[]
   calendarEvents  CalendarEvent[]
+  communicationChannels CommunicationChannel[]
 
   @@unique([workspaceId, slug])
   @@unique([workspaceId, id])
@@ -654,4 +671,164 @@ model AvailabilityException {
   @@index([workspaceId, allDayStartDate, allDayEndDate])
   @@index([workspaceId, startAt, endAt])
   @@map("availability_exceptions")
+}
+
+// Module 11: Communication
+
+model CommunicationChannel {
+  id              String    @id @default(uuid()) @db.Uuid
+  workspaceId     String    @map("workspace_id") @db.Uuid
+  scopeType       String    @default("workspace") @map("scope_type") // workspace | group | project
+  groupId         String?   @map("group_id") @db.Uuid
+  projectId       String?   @map("project_id") @db.Uuid
+  name            String
+  slug            String
+  description     String?
+  visibility      String    @default("public") // public | private
+  isDefault       Boolean   @default(false) @map("is_default")
+  archivedAt      DateTime? @map("archived_at") @db.Timestamptz
+  createdByUserId String?   @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  workspace  Workspace                    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  group      Group?                       @relation(fields: [workspaceId, groupId], references: [workspaceId, id], onDelete: Cascade)
+  project    Project?                     @relation(fields: [workspaceId, projectId], references: [workspaceId, id], onDelete: Cascade)
+  createdBy  User?                        @relation("ChannelCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  members    CommunicationChannelMember[]
+  messages   CommunicationMessage[]
+  attachments MessageAttachment[]
+  readStates ChannelReadState[]
+
+  @@unique([workspaceId, id])
+  @@unique([workspaceId, slug])
+  @@index([workspaceId, scopeType, archivedAt])
+  @@index([workspaceId, groupId])
+  @@index([workspaceId, projectId])
+  @@map("communication_channels")
+}
+
+model CommunicationChannelMember {
+  id                String    @id @default(uuid()) @db.Uuid
+  workspaceId       String    @map("workspace_id") @db.Uuid
+  channelId         String    @map("channel_id") @db.Uuid
+  membershipId      String    @map("membership_id") @db.Uuid
+  role              String    @default("member") // moderator | member
+  status            String    @default("active") // active | removed
+  addedByMembershipId String? @map("added_by_membership_id") @db.Uuid
+  joinedAt          DateTime  @default(now()) @map("joined_at") @db.Timestamptz
+  removedAt         DateTime? @map("removed_at") @db.Timestamptz
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  workspace           Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  channel             CommunicationChannel @relation(fields: [workspaceId, channelId], references: [workspaceId, id], onDelete: Cascade)
+  workspaceMembership WorkspaceMembership  @relation("ChannelMemberWorkspaceMembership", fields: [workspaceId, membershipId], references: [workspaceId, id], onDelete: Cascade)
+  addedByMembership   WorkspaceMembership? @relation("ChannelMemberAddedBy", fields: [workspaceId, addedByMembershipId], references: [workspaceId, id], onDelete: SetNull)
+
+  @@index([workspaceId, channelId, status])
+  @@index([workspaceId, membershipId, status])
+  @@map("communication_channel_members")
+}
+
+model CommunicationMessage {
+  id                 String    @id @default(uuid()) @db.Uuid
+  workspaceId        String    @map("workspace_id") @db.Uuid
+  channelId          String    @map("channel_id") @db.Uuid
+  parentMessageId    String?   @map("parent_message_id") @db.Uuid
+  senderMembershipId String?   @map("sender_membership_id") @db.Uuid
+  body               String
+  editedAt           DateTime? @map("edited_at") @db.Timestamptz
+  deletedAt          DateTime? @map("deleted_at") @db.Timestamptz
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  workspace        Workspace              @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  channel          CommunicationChannel   @relation(fields: [workspaceId, channelId], references: [workspaceId, id], onDelete: Cascade)
+  parentMessage    CommunicationMessage?  @relation("MessageThread", fields: [workspaceId, channelId, parentMessageId], references: [workspaceId, channelId, id], onDelete: Cascade)
+  replies          CommunicationMessage[] @relation("MessageThread")
+  senderMembership WorkspaceMembership?   @relation("MessageSenderMembership", fields: [workspaceId, senderMembershipId], references: [workspaceId, id], onDelete: SetNull)
+  reactions        MessageReaction[]
+  mentions         MessageMention[]
+  attachments      MessageAttachment[]
+
+  @@unique([workspaceId, id])
+  @@unique([workspaceId, channelId, id])
+  @@index([workspaceId, channelId, createdAt])
+  @@index([workspaceId, channelId, parentMessageId, createdAt])
+  @@index([workspaceId, senderMembershipId])
+  @@map("communication_messages")
+}
+
+model MessageReaction {
+  id           String   @id @default(uuid()) @db.Uuid
+  workspaceId  String   @map("workspace_id") @db.Uuid
+  messageId    String   @map("message_id") @db.Uuid
+  membershipId String   @map("membership_id") @db.Uuid
+  emoji        String
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  workspace           Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  message             CommunicationMessage @relation(fields: [workspaceId, messageId], references: [workspaceId, id], onDelete: Cascade)
+  workspaceMembership WorkspaceMembership  @relation("ReactionMember", fields: [workspaceId, membershipId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@unique([workspaceId, messageId, membershipId, emoji])
+  @@index([workspaceId, messageId])
+  @@map("message_reactions")
+}
+
+model MessageMention {
+  id                    String   @id @default(uuid()) @db.Uuid
+  workspaceId           String   @map("workspace_id") @db.Uuid
+  messageId             String   @map("message_id") @db.Uuid
+  mentionedMembershipId String   @map("mentioned_membership_id") @db.Uuid
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  workspace           Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  message             CommunicationMessage @relation(fields: [workspaceId, messageId], references: [workspaceId, id], onDelete: Cascade)
+  mentionedMembership WorkspaceMembership  @relation("MentionedMember", fields: [workspaceId, mentionedMembershipId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@unique([workspaceId, messageId, mentionedMembershipId])
+  @@index([workspaceId, mentionedMembershipId])
+  @@map("message_mentions")
+}
+
+model MessageAttachment {
+  id                   String   @id @default(uuid()) @db.Uuid
+  workspaceId          String   @map("workspace_id") @db.Uuid
+  channelId            String   @map("channel_id") @db.Uuid
+  messageId            String   @map("message_id") @db.Uuid
+  uploadedByMembershipId String? @map("uploaded_by_membership_id") @db.Uuid
+  fileName             String   @map("file_name")
+  mimeType             String   @map("mime_type")
+  sizeBytes            Int      @map("size_bytes")
+  storageKey           String   @map("storage_key")
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  workspace            Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  channel              CommunicationChannel @relation(fields: [workspaceId, channelId], references: [workspaceId, id], onDelete: Cascade)
+  message              CommunicationMessage @relation(fields: [workspaceId, messageId], references: [workspaceId, id], onDelete: Cascade)
+  uploadedByMembership WorkspaceMembership? @relation("AttachmentUploader", fields: [workspaceId, uploadedByMembershipId], references: [workspaceId, id], onDelete: SetNull)
+
+  @@unique([workspaceId, id])
+  @@index([workspaceId, channelId])
+  @@index([workspaceId, messageId])
+  @@map("message_attachments")
+}
+
+model ChannelReadState {
+  id           String   @id @default(uuid()) @db.Uuid
+  workspaceId  String   @map("workspace_id") @db.Uuid
+  channelId    String   @map("channel_id") @db.Uuid
+  membershipId String   @map("membership_id") @db.Uuid
+  lastReadAt   DateTime @default(now()) @map("last_read_at") @db.Timestamptz
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  workspace           Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  channel             CommunicationChannel @relation(fields: [workspaceId, channelId], references: [workspaceId, id], onDelete: Cascade)
+  workspaceMembership WorkspaceMembership  @relation("ChannelReadMember", fields: [workspaceId, membershipId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@unique([workspaceId, channelId, membershipId])
+  @@index([workspaceId, membershipId])
+  @@map("channel_read_states")
 }
