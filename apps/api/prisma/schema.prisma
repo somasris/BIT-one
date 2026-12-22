@@ -207,6 +207,8 @@ model Workspace {
   tasks            Task[]
   milestones       Milestone[]
   calendarEvents   CalendarEvent[]
+  availabilityScheduleSlots AvailabilityScheduleSlot[]
+  availabilityExceptions    AvailabilityException[]
 
   @@index([status])
   @@index([createdAt])
@@ -253,6 +255,8 @@ model WorkspaceMembership {
   taskComments             TaskComment[]              @relation("TaskCommentAuthorMembership")
   ownedMilestones          Milestone[]                @relation("MilestoneOwnerMembership")
   ownedCalendarEvents      CalendarEvent[]            @relation("CalendarEventOwnerMembership")
+  availabilityScheduleSlots AvailabilityScheduleSlot[] @relation("MemberAvailabilityScheduleSlots")
+  availabilityExceptions    AvailabilityException[]    @relation("MemberAvailabilityExceptions")
 
   @@unique([workspaceId, userId])
   @@unique([workspaceId, id])
@@ -605,4 +609,49 @@ model CalendarEvent {
   @@index([workspaceId, projectId, startAt])
   @@index([workspaceId, ownerMembershipId])
   @@map("calendar_events")
+}
+
+// Module 10: Availability
+
+model AvailabilityScheduleSlot {
+  id           String   @id @default(uuid()) @db.Uuid
+  workspaceId  String   @map("workspace_id") @db.Uuid
+  membershipId String   @map("membership_id") @db.Uuid
+  dayOfWeek    Int      @map("day_of_week") // 1 = Monday .. 7 = Sunday
+  startTime    String   @map("start_time")  // "HH:mm"
+  endTime      String   @map("end_time")    // "HH:mm"
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  workspace           Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspaceMembership WorkspaceMembership @relation("MemberAvailabilityScheduleSlots", fields: [workspaceId, membershipId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@unique([workspaceId, id])
+  @@index([workspaceId, membershipId, dayOfWeek])
+  @@map("availability_schedule_slots")
+}
+
+model AvailabilityException {
+  id              String    @id @default(uuid()) @db.Uuid
+  workspaceId     String    @map("workspace_id") @db.Uuid
+  membershipId    String    @map("membership_id") @db.Uuid
+  kind            String    @default("unavailable") // unavailable | available | limited
+  isAllDay        Boolean   @default(true) @map("is_all_day")
+  allDayStartDate DateTime? @map("all_day_start_date") @db.Date
+  allDayEndDate   DateTime? @map("all_day_end_date") @db.Date
+  startAt         DateTime? @map("start_at") @db.Timestamptz
+  endAt           DateTime? @map("end_at") @db.Timestamptz
+  reason          String?
+  isReasonPrivate Boolean   @default(true) @map("is_reason_private")
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  workspace           Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspaceMembership WorkspaceMembership @relation("MemberAvailabilityExceptions", fields: [workspaceId, membershipId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@unique([workspaceId, id])
+  @@index([workspaceId, membershipId])
+  @@index([workspaceId, allDayStartDate, allDayEndDate])
+  @@index([workspaceId, startAt, endAt])
+  @@map("availability_exceptions")
 }
