@@ -175,6 +175,12 @@ export type PermissionKey =
   | 'calendar:delete'
   | 'availability:read'
   | 'availability:manage_own'
+  | 'communication:read'
+  | 'communication:create'
+  | 'communication:update'
+  | 'communication:delete'
+  | 'communication:manage_members'
+  | 'communication:manage_channels'
   | 'channel:read'
   | 'channel:create'
   | 'message:send'
@@ -938,4 +944,102 @@ export interface AvailabilityConflictsResponseDto {
   timezone: string;
   hasConflicts: boolean;
   conflicts: AvailabilityConflictItemDto[];
+}
+
+// Module 11: Communication
+
+export type CommunicationChannelScopeType = 'workspace' | 'group' | 'project';
+export type CommunicationChannelVisibility = 'public' | 'private';
+export type CommunicationChannelMemberRole = 'moderator' | 'member';
+
+export interface CommunicationChannelDto {
+  id: string;
+  workspaceId: string;
+  scopeType: CommunicationChannelScopeType | string;
+  groupId: string | null;
+  groupName: string | null;
+  projectId: string | null;
+  projectName: string | null;
+  name: string;
+  slug: string;
+  description: string | null;
+  visibility: CommunicationChannelVisibility | string;
+  isDefault: boolean;
+  isArchived: boolean;
+  archivedAt: string | null;
+  myChannelRole: CommunicationChannelMemberRole | null;
+  memberCount: number;
+  messageCount: number;
+  unreadCount: number;
+  lastMessageAt: string | null;
+  createdByUserId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CommunicationChannelMemberDto {
+  id: string;
+  workspaceId: string;
+  channelId: string;
+  membershipId: string;
+  userId: string;
+  displayName: string;
+  email: string;
+  role: CommunicationChannelMemberRole | string;
+  status: string;
+  joinedAt: string;
+}
+
+export interface MessageReactionGroupDto {
+  emoji: string;
+  count: number;
+  reactedByMe: boolean;
+  users: Array<{ membershipId: string; displayName: string }>;
+}
+
+export interface MessageMentionDto {
+  membershipId: string;
+  displayName: string;
+}
+
+export interface MessageAttachmentDto {
+  id: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  downloadUrl: string;
+  createdAt: string;
+}
+
+export interface CommunicationMessageDto {
+  id: string;
+  workspaceId: string;
+  channelId: string;
+  parentMessageId: string | null;
+  senderMembershipId: string | null;
+  senderDisplayName: string;
+  senderEmail: string | null;
+  body: string;
+  isEdited: boolean;
+  editedAt: string | null;
+  isDeleted: boolean;
+  deletedAt: string | null;
+  replyCount: number;
+  reactions: MessageReactionGroupDto[];
+  mentions: MessageMentionDto[];
+  attachments: MessageAttachmentDto[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CommunicationSocketEvents {
+  'message:created': { channelId: string; message: CommunicationMessageDto };
+  'message:updated': { channelId: string; message: CommunicationMessageDto };
+  'message:deleted': { channelId: string; messageId: string; message: CommunicationMessageDto };
+  'reaction:updated': {
+    channelId: string;
+    messageId: string;
+    reactions: MessageReactionGroupDto[];
+  };
+  'channel:updated': { channel: CommunicationChannelDto };
 }
