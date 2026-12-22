@@ -165,6 +165,14 @@ export type PermissionKey =
   | 'task:update'
   | 'task:delete'
   | 'task:assign'
+  | 'milestone:read'
+  | 'milestone:create'
+  | 'milestone:update'
+  | 'milestone:delete'
+  | 'calendar:read'
+  | 'calendar:create'
+  | 'calendar:update'
+  | 'calendar:delete'
   | 'channel:read'
   | 'channel:create'
   | 'message:send'
@@ -620,10 +628,19 @@ export interface TaskProjectSummaryDto {
   myProjectRole: ProjectMemberRole | null;
 }
 
+export interface TaskMilestoneSummaryDto {
+  id: string;
+  title: string;
+  status: MilestoneStatus | string;
+  targetDate: string | null;
+  isArchived: boolean;
+}
+
 export interface TaskSummaryDto {
   id: string;
   workspaceId: string;
   projectId: string;
+  milestoneId: string | null;
   parentTaskId: string | null;
   title: string;
   description: string | null;
@@ -639,6 +656,7 @@ export interface TaskSummaryDto {
   createdByUserId: string | null;
   createdByDisplayName: string | null;
   project: TaskProjectSummaryDto;
+  milestone: TaskMilestoneSummaryDto | null;
   assignees: TaskAssigneeSummaryDto[];
   subtaskCount: number;
   completedSubtaskCount: number;
@@ -696,4 +714,143 @@ export interface TaskCommentDto {
   editedAt: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+// Module 9: Milestones & Calendar
+
+export type MilestoneStatus = 'planned' | 'in_progress' | 'completed' | 'cancelled';
+export type CalendarEventScopeType = 'workspace' | 'project';
+export type CalendarEventVisibility = 'public' | 'private';
+export type CalendarItemKind = 'milestone' | 'task' | 'event';
+export type CalendarScopeFilter = 'workspace' | 'me';
+
+export interface MilestoneOwnerSummaryDto {
+  membershipId: string;
+  userId: string;
+  displayName: string;
+  email: string;
+  workspaceMembershipStatus: MembershipStatus | string;
+}
+
+export interface MilestoneProgressDto {
+  totalTaskCount: number;
+  completedTaskCount: number;
+  progressPercent: number;
+}
+
+export interface MilestoneSummaryDto {
+  id: string;
+  workspaceId: string;
+  projectId: string;
+  title: string;
+  description: string | null;
+  status: MilestoneStatus | string;
+  isArchived: boolean;
+  isOverdue: boolean;
+  hasDateConflict: boolean;
+  outOfBoundsTaskCount: number;
+  startDate: string | null;
+  targetDate: string | null;
+  completedAt: string | null;
+  archivedAt: string | null;
+  ownerMembershipId: string | null;
+  owner: MilestoneOwnerSummaryDto | null;
+  createdByUserId: string | null;
+  project: TaskProjectSummaryDto;
+  progress: MilestoneProgressDto;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MilestoneTaskItemDto {
+  id: string;
+  title: string;
+  status: TaskStatus | string;
+  priority: TaskPriority | string;
+  isArchived: boolean;
+  isOverdue: boolean;
+  isOutOfMilestoneBounds: boolean;
+  startDate: string | null;
+  dueDate: string | null;
+  completedAt: string | null;
+  assignees: TaskAssigneeSummaryDto[];
+}
+
+export interface MilestoneDetailDto extends MilestoneSummaryDto {
+  tasks: MilestoneTaskItemDto[];
+}
+
+export interface ProjectTimelineDto {
+  project: {
+    id: string;
+    name: string;
+    slug: string;
+    status: ProjectStatus | string;
+    visibility: ProjectVisibility | string;
+    isArchived: boolean;
+    startDate: string | null;
+    targetDate: string | null;
+    myProjectRole: ProjectMemberRole | null;
+  };
+  milestones: MilestoneDetailDto[];
+  unassignedTasks: MilestoneTaskItemDto[];
+  summary: {
+    totalMilestones: number;
+    completedMilestones: number;
+    overdueMilestones: number;
+    upcomingMilestones: number;
+    overallProgressPercent: number;
+  };
+}
+
+export interface CalendarEventDto {
+  id: string;
+  workspaceId: string;
+  scopeType: CalendarEventScopeType | string;
+  projectId: string | null;
+  project: TaskProjectSummaryDto | null;
+  title: string;
+  description: string | null;
+  isAllDay: boolean;
+  startAt: string | null;
+  endAt: string | null;
+  allDayStartDate: string | null;
+  allDayEndDate: string | null;
+  visibility: CalendarEventVisibility | string;
+  ownerMembershipId: string | null;
+  owner: MilestoneOwnerSummaryDto | null;
+  createdByUserId: string | null;
+  canEdit: boolean;
+  canDelete: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CalendarItemDto {
+  id: string;
+  kind: CalendarItemKind;
+  workspaceId: string;
+  projectId: string | null;
+  projectName: string | null;
+  projectVisibility: ProjectVisibility | string | null;
+  milestoneId: string | null;
+  title: string;
+  status: string | null;
+  priority: string | null;
+  isAllDay: boolean;
+  startDate: string | null;
+  endDate: string | null;
+  startAt: string | null;
+  endAt: string | null;
+  isOverdue: boolean;
+  isArchived: boolean;
+  visibility: CalendarEventVisibility | string | null;
+  progressPercent: number | null;
+}
+
+export interface CalendarFeedDto {
+  timezone: string;
+  from: string;
+  to: string;
+  items: CalendarItemDto[];
 }

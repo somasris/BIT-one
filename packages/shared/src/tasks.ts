@@ -80,6 +80,7 @@ export const createTaskSchema = z
     priority: z.enum(TASK_PRIORITIES).default('medium'),
     startDate: nullableDateString,
     dueDate: nullableDateString,
+    milestoneId: z.string().uuid().nullable().optional(),
     parentTaskId: z.string().uuid().nullable().optional(),
     assigneeMembershipIds: z.array(z.string().uuid()).max(20).optional(),
   })
@@ -94,6 +95,7 @@ export const updateTaskSchema = z
     priority: z.enum(TASK_PRIORITIES).optional(),
     startDate: nullableDateString,
     dueDate: nullableDateString,
+    milestoneId: z.string().uuid().nullable().optional(),
   })
   .strict()
   .superRefine((data, ctx) => {
@@ -103,7 +105,8 @@ export const updateTaskSchema = z
       data.status === undefined &&
       data.priority === undefined &&
       data.startDate === undefined &&
-      data.dueDate === undefined
+      data.dueDate === undefined &&
+      data.milestoneId === undefined
     ) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
@@ -130,6 +133,7 @@ export const listProjectTasksQuerySchema = z.object({
   overdue: z.coerce.boolean().optional(),
   dueSoon: z.coerce.boolean().optional(),
   archived: z.enum(TASK_ARCHIVE_FILTERS).default('active'),
+  milestoneId: z.string().uuid().optional(),
   parentTaskId: z.string().uuid().optional(),
   includeSubtasks: z.coerce.boolean().default(true),
   sortBy: z.enum(['dueDate', 'priority', 'createdAt', 'updatedAt', 'status', 'title']).default('createdAt'),

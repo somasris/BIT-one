@@ -17,6 +17,7 @@ export * from './people-groups.js';
 export * from './projects.js';
 export * from './responsibilities.js';
 export * from './tasks.js';
+export * from './milestones-calendar.js';
 
 export const healthResponseSchema = z.object({
   status: z.enum(['ok', 'degraded']),
